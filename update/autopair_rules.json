@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-03",
+  "excluded_apps": [
+    "cmd.exe",
+    "conhost.exe",
+    "windowsterminal.exe",
+    "wt.exe",
+    "powershell.exe",
+    "pwsh.exe",
+    "mintty.exe",
+    "cs2.exe",
+    "csgo.exe",
+    "csgo_legacy.exe",
+    "5eclient.exe",
+    "pwp.exe"
+  ],
+  "pairs": [
+    ["（", "）"],
+    ["【", "】"],
+    ["《", "》"],
+    ["「", "」"],
+    ["『", "』"],
+    ["(", ")"],
+    ["[", "]"],
+    ["{", "}"]
+  ]
+}

@@ -6,11 +6,18 @@
 #include <WeaselUtility.h>
 
 #include <filesystem>
+#include <fstream>
 #include <map>
 #include <array>
+#include <set>
+#include <sstream>
 #include <vector>
 #include <regex>
 #include <rime_api.h>
+#pragma warning(disable : 4996)
+#include <boost/property_tree/json_parser.hpp>
+#include <boost/property_tree/ptree.hpp>
+#pragma warning(default : 4996)
 
 #define TRANSPARENT_COLOR 0x00000000
 
@@ -409,7 +416,7 @@ void RimeWithWeaselHandler::OnNotify(void* context_object,
   }
 }
 
-static bool IsDefaultAutoPairExcludedApp(const std::string& app_name) {
+static bool IsFallbackAutoPairExcludedApp(const std::string& app_name) {
   static constexpr const char* kExcludedApps[] = {
       "cmd.exe",        "conhost.exe",     "windowsterminal.exe", "wt.exe",
       "powershell.exe", "pwsh.exe",        "mintty.exe",          "cs2.exe",
@@ -420,6 +427,116 @@ static bool IsDefaultAutoPairExcludedApp(const std::string& app_name) {
       return true;
   }
   return false;
+}
+
+void RimeWithWeaselHandler::_EnsureAutoPairRulesLoaded() {
+  namespace fs = std::filesystem;
+  const fs::path user_file = WeaselUserDataPath() / L"autopair_rules.json";
+  const fs::path shared_file = WeaselSharedDataPath() / L"autopair_rules.json";
+
+  fs::path active_path;
+  ULONGLONG active_mtime = 0;
+  auto probe = [](const fs::path& p, ULONGLONG& mtime_out) -> bool {
+    WIN32_FILE_ATTRIBUTE_DATA data{};
+    if (!GetFileAttributesExW(p.c_str(), GetFileExInfoStandard, &data) ||
+        (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+      return false;
+    }
+    ULARGE_INTEGER ft{};
+    ft.LowPart = data.ftLastWriteTime.dwLowDateTime;
+    ft.HighPart = data.ftLastWriteTime.dwHighDateTime;
+    mtime_out = ft.QuadPart;
+    return true;
+  };
+
+  if (probe(user_file, active_mtime)) {
+    active_path = user_file;
+  } else if (probe(shared_file, active_mtime)) {
+    active_path = shared_file;
+  }
+
+  const std::wstring active_w = active_path.wstring();
+  if (m_auto_pair_rules_loaded && active_w == m_auto_pair_rules_path &&
+      active_mtime == m_auto_pair_rules_mtime) {
+    return;
+  }
+
+  m_auto_pair_rules_loaded = true;
+  m_auto_pair_rules_path = active_w;
+  m_auto_pair_rules_mtime = active_mtime;
+  m_auto_pair_excluded_apps.clear();
+  m_auto_pair_pairs_hex.clear();
+
+  if (active_path.empty()) {
+    return;
+  }
+
+  std::ifstream ifs(active_path, std::ios::binary);
+  if (!ifs.is_open()) {
+    return;
+  }
+  try {
+    boost::property_tree::ptree pt;
+    boost::property_tree::read_json(ifs, pt);
+    if (auto apps = pt.get_child_optional("excluded_apps")) {
+      for (const auto& item : *apps) {
+        std::string s = item.second.get_value<std::string>("");
+        std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) {
+          return static_cast<char>(std::tolower(c));
+        });
+        if (!s.empty()) {
+          m_auto_pair_excluded_apps.insert(std::move(s));
+        }
+      }
+    }
+    if (auto pairs = pt.get_child_optional("pairs")) {
+      std::wstring hex;
+      for (const auto& item : *pairs) {
+        std::vector<std::wstring> elems;
+        for (const auto& child : item.second) {
+          elems.push_back(u8tow(child.second.get_value<std::string>("")));
+        }
+        if (elems.size() == 2 && elems[0].size() == 1 && elems[1].size() == 1 &&
+            elems[0][0] != 0 && elems[1][0] != 0) {
+          wchar_t buf[9] = {0};
+          swprintf_s(buf, L"%04x%04x", static_cast<unsigned int>(elems[0][0]),
+                     static_cast<unsigned int>(elems[1][0]));
+          hex.append(buf);
+        }
+      }
+      m_auto_pair_pairs_hex = std::move(hex);
+    }
+  } catch (const std::exception&) {
+    m_auto_pair_excluded_apps.clear();
+    m_auto_pair_pairs_hex.clear();
+  }
+  for (auto& kv : m_session_status_map) {
+    kv.second.auto_pair = _ComputeAutoPairForApp(kv.second.client_app);
+  }
+}
+
+bool RimeWithWeaselHandler::_IsAutoPairExcludedApp(
+    const std::string& app_name) const {
+  if (!m_auto_pair_excluded_apps.empty()) {
+    return m_auto_pair_excluded_apps.find(app_name) !=
+           m_auto_pair_excluded_apps.end();
+  }
+  return IsFallbackAutoPairExcludedApp(app_name);
+}
+
+bool RimeWithWeaselHandler::_ComputeAutoPairForApp(
+    const std::string& app_name) {
+  bool enabled = !_IsAutoPairExcludedApp(app_name);
+  if (!app_name.empty()) {
+    auto it = m_app_options.find(app_name);
+    if (it != m_app_options.end()) {
+      auto opt = it->second.find("auto_pair");
+      if (opt != it->second.end()) {
+        enabled = opt->second;
+      }
+    }
+  }
+  return enabled;
 }
 
 void RimeWithWeaselHandler::_ReadClientInfo(WeaselSessionId ipc_id,
@@ -442,9 +559,11 @@ void RimeWithWeaselHandler::_ReadClientInfo(WeaselSessionId ipc_id,
       app_name = wtou8(lwr.substr(kClientAppKey.length()));
     }
   }
+  _EnsureAutoPairRulesLoaded();
   SessionStatus& session_status = get_session_status(ipc_id);
   RimeSessionId session_id = session_status.session_id;
-  session_status.auto_pair = !IsDefaultAutoPairExcludedApp(app_name);
+  session_status.client_app = app_name;
+  session_status.auto_pair = _ComputeAutoPairForApp(app_name);
   // set app specific options
   if (!app_name.empty()) {
     rime_api->set_property(session_id, "client_app", app_name.c_str());
@@ -922,12 +1041,16 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
   }
 
   // configuration information
+  _EnsureAutoPairRulesLoaded();
   actions.push_back("config");
   body.append(L"config.inline_preedit=")
       .append(std::to_wstring((int)session_status.style.inline_preedit))
       .append(L"\n")
       .append(L"config.auto_pair=")
       .append(std::to_wstring((int)session_status.auto_pair))
+      .append(L"\n")
+      .append(L"config.auto_pair_pairs=")
+      .append(m_auto_pair_pairs_hex)
       .append(L"\n");
 
   // style

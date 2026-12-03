@@ -179,8 +179,7 @@ call_uninstaller:
   Delete  "$R1\data\opencc\*.*"
   Delete  "$R1\data\*.*"
   Delete  "$R1\*.*"
-  RMDir   "$R1\data\opencc"
-  RMDir   "$R1\data"
+  RMDir   /r "$R1\data"
   RMDir   "$R1"
   SetShellVarContext all
   Delete  "$SMPROGRAMS\$(DISPLAYNAME)\*.*"
@@ -226,6 +225,7 @@ Section "Weasel"
 
 program_files:
   File "LICENSE.txt"
+  File /nonfatal "RIME-ICE-LICENSE.txt"
   File "README.txt"
   File "7-zip-license.txt"
   File "7z.dll"
@@ -281,15 +281,9 @@ program_files:
 
   File "WeaselSetup.exe"
   File "WeaselLanguageProfile.ps1"
-  ; shared data files
+  ; shared data files (including opencc, cn_dicts, en_dicts, lua, presets)
   SetOutPath $INSTDIR\data
-  File "data\*.yaml"
-  File /nonfatal "data\*.txt"
-  File /nonfatal "data\*.gram"
-  ; opencc data files
-  SetOutPath $INSTDIR\data\opencc
-  File "data\opencc\*.json"
-  File "data\opencc\*.ocd*"
+  File /r "data\*.*"
 
   SetOutPath $INSTDIR
 
@@ -398,9 +392,8 @@ Section "Uninstall"
   Delete  "$INSTDIR\data\opencc\*.*"
   Delete  "$INSTDIR\data\*.*"
   Delete  "$INSTDIR\*.*"
-  RMDir  "$INSTDIR\data\opencc"
-  RMDir  "$INSTDIR\data"
-  RMDir  "$INSTDIR"
+  RMDir   /r "$INSTDIR\data"
+  RMDir   "$INSTDIR"
   SetShellVarContext all
   Delete  "$SMPROGRAMS\$(DISPLAYNAME)\*.*"
   RMDir  "$SMPROGRAMS\$(DISPLAYNAME)"

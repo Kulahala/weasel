@@ -154,6 +154,10 @@ static int Run(int argc, wchar_t* argv[]) {
     return configurator.WebDavSync();
   }
 
+  if (IsOption(args.front(), L"/rules-sync") && args.size() == 1) {
+    return configurator.SyncAutoPairRules();
+  }
+
   bool installing = IsOption(args.front(), L"/install") && args.size() == 1;
   return configurator.Run(installing);
 }

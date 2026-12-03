@@ -36,18 +36,19 @@ class WeaselServerApp {
                                     SW_SHOWNORMAL) > 32;
   }
 
+  static const char* appcast_url_for_channel(bool testing) {
+    return testing ? "https://raw.githubusercontent.com/Kulahala/weasel/master/"
+                     "update/testing-appcast.xml"
+                   : "https://raw.githubusercontent.com/Kulahala/weasel/master/"
+                     "update/appcast.xml";
+  }
+
   static bool check_update() {
-    // when checked manually, show testing versions too
-    std::string feed_url = GetCustomResource("ManualUpdateFeedURL", "APPCAST");
     std::wstring channel{};
     auto ret = RegGetStringValue(HKEY_CURRENT_USER, L"Software\\Rime\\Weasel",
                                  L"UpdateChannel", channel);
-    if (!ret && channel == L"testing") {
-      feed_url = GetCustomResource("TestingManualUpdateFeedURL", "APPCAST");
-    }
-    if (!feed_url.empty()) {
-      win_sparkle_set_appcast_url(feed_url.c_str());
-    }
+    const bool is_testing = (!ret && channel == L"testing");
+    win_sparkle_set_appcast_url(appcast_url_for_channel(is_testing));
     win_sparkle_check_update_with_ui();
     return true;
   }

@@ -28,6 +28,25 @@ std::wstring FormatIntervalLabel(DWORD hours, LANGID lang) {
   return oss.str();
 }
 
+const wchar_t* RulesTooltipText(LANGID lang) {
+  if (lang == MAKELANGID(LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED)) {
+    return L"需要能够访问 GitHub (raw.githubusercontent.com)。开启后每 24 "
+           L"小时静默拉取最新默认软件排除名单与括号配对表（用户在 "
+           L"app_options 中的个人配置永远优先）；无法直连 GitHub "
+           L"请保持关闭，不影响内置兜底规则使用。";
+  }
+  if (lang == MAKELANGID(LANG_CHINESE, SUBLANG_CHINESE_TRADITIONAL)) {
+    return L"需要能夠訪問 GitHub (raw.githubusercontent.com)。開啓後每 24 "
+           L"小時靜默拉取最新默認軟件排除名單與括號配對表（用戶在 "
+           L"app_options 中的個人配置永遠優先）；無法直連 GitHub "
+           L"請保持關閉，不影響內置兜底規則使用。";
+  }
+  return L"Requires access to GitHub (raw.githubusercontent.com). Syncs "
+         L"default excluded apps and bracket pairs every 24h without "
+         L"reinstalling (user app_options always take priority). Keep off if "
+         L"GitHub is unreachable.";
+}
+
 }  // namespace
 
 WebDavSettingsDialog::WebDavSettingsDialog(Configurator& configurator)
@@ -48,6 +67,12 @@ LRESULT WebDavSettingsDialog::OnInitDialog(UINT, WPARAM, LPARAM, BOOL&) {
   last_sync_label_.Attach(GetDlgItem(IDC_WEBDAV_LAST_SYNC));
   status_edit_.Attach(GetDlgItem(IDC_WEBDAV_STATUS));
   sync_now_btn_.Attach(GetDlgItem(IDC_WEBDAV_SYNC_NOW));
+
+  rules_enabled_check_.Attach(GetDlgItem(IDC_RULES_SYNC_ENABLED));
+  rules_warn_label_.Attach(GetDlgItem(IDC_RULES_GITHUB_WARN));
+  rules_status_label_.Attach(GetDlgItem(IDC_RULES_STATUS));
+  rules_sync_now_btn_.Attach(GetDlgItem(IDC_RULES_SYNC_NOW));
+
   ok_btn_.Attach(GetDlgItem(IDOK));
   cancel_btn_.Attach(GetDlgItem(IDCANCEL));
 
@@ -80,10 +105,54 @@ LRESULT WebDavSettingsDialog::OnInitDialog(UINT, WPARAM, LPARAM, BOOL&) {
   status_edit_.SetWindowTextW(
       cfg.last_status.empty() ? L"-" : cfg.last_status.c_str());
 
+  const AutoPairRulesSettings rules = LoadAutoPairRulesSettings();
+  rules_enabled_check_.SetCheck(rules.enabled ? BST_CHECKED : BST_UNCHECKED);
+  UpdateRulesStatusText(rules);
+
+  if (tooltip_.Create(m_hWnd, nullptr, nullptr,
+                      WS_POPUP | TTS_NOPREFIX | TTS_ALWAYSTIP)) {
+    tooltip_.SetMaxTipWidth(340);
+    tooltip_.SetDelayTime(TTDT_AUTOPOP, 15000);
+    std::wstring tip(RulesTooltipText(lang));
+    tooltip_.AddTool(rules_enabled_check_, tip.c_str());
+    tooltip_.AddTool(rules_warn_label_, tip.c_str());
+    tooltip_.AddTool(rules_sync_now_btn_, tip.c_str());
+    tooltip_.Activate(TRUE);
+  }
+
   InitCtrlRects();
   CenterWindow();
   BringWindowToTop();
   return TRUE;
+}
+
+LRESULT WebDavSettingsDialog::OnCtlColorStatic(UINT,
+                                               WPARAM wParam,
+                                               LPARAM lParam,
+                                               BOOL& bHandled) {
+  if (reinterpret_cast<HWND>(lParam) == rules_warn_label_.m_hWnd) {
+    HDC hdc = reinterpret_cast<HDC>(wParam);
+    ::SetTextColor(hdc, RGB(184, 52, 0));
+    ::SetBkMode(hdc, TRANSPARENT);
+    bHandled = TRUE;
+    return reinterpret_cast<LRESULT>(::GetSysColorBrush(COLOR_BTNFACE));
+  }
+  bHandled = FALSE;
+  return 0;
+}
+
+void WebDavSettingsDialog::UpdateRulesStatusText(
+    const AutoPairRulesSettings& rules) {
+  std::wostringstream oss;
+  if (rules.rules_version > 0) {
+    oss << L"v" << rules.rules_version;
+  } else {
+    oss << L"Built-in";
+  }
+  if (!rules.last_status.empty()) {
+    oss << L" | " << rules.last_status;
+  }
+  rules_status_label_.SetWindowTextW(oss.str().c_str());
 }
 
 WebDavSettings WebDavSettingsDialog::ReadSettingsFromControls() const {
@@ -107,6 +176,7 @@ void WebDavSettingsDialog::SetBusy(bool busy) {
   syncing_ = busy;
   const BOOL enable = busy ? FALSE : TRUE;
   sync_now_btn_.EnableWindow(enable);
+  rules_sync_now_btn_.EnableWindow(enable);
   ok_btn_.EnableWindow(enable);
   cancel_btn_.EnableWindow(enable);
   enabled_check_.EnableWindow(enable);
@@ -114,6 +184,7 @@ void WebDavSettingsDialog::SetBusy(bool busy) {
   user_edit_.EnableWindow(enable);
   password_edit_.EnableWindow(enable);
   interval_combo_.EnableWindow(enable);
+  rules_enabled_check_.EnableWindow(enable);
 }
 
 LRESULT WebDavSettingsDialog::OnSyncNow(WORD, WORD, HWND, BOOL&) {
@@ -125,6 +196,7 @@ LRESULT WebDavSettingsDialog::OnSyncNow(WORD, WORD, HWND, BOOL&) {
     return 0;
   }
   SaveWebDavSettings(s);
+  SaveAutoPairRulesSyncEnabled(rules_enabled_check_.GetCheck() == BST_CHECKED);
 
   if (sync_thread_.joinable()) {
     sync_thread_.join();
@@ -162,10 +234,50 @@ LRESULT WebDavSettingsDialog::OnSyncDone(UINT, WPARAM, LPARAM lParam, BOOL&) {
   return 0;
 }
 
+LRESULT WebDavSettingsDialog::OnRulesSyncNow(WORD, WORD, HWND, BOOL&) {
+  if (syncing_)
+    return 0;
+  SaveAutoPairRulesSyncEnabled(rules_enabled_check_.GetCheck() == BST_CHECKED);
+
+  if (sync_thread_.joinable()) {
+    sync_thread_.join();
+  }
+  SetBusy(true);
+  rules_status_label_.SetWindowTextW(L"Fetching from GitHub...");
+
+  HWND hwnd = m_hWnd;
+  sync_thread_ = std::thread([hwnd]() {
+    auto* res = new AutoPairRulesSyncResult(RunAutoPairRulesSync());
+    if (::IsWindow(hwnd)) {
+      ::PostMessageW(hwnd, WM_RULES_SYNC_DONE, 0,
+                     reinterpret_cast<LPARAM>(res));
+    } else {
+      delete res;
+    }
+  });
+  return 0;
+}
+
+LRESULT WebDavSettingsDialog::OnRulesSyncDone(UINT,
+                                              WPARAM,
+                                              LPARAM lParam,
+                                              BOOL&) {
+  if (sync_thread_.joinable()) {
+    sync_thread_.join();
+  }
+  std::unique_ptr<AutoPairRulesSyncResult> res(
+      reinterpret_cast<AutoPairRulesSyncResult*>(lParam));
+  SetBusy(false);
+
+  UpdateRulesStatusText(LoadAutoPairRulesSettings());
+  return 0;
+}
+
 LRESULT WebDavSettingsDialog::OnOK(WORD, WORD, HWND, BOOL&) {
   if (syncing_)
     return 0;
   SaveWebDavSettings(ReadSettingsFromControls());
+  SaveAutoPairRulesSyncEnabled(rules_enabled_check_.GetCheck() == BST_CHECKED);
   EndDialog(IDOK);
   return 0;
 }

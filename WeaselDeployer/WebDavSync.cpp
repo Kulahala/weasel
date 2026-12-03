@@ -36,6 +36,9 @@ namespace {
 constexpr LPCWSTR kWeaselRegKey = L"Software\\Rime\\Weasel";
 constexpr char kSharedConfigPrefix[] = "shared_config";
 constexpr char kSharedManifestRel[] = "shared_config/manifest.json";
+constexpr wchar_t kAutoPairRulesFeedUrl[] =
+    L"https://raw.githubusercontent.com/Kulahala/weasel/master/update/"
+    L"autopair_rules.json";
 
 struct RemoteEntry {
   std::string sha256;
@@ -1178,4 +1181,142 @@ WebDavSyncResult RunWebDavSync(Configurator& configurator) {
   SaveLastSyncStatus(true, result.message);
   LOG(INFO) << "WebDAV sync completed: " << wtou8(result.message);
   return result;
+}
+
+namespace {
+
+bool ParseAutoPairRulesJson(const std::string& body,
+                            int& version_out,
+                            size_t& excluded_out,
+                            size_t& pairs_out) {
+  version_out = 0;
+  excluded_out = 0;
+  pairs_out = 0;
+  try {
+    std::istringstream iss(body);
+    boost::property_tree::ptree pt;
+    boost::property_tree::read_json(iss, pt);
+    const std::string ver_str = pt.get<std::string>("version", "0");
+    try {
+      version_out = std::stoi(ver_str);
+    } catch (...) {
+      version_out = 0;
+    }
+    auto ex_opt = pt.get_child_optional("excluded_apps");
+    auto pairs_opt = pt.get_child_optional("pairs");
+    if (!ex_opt && !pairs_opt)
+      return false;
+    if (ex_opt) {
+      for (const auto& item : *ex_opt) {
+        if (!TrimAscii(item.second.get_value<std::string>("")).empty()) {
+          ++excluded_out;
+        }
+      }
+    }
+    if (pairs_opt) {
+      for (const auto& item : *pairs_opt) {
+        size_t cnt = 0;
+        for (const auto& child : item.second) {
+          if (!child.second.get_value<std::string>("").empty())
+            ++cnt;
+        }
+        if (cnt == 2)
+          ++pairs_out;
+      }
+    }
+    return excluded_out > 0 || pairs_out > 0;
+  } catch (const std::exception&) {
+    return false;
+  }
+}
+
+void SaveRulesSyncStatus(bool ok, const std::wstring& msg) {
+  if (ok) {
+    SetWeaselRegistryQword(L"AutoPairRulesLastSyncTime",
+                           static_cast<int64_t>(std::time(nullptr)));
+  }
+  WriteRegistryWideString(L"AutoPairRulesLastStatus", msg);
+}
+
+}  // namespace
+
+AutoPairRulesSettings LoadAutoPairRulesSettings() {
+  AutoPairRulesSettings s;
+  s.enabled = IsWeaselAutoPairRulesSyncEnabled();
+  s.last_sync_time = GetWeaselAutoPairRulesLastSyncTime();
+  s.last_status = ReadRegistryWideString(L"AutoPairRulesLastStatus");
+
+  std::error_code ec;
+  fs::path active = WeaselUserDataPath() / L"autopair_rules.json";
+  if (!fs::is_regular_file(active, ec)) {
+    active = WeaselSharedDataPath() / L"autopair_rules.json";
+  }
+  std::string body;
+  if (fs::is_regular_file(active, ec) && ReadFileBytes(active, body)) {
+    int ver = 0;
+    size_t ex = 0, pr = 0;
+    if (ParseAutoPairRulesJson(body, ver, ex, pr)) {
+      s.rules_version = ver;
+    }
+  }
+  return s;
+}
+
+void SaveAutoPairRulesSyncEnabled(bool enabled) {
+  SetWeaselAutoPairRulesSyncEnabled(enabled);
+}
+
+AutoPairRulesSyncResult RunAutoPairRulesSync() {
+  AutoPairRulesSyncResult res;
+  const ParsedBaseUrl parsed = ParseBaseUrl(kAutoPairRulesFeedUrl);
+  // Note: ParseBaseUrl appends '/'; strip it back to request the exact JSON
+  // path
+  ParsedBaseUrl file_base = parsed;
+  if (file_base.base_path.size() > 1 && file_base.base_path.back() == L'/') {
+    file_base.base_path.pop_back();
+  }
+  if (!file_base.valid) {
+    res.message = L"Invalid rules feed URL.";
+    SaveRulesSyncStatus(false, res.message);
+    return res;
+  }
+
+  WebDavHttpClient client(file_base, L"", L"");
+  if (!client.Ready()) {
+    res.message = L"WinHTTP init failed.";
+    SaveRulesSyncStatus(false, res.message);
+    return res;
+  }
+
+  const HttpResponse resp = client.Request(L"GET", "", "", L"", 1);
+  if (resp.status != 200 || resp.body.empty()) {
+    res.message =
+        L"GitHub fetch failed (HTTP " + std::to_wstring(resp.status) + L")";
+    SaveRulesSyncStatus(false, res.message);
+    return res;
+  }
+
+  if (!ParseAutoPairRulesJson(resp.body, res.version, res.excluded_count,
+                              res.pairs_count)) {
+    res.message = L"Invalid autopair_rules.json payload.";
+    SaveRulesSyncStatus(false, res.message);
+    return res;
+  }
+
+  const fs::path dst = WeaselUserDataPath() / L"autopair_rules.json";
+  if (!WriteFileAtomic(dst, resp.body)) {
+    res.message = L"Failed to save autopair_rules.json locally.";
+    SaveRulesSyncStatus(false, res.message);
+    return res;
+  }
+
+  res.ok = true;
+  const int64_t now = static_cast<int64_t>(std::time(nullptr));
+  std::wostringstream oss;
+  oss << FormatUnixTimestampLocal(now) << L" OK (v" << res.version << L", apps="
+      << res.excluded_count << L", pairs=" << res.pairs_count << L")";
+  res.message = oss.str();
+  SaveRulesSyncStatus(true, res.message);
+  LOG(INFO) << "Auto-pair rules synced: " << wtou8(res.message);
+  return res;
 }

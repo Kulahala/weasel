@@ -184,6 +184,7 @@ STDMETHODIMP WeaselTSF::OnSetThreadFocus() {
     bool ok = m_client.GetResponseData(std::ref(parser));
     if (ok) {
       _autoPairAppEnabled = config.auto_pair ? TRUE : FALSE;
+      _UpdateAutoPairPairs(config.auto_pair_pairs);
       _UpdateLanguageBar(_status);
     }
   }
@@ -238,6 +239,7 @@ void WeaselTSF::_Reconnect() {
   bool ok = m_client.GetResponseData(std::ref(parser));
   if (ok) {
     _autoPairAppEnabled = config.auto_pair ? TRUE : FALSE;
+    _UpdateAutoPairPairs(config.auto_pair_pairs);
     _UpdateLanguageBar(_status);
   }
 }

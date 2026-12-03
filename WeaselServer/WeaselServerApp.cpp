@@ -22,7 +22,12 @@ int WeaselServerApp::Run() {
   }
   LOG(INFO) << "IPC server window started";
 
-  // win_sparkle_set_appcast_url("http://localhost:8000/weasel/update/appcast.xml");
+  std::wstring update_channel{};
+  const bool is_testing =
+      (RegGetStringValue(HKEY_CURRENT_USER, L"Software\\Rime\\Weasel",
+                         L"UpdateChannel", update_channel) == ERROR_SUCCESS &&
+       update_channel == L"testing");
+  win_sparkle_set_appcast_url(appcast_url_for_channel(is_testing));
   win_sparkle_set_registry_path("Software\\Rime\\Weasel\\Updates");
   if (GetThreadUILanguage() ==
       MAKELANGID(LANG_CHINESE, SUBLANG_CHINESE_TRADITIONAL))
@@ -56,33 +61,50 @@ int WeaselServerApp::Run() {
   const fs::path dir = install_dir();
   const ULONGLONG boot_tick = GetTickCount64();
   m_server.SetPeriodicTimerCallback(
-      60000, [dir, boot_tick, last_attempt_tick = 0ULL]() mutable {
-        if (!IsWeaselWebDavEnabled()) {
-          return;
-        }
+      60000, [dir, boot_tick, last_webdav_attempt = 0ULL,
+              last_rules_attempt = 0ULL]() mutable {
         const ULONGLONG now_tick = GetTickCount64();
         if (now_tick - boot_tick < 30000ULL) {
           return;
         }
-        if (last_attempt_tick != 0 &&
-            now_tick - last_attempt_tick < 600000ULL) {
-          return;
-        }
-        const int64_t interval_sec =
-            static_cast<int64_t>(GetWeaselWebDavIntervalHours()) * 3600;
-        const int64_t last_sync = GetWeaselWebDavLastSyncTime();
         const int64_t now_unix = static_cast<int64_t>(std::time(nullptr));
-        if (last_sync > 0 && now_unix - last_sync < interval_sec) {
-          return;
+
+        if (IsWeaselWebDavEnabled()) {
+          const int64_t interval_sec =
+              static_cast<int64_t>(GetWeaselWebDavIntervalHours()) * 3600;
+          const int64_t last_sync = GetWeaselWebDavLastSyncTime();
+          if ((last_sync <= 0 || now_unix - last_sync >= interval_sec) &&
+              (last_webdav_attempt == 0 ||
+               now_tick - last_webdav_attempt >= 600000ULL)) {
+            HANDLE hMutex = ::OpenMutexW(SYNCHRONIZE, FALSE,
+                                         L"WeaselDeployerExclusiveMutex");
+            if (hMutex) {
+              ::CloseHandle(hMutex);
+            } else {
+              last_webdav_attempt = now_tick;
+              execute(dir / L"WeaselDeployer.exe", L"/webdav-sync");
+              return;
+            }
+          }
         }
-        HANDLE hMutex =
-            ::OpenMutexW(SYNCHRONIZE, FALSE, L"WeaselDeployerExclusiveMutex");
-        if (hMutex) {
-          ::CloseHandle(hMutex);
-          return;
+
+        if (IsWeaselAutoPairRulesSyncEnabled() &&
+            now_tick - boot_tick >= 45000ULL) {
+          const int64_t last_rules_sync = GetWeaselAutoPairRulesLastSyncTime();
+          if ((last_rules_sync <= 0 ||
+               now_unix - last_rules_sync >= 24LL * 3600LL) &&
+              (last_rules_attempt == 0 ||
+               now_tick - last_rules_attempt >= 1800000ULL)) {
+            HANDLE hMutex = ::OpenMutexW(SYNCHRONIZE, FALSE,
+                                         L"WeaselDeployerExclusiveMutex");
+            if (hMutex) {
+              ::CloseHandle(hMutex);
+            } else {
+              last_rules_attempt = now_tick;
+              execute(dir / L"WeaselDeployer.exe", L"/rules-sync");
+            }
+          }
         }
-        last_attempt_tick = now_tick;
-        execute(dir / L"WeaselDeployer.exe", L"/webdav-sync");
       });
 
   LOG(INFO) << "entering IPC message loop";

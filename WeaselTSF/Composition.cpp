@@ -530,14 +530,47 @@ wchar_t ExpectedClosingKeyAscii(wchar_t closeChar) {
     case L']':
       return L']';
     case L'》':
+    case L'〉':
+    case L'>':
       return L'>';
     case L'」':
     case L'』':
     case L'}':
       return L'}';
+    case L'”':
+    case L'"':
+      return L'"';
+    case L'’':
+    case L'\'':
+      return L'\'';
     default:
+      if (closeChar >= 0x21 && closeChar <= 0x7E) {
+        return closeChar;
+      }
       return 0;
   }
+}
+
+int HexNibble(wchar_t c) {
+  if (c >= L'0' && c <= L'9')
+    return c - L'0';
+  if (c >= L'a' && c <= L'f')
+    return c - L'a' + 10;
+  if (c >= L'A' && c <= L'F')
+    return c - L'A' + 10;
+  return -1;
+}
+
+bool ParseHexCodePoint4(const std::wstring& s, size_t pos, wchar_t& out) {
+  int val = 0;
+  for (size_t i = 0; i < 4; ++i) {
+    int n = HexNibble(s[pos + i]);
+    if (n < 0)
+      return false;
+    val = (val << 4) | n;
+  }
+  out = static_cast<wchar_t>(val);
+  return out != 0;
 }
 
 bool IsAutoPairNavigationOrResetKey(WPARAM wParam) {
@@ -659,7 +692,37 @@ STDMETHODIMP CAutoPairEditSession::DoEditSession(TfEditCookie ec) {
 }
 }  // namespace
 
+void WeaselTSF::_UpdateAutoPairPairs(const std::wstring& hexSpec) {
+  if (hexSpec == _autoPairPairsHex)
+    return;
+  _autoPairPairsHex = hexSpec;
+  _autoPairPairs.clear();
+  if (hexSpec.empty() || hexSpec.size() % 8 != 0)
+    return;
+  std::vector<std::pair<wchar_t, wchar_t>> parsed;
+  parsed.reserve(hexSpec.size() / 8);
+  for (size_t i = 0; i + 8 <= hexSpec.size(); i += 8) {
+    wchar_t open = 0;
+    wchar_t close = 0;
+    if (!ParseHexCodePoint4(hexSpec, i, open) ||
+        !ParseHexCodePoint4(hexSpec, i + 4, close)) {
+      return;
+    }
+    parsed.emplace_back(open, close);
+  }
+  _autoPairPairs = std::move(parsed);
+}
+
 bool WeaselTSF::_FindAutoPairClose(wchar_t open, wchar_t& close) const {
+  if (!_autoPairPairs.empty()) {
+    for (const auto& pair : _autoPairPairs) {
+      if (pair.first == open) {
+        close = pair.second;
+        return true;
+      }
+    }
+    return false;
+  }
   for (const auto& pair : kAutoPairs) {
     if (pair.open == open) {
       close = pair.close;

@@ -193,9 +193,11 @@ struct Config {
   void reset() {
     inline_preedit = false;
     auto_pair = true;
+    auto_pair_pairs.clear();
   }
   bool inline_preedit;
   bool auto_pair;
+  std::wstring auto_pair_pairs;
 };
 
 struct UIStyle {

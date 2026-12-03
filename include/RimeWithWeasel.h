@@ -2,6 +2,7 @@
 #include <WeaselIPC.h>
 #include <WeaselUI.h>
 #include <map>
+#include <set>
 #include <string>
 #include <mutex>
 
@@ -35,6 +36,7 @@ struct SessionStatus {
   bool __synced;
   bool auto_pair;
   RimeSessionId session_id;
+  std::string client_app;
 };
 typedef std::map<DWORD, SessionStatus> SessionStatusMap;
 typedef DWORD WeaselSessionId;
@@ -95,6 +97,9 @@ class RimeWithWeaselHandler : public weasel::RequestHandler {
   void _UpdateShowNotifications(RimeConfig* config, bool initialize = false);
 
   void _UpdateInlinePreeditStatus(WeaselSessionId ipc_id);
+  void _EnsureAutoPairRulesLoaded();
+  bool _IsAutoPairExcludedApp(const std::string& app_name) const;
+  bool _ComputeAutoPairForApp(const std::string& app_name);
 
   RimeSessionId to_session_id(WeaselSessionId ipc_id) {
     return m_session_status_map[ipc_id].session_id;
@@ -131,4 +136,9 @@ class RimeWithWeaselHandler : public weasel::RequestHandler {
   bool m_global_ascii_mode;
   int m_show_notifications_time;
   DWORD m_pid;
+  std::set<std::string> m_auto_pair_excluded_apps;
+  std::wstring m_auto_pair_pairs_hex;
+  std::wstring m_auto_pair_rules_path;
+  ULONGLONG m_auto_pair_rules_mtime = 0;
+  bool m_auto_pair_rules_loaded = false;
 };

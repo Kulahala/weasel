@@ -17,4 +17,5 @@ class Configurator {
   int SyncUserData(bool report_errors = true);
   int WebDavSettings();
   int WebDavSync();
+  int SyncAutoPairRules();
 };

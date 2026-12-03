@@ -396,3 +396,8 @@ int Configurator::WebDavSync() {
   const WebDavSyncResult res = RunWebDavSync(*this);
   return res.ok ? 0 : 1;
 }
+
+int Configurator::SyncAutoPairRules() {
+  const AutoPairRulesSyncResult res = RunAutoPairRulesSync();
+  return res.ok ? 0 : 1;
+}

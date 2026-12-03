@@ -25,7 +25,26 @@ struct WebDavSyncResult {
   std::wstring message;
 };
 
+struct AutoPairRulesSettings {
+  bool enabled = false;
+  int rules_version = 0;
+  int64_t last_sync_time = 0;
+  std::wstring last_status;
+};
+
+struct AutoPairRulesSyncResult {
+  bool ok = false;
+  int version = 0;
+  size_t excluded_count = 0;
+  size_t pairs_count = 0;
+  std::wstring message;
+};
+
 WebDavSettings LoadWebDavSettings();
 bool SaveWebDavSettings(const WebDavSettings& settings);
 std::wstring FormatUnixTimestampLocal(int64_t unix_seconds);
 WebDavSyncResult RunWebDavSync(Configurator& configurator);
+
+AutoPairRulesSettings LoadAutoPairRulesSettings();
+void SaveAutoPairRulesSyncEnabled(bool enabled);
+AutoPairRulesSyncResult RunAutoPairRulesSync();

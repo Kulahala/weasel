@@ -3,6 +3,8 @@
 #include "Globals.h"
 #include <WeaselIPC.h>
 #include <WeaselIPCData.h>
+#include <utility>
+#include <vector>
 
 class CCandidateList;
 class CLangBarItemButton;
@@ -140,6 +142,7 @@ class WeaselTSF : public ITfTextInputProcessorEx,
                                  WPARAM wParam,
                                  LPARAM lParam,
                                  BOOL* pfEaten);
+  void _UpdateAutoPairPairs(const std::wstring& hexSpec);
   void _SetAutoPairState(wchar_t open, wchar_t close, bool isEmpty);
   void _ClearAutoPairEmpty() { _autoPairEmpty = false; }
   void _ClearAutoPairState();
@@ -261,6 +264,8 @@ class WeaselTSF : public ITfTextInputProcessorEx,
   bool _hasPendingUI = false;
 
   BOOL _autoPairAppEnabled = TRUE;
+  std::wstring _autoPairPairsHex;
+  std::vector<std::pair<wchar_t, wchar_t>> _autoPairPairs;
   wchar_t _autoPairOpen = 0;
   wchar_t _autoPairClose = 0;
   bool _autoPairEmpty = false;

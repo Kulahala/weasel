@@ -372,6 +372,18 @@ inline int64_t GetWeaselWebDavLastSyncTime() {
   return GetWeaselRegistryQword(L"WebDavLastSyncTime", 0);
 }
 
+inline bool IsWeaselAutoPairRulesSyncEnabled() {
+  return GetWeaselRegistryDword(L"AutoPairRulesSyncEnabled", 0) != 0;
+}
+
+inline void SetWeaselAutoPairRulesSyncEnabled(bool enabled) {
+  SetWeaselRegistryDword(L"AutoPairRulesSyncEnabled", enabled ? 1 : 0);
+}
+
+inline int64_t GetWeaselAutoPairRulesLastSyncTime() {
+  return GetWeaselRegistryQword(L"AutoPairRulesLastSyncTime", 0);
+}
+
 inline std::string current_time();
 
 class DebugStream {

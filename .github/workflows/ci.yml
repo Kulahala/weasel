@@ -126,7 +126,11 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          .\build.bat data
+          .\build.bat data opencc
+          $iceDir = Join-Path $env:RUNNER_TEMP "rime-ice"
+          if (Test-Path $iceDir) { Remove-Item -Recurse -Force $iceDir }
+          git clone --depth 1 https://github.com/iDvel/rime-ice.git $iceDir
+          python .\presets\bundle_rime_ice.py --src $iceDir
 
       - name: Setup xmake
         if: matrix.variant == 'xmake'

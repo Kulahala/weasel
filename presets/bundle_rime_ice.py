@@ -1,0 +1,135 @@
+# -*- coding: utf-8 -*-
+"""Bundle upstream rime-ice (GPLv3) plus single_char_han_first tuning into output/data."""
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_OUT = os.path.join(ROOT, "output", "data")
+
+
+def copy_tree_contents(src_dir, dst_dir):
+    os.makedirs(dst_dir, exist_ok=True)
+    for root, dirs, files in os.walk(src_dir):
+        rel_root = os.path.relpath(root, src_dir)
+        target_root = dst_dir if rel_root == "." else os.path.join(dst_dir, rel_root)
+        os.makedirs(target_root, exist_ok=True)
+        for fname in files:
+            shutil.copy2(os.path.join(root, fname), os.path.join(target_root, fname))
+
+
+def patch_rime_ice_schema(path):
+    if not os.path.isfile(path):
+        return
+    with open(path, "r", encoding="utf-8") as f:
+        text = f.read()
+
+    filter_anchor = "    - lua_filter@*pin_cand_filter"
+    filter_line = "    - lua_filter@*single_char_han_first"
+    if filter_line not in text and filter_anchor in text:
+        text = text.replace(filter_anchor, f"{filter_line}\n{filter_anchor}", 1)
+
+    algebra_anchor = "    - erase/^ng$/"
+    algebra_line = "    - derive/^q.+$/q/"
+    if algebra_line not in text and algebra_anchor in text:
+        idx = text.find("\n", text.find(algebra_anchor))
+        if idx != -1:
+            text = text[: idx + 1] + f"{algebra_line}\n" + text[idx + 1 :]
+
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
+def patch_default_yaml(path):
+    if not os.path.isfile(path):
+        return
+    with open(path, "r", encoding="utf-8") as f:
+        text = f.read()
+
+    old_tab_block = (
+        "    # Tab / Shift+Tab 切换光标至下/上一个拼音\n"
+        "    - { when: composing, accept: Shift+Tab, send: Shift+Left }\n"
+        "    - { when: composing, accept: Tab, send: Shift+Right }\n"
+        "    # Tab / Shift+Tab 翻页\n"
+        "    # - { when: has_menu, accept: Shift+Tab, send: Page_Up }\n"
+        "    # - { when: has_menu, accept: Tab, send: Page_Down }"
+    )
+    tab_bindings = (
+        "    # Tab / Shift+Tab 翻页\n"
+        "    - { when: has_menu, accept: Shift+Tab, send: Page_Up }\n"
+        "    - { when: has_menu, accept: Shift+ISO_Left_Tab, send: Page_Up }\n"
+        "    - { when: has_menu, accept: Tab, send: Page_Down }"
+    )
+    anchor = "    - { when: has_menu, accept: equal, send: Page_Down }"
+    if old_tab_block in text:
+        text = text.replace(old_tab_block, tab_bindings, 1)
+    elif "\n    - { when: has_menu, accept: Tab, send: Page_Down }" not in text and anchor in text:
+        text = text.replace(anchor, f"{anchor}\n{tab_bindings}", 1)
+
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--src", help="Path to clean iDvel/rime-ice checkout")
+    args = parser.parse_args()
+
+    temp_dir = None
+    src = args.src
+    if not src:
+        temp_dir = tempfile.mkdtemp(prefix="rime_ice_bundle_")
+        src = os.path.join(temp_dir, "rime-ice")
+        subprocess.run(
+            ["git", "clone", "--depth", "1", "https://github.com/iDvel/rime-ice.git", src],
+            check=True,
+        )
+
+    try:
+        os.makedirs(DATA_OUT, exist_ok=True)
+
+        # Copy GPLv3 license notice from rime-ice into output root for installer
+        lic = os.path.join(src, "LICENSE")
+        if os.path.isfile(lic):
+            shutil.copy2(lic, os.path.join(ROOT, "output", "RIME-ICE-LICENSE.txt"))
+
+        # Copy runtime config, schemas, dictionaries, and text tables (skip repo metadata & others/)
+        for fname in os.listdir(src):
+            fpath = os.path.join(src, fname)
+            if not os.path.isfile(fpath):
+                continue
+            if fname.endswith((".yaml", ".txt")) and fname not in ("weasel.yaml", "README.md"):
+                shutil.copy2(fpath, os.path.join(DATA_OUT, fname))
+
+        for subdir in ("cn_dicts", "en_dicts", "lua", "opencc"):
+            sdir = os.path.join(src, subdir)
+            if os.path.isdir(sdir):
+                copy_tree_contents(sdir, os.path.join(DATA_OUT, subdir))
+
+        # Overlay single_char_han_first filter & tuning
+        custom_lua = os.path.join(ROOT, "presets", "lua", "single_char_han_first.lua")
+        if os.path.isfile(custom_lua):
+            lua_dst = os.path.join(DATA_OUT, "lua", "single_char_han_first.lua")
+            os.makedirs(os.path.dirname(lua_dst), exist_ok=True)
+            shutil.copy2(custom_lua, lua_dst)
+
+        patch_rime_ice_schema(os.path.join(DATA_OUT, "rime_ice.schema.yaml"))
+        patch_default_yaml(os.path.join(DATA_OUT, "default.yaml"))
+
+        # Include offline fallback autopair_rules.json in data directory
+        rules_src = os.path.join(ROOT, "update", "autopair_rules.json")
+        if os.path.isfile(rules_src):
+            shutil.copy2(rules_src, os.path.join(DATA_OUT, "autopair_rules.json"))
+
+        print("Bundled rime-ice + single_char_han_first preset into:", DATA_OUT)
+    finally:
+        if temp_dir:
+            shutil.rmtree(temp_dir, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -23,6 +23,7 @@ STDMETHODIMP WeaselTSF::DoEditSession(TfEditCookie ec) {
   }
   if (ok) {
     _autoPairAppEnabled = config.auto_pair ? TRUE : FALSE;
+    _UpdateAutoPairPairs(config.auto_pair_pairs);
     compositionEnded = false;
     if (!commit.empty()) {
       // For auto-selecting, commit and preedit can both exist.

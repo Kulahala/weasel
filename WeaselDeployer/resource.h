@@ -80,6 +80,10 @@
 #define IDC_WEBDAV_LAST_SYNC     2025
 #define IDC_WEBDAV_STATUS        2026
 #define IDC_WEBDAV_SYNC_NOW      2027
+#define IDC_RULES_SYNC_ENABLED   2028
+#define IDC_RULES_GITHUB_WARN    2029
+#define IDC_RULES_STATUS         2030
+#define IDC_RULES_SYNC_NOW       2031
 #define IDC_STATIC1                     -1
 
 // Next default values for new objects
