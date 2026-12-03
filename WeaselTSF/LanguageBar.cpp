@@ -9,13 +9,19 @@
 
 static const DWORD LANGBARITEMSINK_COOKIE = 0x42424242;
 
+static void ApplyAutoPairMenuCheck(HMENU popupMenu) {
+  ::CheckMenuItem(
+      popupMenu, ID_WEASELTRAY_AUTO_PAIR,
+      MF_BYCOMMAND | (IsWeaselAutoPairEnabled() ? MF_CHECKED : MF_UNCHECKED));
+}
+
 static void HMENU2ITfMenu(HMENU hMenu, ITfMenu* pTfMenu) {
   /* NOTE: Only limited functions are supported */
   int N = GetMenuItemCount(hMenu);
   for (int i = 0; i < N; i++) {
     MENUITEMINFO mii;
     mii.cbSize = sizeof(MENUITEMINFO);
-    mii.fMask = MIIM_FTYPE | MIIM_ID | MIIM_STRING;
+    mii.fMask = MIIM_FTYPE | MIIM_ID | MIIM_STRING | MIIM_STATE;
     mii.dwTypeData = NULL;
     if (GetMenuItemInfo(hMenu, i, TRUE, &mii)) {
       UINT id = mii.wID;
@@ -23,10 +29,11 @@ static void HMENU2ITfMenu(HMENU hMenu, ITfMenu* pTfMenu) {
         pTfMenu->AddMenuItem(id, TF_LBMENUF_SEPARATOR, NULL, NULL, NULL, 0,
                              NULL);
       else if (mii.fType == MFT_STRING) {
+        DWORD flags = (mii.fState & MFS_CHECKED) ? TF_LBMENUF_CHECKED : 0;
         mii.dwTypeData = (LPWSTR)malloc(sizeof(WCHAR) * (mii.cch + 1));
         mii.cch++;
         if (GetMenuItemInfo(hMenu, i, TRUE, &mii))
-          pTfMenu->AddMenuItem(id, 0, NULL, NULL, mii.dwTypeData, mii.cch,
+          pTfMenu->AddMenuItem(id, flags, NULL, NULL, mii.dwTypeData, mii.cch,
                                NULL);
         free(mii.dwTypeData);
       }
@@ -172,6 +179,7 @@ STDMETHODIMP CLangBarItemButton::OnClick(TfLBIClick click,
         menu = LoadMenuW(g_hInst, MAKEINTRESOURCE(IDR_MENU_POPUP));
       }
       HMENU popupMenu = GetSubMenu(menu, 0);
+      ApplyAutoPairMenuCheck(popupMenu);
       UINT wID = TrackPopupMenuEx(
           popupMenu, TPM_NONOTIFY | TPM_RETURNCMD | TPM_HORPOSANIMATION, pt.x,
           pt.y, hwnd, NULL);
@@ -185,6 +193,7 @@ STDMETHODIMP CLangBarItemButton::OnClick(TfLBIClick click,
 STDMETHODIMP CLangBarItemButton::InitMenu(ITfMenu* pMenu) {
   HMENU menu = LoadMenuW(g_hInst, MAKEINTRESOURCE(IDR_MENU_POPUP));
   HMENU popupMenu = GetSubMenu(menu, 0);
+  ApplyAutoPairMenuCheck(popupMenu);
   HMENU2ITfMenu(popupMenu, pMenu);
   DestroyMenu(menu);
   return S_OK;
@@ -331,6 +340,9 @@ void WeaselTSF::_HandleLangBarMenuSelect(UINT wID) {
       break;
     case ID_WEASELTRAY_FORUM:
       open(L"https://rime.im/discuss/");
+      break;
+    case ID_WEASELTRAY_AUTO_PAIR:
+      ToggleWeaselAutoPairEnabled();
       break;
     default:
       m_client.TrayCommand(wID);

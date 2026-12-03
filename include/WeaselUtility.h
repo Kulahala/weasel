@@ -279,6 +279,38 @@ inline bool IsWeaselLogEnabled() {
   return GetWeaselLogLevel() > 0;
 }
 
+inline bool IsWeaselAutoPairEnabled() {
+  constexpr const LPCWSTR key = L"Software\\Rime\\Weasel";
+  constexpr const LPCWSTR value = L"AutoPairBrackets";
+  DWORD type = 0;
+  DWORD data = 1;
+  DWORD size = sizeof(data);
+  const LSTATUS status = RegGetValue(HKEY_CURRENT_USER, key, value,
+                                     RRF_RT_REG_DWORD, &type, &data, &size);
+  if (status == ERROR_SUCCESS && type == REG_DWORD)
+    return data != 0;
+  return true;
+}
+
+inline void SetWeaselAutoPairEnabled(bool enabled) {
+  constexpr const LPCWSTR key = L"Software\\Rime\\Weasel";
+  constexpr const LPCWSTR value = L"AutoPairBrackets";
+  HKEY hKey = nullptr;
+  if (RegCreateKeyExW(HKEY_CURRENT_USER, key, 0, NULL, REG_OPTION_NON_VOLATILE,
+                      KEY_SET_VALUE, NULL, &hKey, NULL) == ERROR_SUCCESS) {
+    DWORD data = enabled ? 1 : 0;
+    RegSetValueExW(hKey, value, 0, REG_DWORD,
+                   reinterpret_cast<const BYTE*>(&data), sizeof(data));
+    RegCloseKey(hKey);
+  }
+}
+
+inline bool ToggleWeaselAutoPairEnabled() {
+  const bool next = !IsWeaselAutoPairEnabled();
+  SetWeaselAutoPairEnabled(next);
+  return next;
+}
+
 inline std::string current_time();
 
 class DebugStream {

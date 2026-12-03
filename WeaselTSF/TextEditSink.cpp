@@ -41,17 +41,29 @@ STDMETHODIMP WeaselTSF::OnEndEdit(ITfContext* pContext,
             _EndComposition(pContext, true);
           pRangeComposition->Release();
         }
+        if (tfSelection.range)
+          tfSelection.range->Release();
       }
     }
   }
 
   /* text modification? */
+  BOOL hasTextChanges = FALSE;
   if (pEditRecord->GetTextAndPropertyUpdates(TF_GTP_INCL_TEXT, NULL, 0,
                                              &pEnumTextChanges) == S_OK) {
     if (pEnumTextChanges->Next(1, &pRange, NULL) == S_OK) {
+      hasTextChanges = TRUE;
       pRange->Release();
     }
     pEnumTextChanges->Release();
+  }
+
+  if (!_IsComposing() && !_IsAutoPairResetSuppressed()) {
+    if (fSelectionChanged && !hasTextChanges) {
+      _ClearAutoPairState();
+    } else if (hasTextChanges) {
+      _ClearAutoPairEmpty();
+    }
   }
   return S_OK;
 }

@@ -409,6 +409,19 @@ void RimeWithWeaselHandler::OnNotify(void* context_object,
   }
 }
 
+static bool IsDefaultAutoPairExcludedApp(const std::string& app_name) {
+  static constexpr const char* kExcludedApps[] = {
+      "cmd.exe",        "conhost.exe",     "windowsterminal.exe", "wt.exe",
+      "powershell.exe", "pwsh.exe",        "mintty.exe",          "cs2.exe",
+      "csgo.exe",       "csgo_legacy.exe", "5eclient.exe",        "pwp.exe",
+  };
+  for (const char* excluded : kExcludedApps) {
+    if (app_name == excluded)
+      return true;
+  }
+  return false;
+}
+
 void RimeWithWeaselHandler::_ReadClientInfo(WeaselSessionId ipc_id,
                                             LPWSTR buffer) {
   std::string app_name;
@@ -431,6 +444,7 @@ void RimeWithWeaselHandler::_ReadClientInfo(WeaselSessionId ipc_id,
   }
   SessionStatus& session_status = get_session_status(ipc_id);
   RimeSessionId session_id = session_status.session_id;
+  session_status.auto_pair = !IsDefaultAutoPairExcludedApp(app_name);
   // set app specific options
   if (!app_name.empty()) {
     rime_api->set_property(session_id, "client_app", app_name.c_str());
@@ -439,6 +453,10 @@ void RimeWithWeaselHandler::_ReadClientInfo(WeaselSessionId ipc_id,
     if (it != m_app_options.end()) {
       AppOptions& options(m_app_options[it->first]);
       for (const auto& pair : options) {
+        if (pair.first == "auto_pair") {
+          session_status.auto_pair = pair.second;
+          continue;
+        }
         DLOG(INFO) << "set app option: " << pair.first << " = " << pair.second;
         rime_api->set_option(session_id, pair.first.c_str(), Bool(pair.second));
       }
@@ -907,6 +925,9 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
   actions.push_back("config");
   body.append(L"config.inline_preedit=")
       .append(std::to_wstring((int)session_status.style.inline_preedit))
+      .append(L"\n")
+      .append(L"config.auto_pair=")
+      .append(std::to_wstring((int)session_status.auto_pair))
       .append(L"\n");
 
   // style

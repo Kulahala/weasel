@@ -189,9 +189,13 @@ struct Status {
 
 // 用於向前端告知設置信息
 struct Config {
-  Config() : inline_preedit(false) {}
-  void reset() { inline_preedit = false; }
+  Config() : inline_preedit(false), auto_pair(true) {}
+  void reset() {
+    inline_preedit = false;
+    auto_pair = true;
+  }
   bool inline_preedit;
+  bool auto_pair;
 };
 
 struct UIStyle {

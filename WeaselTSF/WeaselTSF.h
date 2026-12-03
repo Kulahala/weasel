@@ -114,7 +114,10 @@ class WeaselTSF : public ITfTextInputProcessorEx,
                          BOOL fCUASWorkaroundEnabled);
   void _EndComposition(com_ptr<ITfContext> pContext,
                        BOOL clear,
-                       BOOL endUI = TRUE);
+                       BOOL endUI = TRUE,
+                       int caretBackOffset = 0,
+                       wchar_t pairedOpen = 0,
+                       wchar_t pairedClose = 0);
   BOOL _ShowInlinePreedit(com_ptr<ITfContext> pContext,
                           const std::shared_ptr<weasel::Context> context);
   void _UpdateComposition(com_ptr<ITfContext> pContext);
@@ -127,6 +130,21 @@ class WeaselTSF : public ITfTextInputProcessorEx,
   void _FlushPendingUI();
   void _FinalizeComposition();
   void _AbortComposition(bool clear = true);
+
+  /* Auto-pair brackets */
+  bool _FindAutoPairClose(wchar_t open, wchar_t& close) const;
+  bool _MatchAutoPairClosingChar(WPARAM wParam,
+                                 LPARAM lParam,
+                                 wchar_t closeChar);
+  BOOL _TryHandleAutoPairKeyDown(ITfContext* pContext,
+                                 WPARAM wParam,
+                                 LPARAM lParam,
+                                 BOOL* pfEaten);
+  void _SetAutoPairState(wchar_t open, wchar_t close, bool isEmpty);
+  void _ClearAutoPairEmpty() { _autoPairEmpty = false; }
+  void _ClearAutoPairState();
+  bool& _SuppressAutoPairResetRef() { return _suppressAutoPairReset; }
+  bool _IsAutoPairResetSuppressed() const { return _suppressAutoPairReset; }
 
   /* Language bar */
   HWND _GetFocusedContextWindow();
@@ -241,4 +259,10 @@ class WeaselTSF : public ITfTextInputProcessorEx,
   std::shared_ptr<weasel::Context> _pendingUIContext;
   weasel::Status _pendingUIStatus;
   bool _hasPendingUI = false;
+
+  BOOL _autoPairAppEnabled = TRUE;
+  wchar_t _autoPairOpen = 0;
+  wchar_t _autoPairClose = 0;
+  bool _autoPairEmpty = false;
+  bool _suppressAutoPairReset = false;
 };

@@ -178,14 +178,19 @@ STDMETHODIMP WeaselTSF::OnSetThreadFocus() {
   _isToOpenClose = (_ToggleImeOnOpenClose == L"yes");
   if (m_client.Echo()) {
     m_client.ProcessKeyEvent(0);
-    weasel::ResponseParser parser(NULL, NULL, &_status, NULL, &_cand->style());
+    weasel::Config config;
+    weasel::ResponseParser parser(NULL, NULL, &_status, &config,
+                                  &_cand->style());
     bool ok = m_client.GetResponseData(std::ref(parser));
-    if (ok)
+    if (ok) {
+      _autoPairAppEnabled = config.auto_pair ? TRUE : FALSE;
       _UpdateLanguageBar(_status);
+    }
   }
   return S_OK;
 }
 STDMETHODIMP WeaselTSF::OnKillThreadFocus() {
+  _ClearAutoPairState();
   _AbortComposition();
   return S_OK;
 }
@@ -228,9 +233,11 @@ void WeaselTSF::_Reconnect() {
   m_client.Disconnect();
   m_client.Connect(NULL);
   m_client.StartSession();
-  weasel::ResponseParser parser(NULL, NULL, &_status, NULL, &_cand->style());
+  weasel::Config config;
+  weasel::ResponseParser parser(NULL, NULL, &_status, &config, &_cand->style());
   bool ok = m_client.GetResponseData(std::ref(parser));
   if (ok) {
+    _autoPairAppEnabled = config.auto_pair ? TRUE : FALSE;
     _UpdateLanguageBar(_status);
   }
 }

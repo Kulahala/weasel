@@ -22,6 +22,7 @@ STDMETHODIMP WeaselTSF::DoEditSession(TfEditCookie ec) {
     _hasPendingUI = true;
   }
   if (ok) {
+    _autoPairAppEnabled = config.auto_pair ? TRUE : FALSE;
     compositionEnded = false;
     if (!commit.empty()) {
       // For auto-selecting, commit and preedit can both exist.
@@ -33,11 +34,24 @@ STDMETHODIMP WeaselTSF::DoEditSession(TfEditCookie ec) {
         _StartComposition(_pEditSessionContext,
                           _fCUASWorkaroundEnabled && !config.inline_preedit);
       }
-      _InsertText(_pEditSessionContext, commit);
+      wchar_t pairedClose = 0;
+      std::wstring actualCommit = commit;
+      const bool doAutoPair =
+          !_status.composing && !_status.ascii_mode && _autoPairAppEnabled &&
+          IsWeaselAutoPairEnabled() &&
+          _FindAutoPairClose(actualCommit.back(), pairedClose);
+      const wchar_t pairedOpen = doAutoPair ? actualCommit.back() : 0;
+      if (doAutoPair) {
+        actualCommit.push_back(pairedClose);
+      } else {
+        _ClearAutoPairEmpty();
+      }
+      _InsertText(_pEditSessionContext, actualCommit);
       // Keep the candidate UI alive while the replacement composition is
       // being created; otherwise the key-down path destroys the old window
       // and the new one cannot be positioned until key-up.
-      _EndComposition(_pEditSessionContext, false, !_status.composing);
+      _EndComposition(_pEditSessionContext, false, !_status.composing,
+                      doAutoPair ? 1 : 0, pairedOpen, pairedClose);
       compositionEnded = true;
       _committed = TRUE;
     } else {

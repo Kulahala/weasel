@@ -66,6 +66,7 @@ STDMETHODIMP WeaselTSF::OnSetFocus(BOOL fForeground) {
   if (fForeground)
     m_client.FocusIn();
   else {
+    _ClearAutoPairState();
     m_client.FocusOut();
     _AbortComposition();
   }
@@ -92,6 +93,10 @@ STDMETHODIMP WeaselTSF::OnTestKeyDown(ITfContext* pContext,
     *pfEaten = TRUE;
     return S_OK;
   }
+  if (_TryHandleAutoPairKeyDown(pContext, wParam, lParam, pfEaten)) {
+    _fTestKeyDownPending = TRUE;
+    return S_OK;
+  }
   _ProcessKeyEvent(wParam, lParam, pfEaten);
   _UpdateComposition(pContext);
   if (*pfEaten)
@@ -107,6 +112,8 @@ STDMETHODIMP WeaselTSF::OnKeyDown(ITfContext* pContext,
   if (_fTestKeyDownPending) {
     _fTestKeyDownPending = FALSE;
     *pfEaten = TRUE;
+  } else if (_TryHandleAutoPairKeyDown(pContext, wParam, lParam, pfEaten)) {
+    return S_OK;
   } else {
     _ProcessKeyEvent(wParam, lParam, pfEaten);
     _UpdateComposition(pContext);

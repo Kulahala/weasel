@@ -13,6 +13,11 @@
 
 項目主頁：https://rime.im
 
+> **衍生定制說明（Kulahala Fork）**：本倉庫基於官方 [rime/weasel](https://github.com/rime/weasel)（`78ca35b`）修改，依據 GPLv3 協議公開對應源碼與改動。當前新增特性：
+> - **中文符號自動補全**：在中文非候選上屏狀態自動補全成對括號（`（）`、`【】`、`《》`、`「」`、`『』`、`()`、`[]`、`{}`）並將光標移入中間，支持空括號成對退格刪除與右括號跳過。
+> - **開關菜單持久化**：托盤與任務欄語言欄右鍵菜單增加 `括号自动补全 (&B)` 實時切換開關（記錄於 `HKCU\Software\Rime\Weasel\AutoPairBrackets`）。
+> - **進程級規則控制**：默認跳過終端與部分遊戲進程（如 `wt.exe`、`pwsh.exe`、`cs2.exe` 等），並支持在 `weasel.custom.yaml` 的 `app_options.<進程名>.auto_pair` 中覆蓋。
+
 您可能還需要 RIME 用於其他操作系統的發行版：
 
   * ibus-rime、fcitx5-rime 或 fcitx-rime 用於 Linux

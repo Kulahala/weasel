@@ -19,5 +19,7 @@ void Configurator::Store(Deserializer::KeyType const& key,
   bool bool_value = (!value.empty() && value != L"0");
   if (key[1] == L"inline_preedit") {
     m_pTarget->p_config->inline_preedit = bool_value;
+  } else if (key[1] == L"auto_pair") {
+    m_pTarget->p_config->auto_pair = bool_value;
   }
 }
