@@ -17,11 +17,7 @@ WeaselTrayIcon::WeaselTrayIcon(weasel::UI& ui)
       m_schema_ascii_icon(),
       m_disabled(false) {}
 
-void WeaselTrayIcon::CustomizeMenu(HMENU hMenu) {
-  ::CheckMenuItem(
-      hMenu, ID_WEASELTRAY_AUTO_PAIR,
-      MF_BYCOMMAND | (IsWeaselAutoPairEnabled() ? MF_CHECKED : MF_UNCHECKED));
-}
+void WeaselTrayIcon::CustomizeMenu(HMENU hMenu) {}
 
 BOOL WeaselTrayIcon::Create(HWND hTargetWnd) {
   HMODULE hModule = GetModuleHandle(NULL);

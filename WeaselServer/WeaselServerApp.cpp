@@ -139,10 +139,6 @@ void WeaselServerApp::SetupMenuHandlers() {
   m_server.AddMenuHandler(ID_WEASELTRAY_WEBDAV_SETTINGS,
                           std::bind(execute, dir / L"WeaselDeployer.exe",
                                     std::wstring(L"/webdav")));
-  m_server.AddMenuHandler(ID_WEASELTRAY_AUTO_PAIR, []() {
-    ToggleWeaselAutoPairEnabled();
-    return true;
-  });
   m_server.AddMenuHandler(ID_WEASELTRAY_WIKI,
                           std::bind(open, L"https://rime.im/docs/"));
   m_server.AddMenuHandler(ID_WEASELTRAY_HOMEPAGE,

@@ -98,6 +98,10 @@ LRESULT SwitcherSettingsDialog::OnInitDialog(UINT, WPARAM, LPARAM, BOOL&) {
   get_schemata_.Attach(GetDlgItem(IDC_GET_SCHEMATA));
   get_schemata_.EnableWindow(TRUE);
 
+  auto_pair_check_.Attach(GetDlgItem(IDC_AUTO_PAIR));
+  auto_pair_check_.SetCheck(IsWeaselAutoPairEnabled() ? BST_CHECKED
+                                                      : BST_UNCHECKED);
+
   Populate();
   InitCtrlRects();
 
@@ -154,6 +158,11 @@ LRESULT SwitcherSettingsDialog::OnGetSchemata(WORD, WORD, HWND hWndCtl, BOOL&) {
     }
   }
   RegCloseKey(hKey);
+  return 0;
+}
+
+LRESULT SwitcherSettingsDialog::OnAutoPairToggle(WORD, WORD, HWND, BOOL&) {
+  SetWeaselAutoPairEnabled(auto_pair_check_.GetCheck() == BST_CHECKED);
   return 0;
 }
 

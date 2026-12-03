@@ -9,12 +9,6 @@
 
 static const DWORD LANGBARITEMSINK_COOKIE = 0x42424242;
 
-static void ApplyAutoPairMenuCheck(HMENU popupMenu) {
-  ::CheckMenuItem(
-      popupMenu, ID_WEASELTRAY_AUTO_PAIR,
-      MF_BYCOMMAND | (IsWeaselAutoPairEnabled() ? MF_CHECKED : MF_UNCHECKED));
-}
-
 static void HMENU2ITfMenu(HMENU hMenu, ITfMenu* pTfMenu) {
   /* NOTE: Only limited functions are supported */
   int N = GetMenuItemCount(hMenu);
@@ -179,7 +173,6 @@ STDMETHODIMP CLangBarItemButton::OnClick(TfLBIClick click,
         menu = LoadMenuW(g_hInst, MAKEINTRESOURCE(IDR_MENU_POPUP));
       }
       HMENU popupMenu = GetSubMenu(menu, 0);
-      ApplyAutoPairMenuCheck(popupMenu);
       UINT wID = TrackPopupMenuEx(
           popupMenu, TPM_NONOTIFY | TPM_RETURNCMD | TPM_HORPOSANIMATION, pt.x,
           pt.y, hwnd, NULL);
@@ -193,7 +186,6 @@ STDMETHODIMP CLangBarItemButton::OnClick(TfLBIClick click,
 STDMETHODIMP CLangBarItemButton::InitMenu(ITfMenu* pMenu) {
   HMENU menu = LoadMenuW(g_hInst, MAKEINTRESOURCE(IDR_MENU_POPUP));
   HMENU popupMenu = GetSubMenu(menu, 0);
-  ApplyAutoPairMenuCheck(popupMenu);
   HMENU2ITfMenu(popupMenu, pMenu);
   DestroyMenu(menu);
   return S_OK;
@@ -340,9 +332,6 @@ void WeaselTSF::_HandleLangBarMenuSelect(UINT wID) {
       break;
     case ID_WEASELTRAY_FORUM:
       open(L"https://rime.im/discuss/");
-      break;
-    case ID_WEASELTRAY_AUTO_PAIR:
-      ToggleWeaselAutoPairEnabled();
       break;
     default:
       ::AllowSetForegroundWindow(ASFW_ANY);

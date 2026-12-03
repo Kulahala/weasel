@@ -84,6 +84,7 @@
 #define IDC_RULES_GITHUB_WARN    2029
 #define IDC_RULES_STATUS         2030
 #define IDC_RULES_SYNC_NOW       2031
+#define IDC_AUTO_PAIR            2032
 #define IDC_STATIC1                     -1
 
 // Next default values for new objects
