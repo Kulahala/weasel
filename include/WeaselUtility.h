@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include <atomic>
+#include <cstdint>
 #include <filesystem>
 #include <string>
 #include <sstream>
@@ -309,6 +310,66 @@ inline bool ToggleWeaselAutoPairEnabled() {
   const bool next = !IsWeaselAutoPairEnabled();
   SetWeaselAutoPairEnabled(next);
   return next;
+}
+
+inline DWORD GetWeaselRegistryDword(LPCWSTR value, DWORD defaultValue) {
+  constexpr const LPCWSTR key = L"Software\\Rime\\Weasel";
+  DWORD type = 0;
+  DWORD data = defaultValue;
+  DWORD size = sizeof(data);
+  const LSTATUS status = RegGetValueW(HKEY_CURRENT_USER, key, value,
+                                      RRF_RT_REG_DWORD, &type, &data, &size);
+  if (status == ERROR_SUCCESS && type == REG_DWORD)
+    return data;
+  return defaultValue;
+}
+
+inline void SetWeaselRegistryDword(LPCWSTR value, DWORD data) {
+  constexpr const LPCWSTR key = L"Software\\Rime\\Weasel";
+  HKEY hKey = nullptr;
+  if (RegCreateKeyExW(HKEY_CURRENT_USER, key, 0, NULL, REG_OPTION_NON_VOLATILE,
+                      KEY_SET_VALUE, NULL, &hKey, NULL) == ERROR_SUCCESS) {
+    RegSetValueExW(hKey, value, 0, REG_DWORD,
+                   reinterpret_cast<const BYTE*>(&data), sizeof(data));
+    RegCloseKey(hKey);
+  }
+}
+
+inline int64_t GetWeaselRegistryQword(LPCWSTR value, int64_t defaultValue) {
+  constexpr const LPCWSTR key = L"Software\\Rime\\Weasel";
+  DWORD type = 0;
+  ULONGLONG data = static_cast<ULONGLONG>(defaultValue);
+  DWORD size = sizeof(data);
+  const LSTATUS status = RegGetValueW(HKEY_CURRENT_USER, key, value,
+                                      RRF_RT_REG_QWORD, &type, &data, &size);
+  if (status == ERROR_SUCCESS && type == REG_QWORD)
+    return static_cast<int64_t>(data);
+  return defaultValue;
+}
+
+inline void SetWeaselRegistryQword(LPCWSTR value, int64_t data) {
+  constexpr const LPCWSTR key = L"Software\\Rime\\Weasel";
+  HKEY hKey = nullptr;
+  if (RegCreateKeyExW(HKEY_CURRENT_USER, key, 0, NULL, REG_OPTION_NON_VOLATILE,
+                      KEY_SET_VALUE, NULL, &hKey, NULL) == ERROR_SUCCESS) {
+    const ULONGLONG raw = static_cast<ULONGLONG>(data);
+    RegSetValueExW(hKey, value, 0, REG_QWORD,
+                   reinterpret_cast<const BYTE*>(&raw), sizeof(raw));
+    RegCloseKey(hKey);
+  }
+}
+
+inline bool IsWeaselWebDavEnabled() {
+  return GetWeaselRegistryDword(L"WebDavEnabled", 0) != 0;
+}
+
+inline DWORD GetWeaselWebDavIntervalHours() {
+  DWORD hours = GetWeaselRegistryDword(L"WebDavIntervalHours", 6);
+  return hours == 0 ? 6 : hours;
+}
+
+inline int64_t GetWeaselWebDavLastSyncTime() {
+  return GetWeaselRegistryQword(L"WebDavLastSyncTime", 0);
 }
 
 inline std::string current_time();

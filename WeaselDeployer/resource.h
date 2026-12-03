@@ -11,6 +11,7 @@
 #define IDD_STYLE_SETTING               130
 #define IDI_DEPLOY                      131
 #define IDD_DICT_MANAGEMENT             132
+#define IDD_WEBDAV_SETTING              135
 #define IDS_STR_WEASEL                  133
 #define IDS_STR_SAD                     134
 #define IDS_STR_HAPPY                   135
@@ -71,6 +72,14 @@
 #define IDC_EDIT_PREVIEW_TEXT    2009
 #define IDC_CBB_FONTPOINT        2010
 #define IDC_STATIC_PREVIEW       2011
+#define IDC_WEBDAV_ENABLED       2020
+#define IDC_WEBDAV_URL           2021
+#define IDC_WEBDAV_USER          2022
+#define IDC_WEBDAV_PASSWORD      2023
+#define IDC_WEBDAV_INTERVAL      2024
+#define IDC_WEBDAV_LAST_SYNC     2025
+#define IDC_WEBDAV_STATUS        2026
+#define IDC_WEBDAV_SYNC_NOW      2027
 #define IDC_STATIC1                     -1
 
 // Next default values for new objects

@@ -14,5 +14,7 @@ class Configurator {
   int UpdateWorkspace(bool report_errors = false);
   int DictManagement();
   int DictManagement(const std::vector<std::wstring>& args);
-  int SyncUserData();
+  int SyncUserData(bool report_errors = true);
+  int WebDavSettings();
+  int WebDavSync();
 };

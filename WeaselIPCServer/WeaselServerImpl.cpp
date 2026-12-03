@@ -49,6 +49,9 @@ void ServerImpl::_Finailize() {
   }
 
   if (IsWindow()) {
+    if (m_timerIntervalMs > 0) {
+      KillTimer(kPeriodicTimerId);
+    }
     DestroyWindow();
   }
 }
@@ -142,6 +145,32 @@ LRESULT ServerImpl::OnServiceNotifyMessage(UINT uMsg,
     m_trayRefreshCallback();
   }
   return 0;
+}
+
+LRESULT ServerImpl::OnTimer(UINT uMsg,
+                            WPARAM wParam,
+                            LPARAM lParam,
+                            BOOL& bHandled) {
+  if (wParam == kPeriodicTimerId) {
+    if (m_periodicTimerCallback) {
+      m_periodicTimerCallback();
+    }
+    return 0;
+  }
+  bHandled = FALSE;
+  return 0;
+}
+
+void ServerImpl::SetPeriodicTimerCallback(UINT intervalMs,
+                                          std::function<void()> callback) {
+  m_timerIntervalMs = intervalMs;
+  m_periodicTimerCallback = std::move(callback);
+  if (IsWindow()) {
+    KillTimer(kPeriodicTimerId);
+    if (m_timerIntervalMs > 0 && m_periodicTimerCallback) {
+      SetTimer(kPeriodicTimerId, m_timerIntervalMs, nullptr);
+    }
+  }
 }
 
 DWORD ServerImpl::OnCommand(WEASEL_IPC_COMMAND uMsg,
@@ -484,6 +513,11 @@ void Server::AddMenuHandler(UINT uID, CommandHandler handler) {
 
 void Server::SetTrayRefreshCallback(std::function<void()> callback) {
   m_pImpl->SetTrayRefreshCallback(callback);
+}
+
+void Server::SetPeriodicTimerCallback(UINT intervalMs,
+                                      std::function<void()> callback) {
+  m_pImpl->SetPeriodicTimerCallback(intervalMs, std::move(callback));
 }
 
 HWND Server::GetHWnd() {

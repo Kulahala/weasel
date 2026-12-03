@@ -5,6 +5,8 @@
 #include "UIStyleSettings.h"
 #include "UIStyleSettingsDialog.h"
 #include "DictManagementDialog.h"
+#include "WebDavSettingsDialog.h"
+#include "WebDavSync.h"
 #include <WeaselConstants.h>
 #include <WeaselIPC.h>
 #include <WeaselIPCData.h>
@@ -341,7 +343,7 @@ int Configurator::DictManagement(const std::vector<std::wstring>& args) {
   return result;
 }
 
-int Configurator::SyncUserData() {
+int Configurator::SyncUserData(bool report_errors) {
   HANDLE hMutex = CreateMutex(NULL, TRUE, L"WeaselDeployerMutex");
   if (!hMutex) {
     LOG(ERROR) << "Error creating WeaselDeployerMutex.";
@@ -352,8 +354,10 @@ int Configurator::SyncUserData() {
     CloseHandle(hMutex);
     // MessageBox(NULL, L"正在執行另一項部署任務，請稍候再試。", L"【小狼毫】",
     // MB_OK | MB_ICONINFORMATION);
-    MSG_BY_IDS(IDS_STR_DEPLOYING_WAIT, IDS_STR_WEASEL,
-               MB_OK | MB_ICONINFORMATION);
+    if (report_errors) {
+      MSG_BY_IDS(IDS_STR_DEPLOYING_WAIT, IDS_STR_WEASEL,
+                 MB_OK | MB_ICONINFORMATION);
+    }
     return 1;
   }
 
@@ -380,4 +384,15 @@ int Configurator::SyncUserData() {
     client.EndMaintenance();
   }
   return 0;
+}
+
+int Configurator::WebDavSettings() {
+  WebDavSettingsDialog dlg(*this);
+  dlg.DoModal();
+  return 0;
+}
+
+int Configurator::WebDavSync() {
+  const WebDavSyncResult res = RunWebDavSync(*this);
+  return res.ok ? 0 : 1;
 }

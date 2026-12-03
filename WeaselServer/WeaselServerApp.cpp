@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "WeaselServerApp.h"
+#include <ctime>
 #include <filesystem>
 
 WeaselServerApp::WeaselServerApp()
@@ -52,6 +53,38 @@ int WeaselServerApp::Run() {
   m_server.SetTrayRefreshCallback([this]() { tray_icon.ApplyRefresh(); });
   tray_icon.RequestRefresh();
 
+  const fs::path dir = install_dir();
+  const ULONGLONG boot_tick = GetTickCount64();
+  m_server.SetPeriodicTimerCallback(
+      60000, [dir, boot_tick, last_attempt_tick = 0ULL]() mutable {
+        if (!IsWeaselWebDavEnabled()) {
+          return;
+        }
+        const ULONGLONG now_tick = GetTickCount64();
+        if (now_tick - boot_tick < 30000ULL) {
+          return;
+        }
+        if (last_attempt_tick != 0 &&
+            now_tick - last_attempt_tick < 600000ULL) {
+          return;
+        }
+        const int64_t interval_sec =
+            static_cast<int64_t>(GetWeaselWebDavIntervalHours()) * 3600;
+        const int64_t last_sync = GetWeaselWebDavLastSyncTime();
+        const int64_t now_unix = static_cast<int64_t>(std::time(nullptr));
+        if (last_sync > 0 && now_unix - last_sync < interval_sec) {
+          return;
+        }
+        HANDLE hMutex =
+            ::OpenMutexW(SYNCHRONIZE, FALSE, L"WeaselDeployerExclusiveMutex");
+        if (hMutex) {
+          ::CloseHandle(hMutex);
+          return;
+        }
+        last_attempt_tick = now_tick;
+        execute(dir / L"WeaselDeployer.exe", L"/webdav-sync");
+      });
+
   LOG(INFO) << "entering IPC message loop";
   int ret = m_server.Run();
   LOG(INFO) << "IPC message loop returned: " << ret;
@@ -81,6 +114,9 @@ void WeaselServerApp::SetupMenuHandlers() {
   m_server.AddMenuHandler(
       ID_WEASELTRAY_SYNC,
       std::bind(execute, dir / L"WeaselDeployer.exe", std::wstring(L"/sync")));
+  m_server.AddMenuHandler(ID_WEASELTRAY_WEBDAV_SETTINGS,
+                          std::bind(execute, dir / L"WeaselDeployer.exe",
+                                    std::wstring(L"/webdav")));
   m_server.AddMenuHandler(ID_WEASELTRAY_AUTO_PAIR, []() {
     ToggleWeaselAutoPairEnabled();
     return true;

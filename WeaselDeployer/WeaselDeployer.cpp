@@ -146,6 +146,14 @@ static int Run(int argc, wchar_t* argv[]) {
     return configurator.SyncUserData();
   }
 
+  if (IsOption(args.front(), L"/webdav") && args.size() == 1) {
+    return configurator.WebDavSettings();
+  }
+
+  if (IsOption(args.front(), L"/webdav-sync") && args.size() == 1) {
+    return configurator.WebDavSync();
+  }
+
   bool installing = IsOption(args.front(), L"/install") && args.size() == 1;
   return configurator.Run(installing);
 }
