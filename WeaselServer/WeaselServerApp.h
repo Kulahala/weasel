@@ -18,9 +18,12 @@ namespace fs = std::filesystem;
 class WeaselServerApp {
  public:
   static bool execute(const fs::path& cmd, const std::wstring& args) {
-    const int show = cmd.filename().wstring() == L"WeaselDeployer.exe"
-                         ? SW_HIDE
-                         : SW_SHOWNORMAL;
+    const bool is_deployer = cmd.filename().wstring() == L"WeaselDeployer.exe";
+    const int show = is_deployer ? SW_HIDE : SW_SHOWNORMAL;
+    if (is_deployer && (args.empty() || args == L"/webdav" ||
+                        args == L"/dict" || args == L"/install")) {
+      ::AllowSetForegroundWindow(ASFW_ANY);
+    }
     return (uintptr_t)ShellExecuteW(NULL, NULL, cmd.c_str(), args.c_str(), NULL,
                                     show) > 32;
   }

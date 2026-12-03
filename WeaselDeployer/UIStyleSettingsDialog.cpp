@@ -3,6 +3,7 @@
 #include "UIStyleSettings.h"
 #include "Configurator.h"
 #include "FontSettingDialog.h"
+#include "WeaselDeployer.h"
 #include <WeaselUtility.h>
 #include <WeaselStyleColor.h>
 
@@ -263,7 +264,7 @@ LRESULT UIStyleSettingsDialog::OnInitDialog(UINT, WPARAM, LPARAM, BOOL&) {
 
   InitCtrlRects();
   CenterWindow();
-  BringWindowToTop();
+  PresentDeployerDialog(m_hWnd);
   return TRUE;
 }
 

@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "WebDavSettingsDialog.h"
 #include "Configurator.h"
+#include "WeaselDeployer.h"
 #include <WeaselUtility.h>
 #include <sstream>
 
@@ -122,7 +123,7 @@ LRESULT WebDavSettingsDialog::OnInitDialog(UINT, WPARAM, LPARAM, BOOL&) {
 
   InitCtrlRects();
   CenterWindow();
-  BringWindowToTop();
+  PresentDeployerDialog(m_hWnd);
   return TRUE;
 }
 

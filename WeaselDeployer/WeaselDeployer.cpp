@@ -51,6 +51,57 @@ static bool IsDictionaryCli(int argc, wchar_t* argv[]) {
   return argc > 2 && IsOption(argv[1], L"/dict");
 }
 
+static bool IsInteractiveGuiArgs(int argc, wchar_t* argv[]) {
+  if (argc <= 1)
+    return true;
+  if (argc == 2) {
+    return IsOption(argv[1], L"/webdav") || IsOption(argv[1], L"/dict") ||
+           IsOption(argv[1], L"/install");
+  }
+  return false;
+}
+
+static void ActivateExistingDeployerWindow() {
+  struct SearchState {
+    DWORD self_pid;
+    HWND found;
+  } state{GetCurrentProcessId(), NULL};
+
+  ::EnumWindows(
+      [](HWND hwnd, LPARAM lp) -> BOOL {
+        auto* s = reinterpret_cast<SearchState*>(lp);
+        DWORD pid = 0;
+        ::GetWindowThreadProcessId(hwnd, &pid);
+        if (pid == 0 || pid == s->self_pid)
+          return TRUE;
+        wchar_t cls[32] = {0};
+        if (!::GetClassNameW(hwnd, cls, _countof(cls)) ||
+            wcscmp(cls, L"#32770") != 0)
+          return TRUE;
+        HANDLE hp =
+            ::OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+        if (!hp)
+          return TRUE;
+        wchar_t path[MAX_PATH] = {0};
+        DWORD len = _countof(path);
+        const BOOL ok = ::QueryFullProcessImageNameW(hp, 0, path, &len);
+        ::CloseHandle(hp);
+        if (ok && len >= 18) {
+          const wchar_t* name = wcsrchr(path, L'\\');
+          if (name && _wcsicmp(name + 1, L"WeaselDeployer.exe") == 0) {
+            s->found = hwnd;
+            return FALSE;
+          }
+        }
+        return TRUE;
+      },
+      reinterpret_cast<LPARAM>(&state));
+
+  if (state.found) {
+    PresentDeployerDialog(state.found);
+  }
+}
+
 static void DetachGuiConsole() {
   HWND console = GetConsoleWindow();
   if (console) {
@@ -101,6 +152,9 @@ int wmain(int argc, wchar_t* argv[]) {
   if (!hMutex) {
     ret = 1;
   } else if (GetLastError() == ERROR_ALREADY_EXISTS) {
+    if (IsInteractiveGuiArgs(argc, argv)) {
+      ActivateExistingDeployerWindow();
+    }
     ret = 1;
   } else {
     ret = Run(argc, argv);

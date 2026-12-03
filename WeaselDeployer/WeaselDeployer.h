@@ -22,3 +22,17 @@
     LANGID langID = GetThreadUILanguage();         \
     MessageBoxExW(NULL, info, cap, uType, langID); \
   }
+
+inline void PresentDeployerDialog(HWND hWnd) {
+  if (!hWnd || !::IsWindow(hWnd))
+    return;
+  LONG_PTR exStyle = ::GetWindowLongPtrW(hWnd, GWL_EXSTYLE);
+  if ((exStyle & WS_EX_APPWINDOW) == 0) {
+    ::SetWindowLongPtrW(hWnd, GWL_EXSTYLE, exStyle | WS_EX_APPWINDOW);
+  }
+  ::ShowWindow(hWnd, ::IsIconic(hWnd) ? SW_RESTORE : SW_SHOWNORMAL);
+  ::SetWindowPos(hWnd, HWND_TOP, 0, 0, 0, 0,
+                 SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
+  ::SetForegroundWindow(hWnd);
+  ::BringWindowToTop(hWnd);
+}

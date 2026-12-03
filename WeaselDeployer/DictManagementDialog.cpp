@@ -89,7 +89,7 @@ LRESULT DictManagementDialog::OnInitDialog(UINT, WPARAM, LPARAM, BOOL&) {
 
   InitCtrlRects();
   CenterWindow();
-  BringWindowToTop();
+  PresentDeployerDialog(m_hWnd);
   return TRUE;
 }
 

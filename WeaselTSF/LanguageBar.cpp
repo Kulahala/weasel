@@ -345,6 +345,7 @@ void WeaselTSF::_HandleLangBarMenuSelect(UINT wID) {
       ToggleWeaselAutoPairEnabled();
       break;
     default:
+      ::AllowSetForegroundWindow(ASFW_ANY);
       m_client.TrayCommand(wID);
       break;
   }
