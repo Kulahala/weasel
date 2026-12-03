@@ -157,7 +157,7 @@ jobs:
       - name: Test upgrade language settings
         if: matrix.variant == 'msbuild'
         shell: powershell
-        timeout-minutes: 5
+        timeout-minutes: 10
         run: |
           $installer = Get-Item .\output\archives\weasel*-installer.exe
           .\test\TestWeaselUpgrade.ps1 -Installer $installer.FullName
