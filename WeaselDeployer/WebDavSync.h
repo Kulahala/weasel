@@ -40,6 +40,18 @@ struct AutoPairRulesSyncResult {
   std::wstring message;
 };
 
+enum class SharedSyncAction { Skip, Push, Pull };
+
+SharedSyncAction DecideSharedConfigSync(bool has_local,
+                                        bool local_empty,
+                                        const std::string& local_hash,
+                                        double local_mtime,
+                                        bool has_remote,
+                                        uint64_t remote_size,
+                                        const std::string& remote_hash,
+                                        double remote_updated_at,
+                                        const std::string& base_hash);
+
 WebDavSettings LoadWebDavSettings();
 bool SaveWebDavSettings(const WebDavSettings& settings);
 std::wstring FormatUnixTimestampLocal(int64_t unix_seconds);

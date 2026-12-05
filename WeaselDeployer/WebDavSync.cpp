@@ -938,6 +938,56 @@ bool SaveWebDavSettings(const WebDavSettings& settings) {
   return ok;
 }
 
+SharedSyncAction DecideSharedConfigSync(bool has_local,
+                                        bool local_empty,
+                                        const std::string& local_hash,
+                                        double local_mtime,
+                                        bool has_remote,
+                                        uint64_t remote_size,
+                                        const std::string& remote_hash,
+                                        double remote_updated_at,
+                                        const std::string& base_hash) {
+  if (has_local && has_remote && local_hash == remote_hash) {
+    return SharedSyncAction::Skip;
+  }
+  if (has_local && !has_remote) {
+    return local_empty ? SharedSyncAction::Skip : SharedSyncAction::Push;
+  }
+  if (!has_local && has_remote) {
+    return SharedSyncAction::Pull;
+  }
+  if (!(has_local && has_remote)) {
+    return SharedSyncAction::Skip;
+  }
+
+  const bool has_base = !base_hash.empty();
+  if (has_base) {
+    const bool local_changed = (local_hash != base_hash);
+    const bool remote_changed = (remote_hash != base_hash);
+    if (remote_changed && !local_changed) {
+      return SharedSyncAction::Pull;
+    }
+    if (local_changed && !remote_changed) {
+      return SharedSyncAction::Push;
+    }
+  } else {
+    // On first sync (no baseline), never overwrite real remote/local configs
+    // with a 0-byte Configurator placeholder created during fresh install.
+    if (local_empty && remote_size > 0) {
+      return SharedSyncAction::Pull;
+    }
+    if (!local_empty && remote_size == 0) {
+      return SharedSyncAction::Push;
+    }
+  }
+
+  if (local_empty && remote_size > 0) {
+    return SharedSyncAction::Pull;
+  }
+  return (remote_updated_at >= local_mtime - 2.0) ? SharedSyncAction::Pull
+                                                  : SharedSyncAction::Push;
+}
+
 std::wstring FormatUnixTimestampLocal(int64_t unix_seconds) {
   if (unix_seconds <= 0)
     return L"-";
@@ -1023,6 +1073,11 @@ WebDavSyncResult RunWebDavSync(Configurator& configurator) {
     const std::string base_hash = has_base ? base_it->second : "";
 
     const std::string remote_rel = std::string(kSharedConfigPrefix) + "/" + rel;
+    const double local_mtime =
+        has_local ? GetFileMtimeUnixSeconds(local_path) : 0.0;
+    const uint64_t remote_size = has_remote ? rem_it->second.size : 0;
+    const double remote_updated_at =
+        has_remote ? rem_it->second.updated_at : 0.0;
 
     if (has_local && has_remote && local_hash == remote_hash) {
       if (!has_base || base_hash != local_hash) {
@@ -1032,38 +1087,11 @@ WebDavSyncResult RunWebDavSync(Configurator& configurator) {
       continue;
     }
 
-    bool pull_remote = false;
-    bool push_local = false;
-
-    if (has_local && !has_remote) {
-      push_local = true;
-    } else if (has_remote && !has_local) {
-      pull_remote = true;
-    } else if (has_local && has_remote) {
-      if (has_base) {
-        const bool local_changed = (local_hash != base_hash);
-        const bool remote_changed = (remote_hash != base_hash);
-        if (remote_changed && !local_changed) {
-          pull_remote = true;
-        } else if (local_changed && !remote_changed) {
-          push_local = true;
-        } else {
-          const double local_mtime = GetFileMtimeUnixSeconds(local_path);
-          if (rem_it->second.updated_at >= local_mtime - 2.0) {
-            pull_remote = true;
-          } else {
-            push_local = true;
-          }
-        }
-      } else {
-        const double local_mtime = GetFileMtimeUnixSeconds(local_path);
-        if (rem_it->second.updated_at >= local_mtime - 2.0) {
-          pull_remote = true;
-        } else {
-          push_local = true;
-        }
-      }
-    }
+    const SharedSyncAction action = DecideSharedConfigSync(
+        has_local, local_bytes.empty(), local_hash, local_mtime, has_remote,
+        remote_size, remote_hash, remote_updated_at, base_hash);
+    const bool pull_remote = (action == SharedSyncAction::Pull);
+    const bool push_local = (action == SharedSyncAction::Push);
 
     if (pull_remote) {
       if (has_local)
