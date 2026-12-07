@@ -93,15 +93,14 @@ int WINAPI _tWinMain(HINSTANCE hInstance,
     if (client.Connect())  // try to connect to running server
     {
       client.ShutdownServer();
-      if (quit)
-        return 0;
       int retry = 0;
-      while (client.Connect() && retry < 10) {
+      const int max_retries = quit ? 100 : 10;
+      while (client.Connect() && retry < max_retries) {
         client.ShutdownServer();
         retry++;
         Sleep(50);
       }
-      if (retry >= 10)
+      if (quit || retry >= max_retries)
         return 0;
     } else if (quit)
       return 0;

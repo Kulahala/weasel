@@ -158,7 +158,7 @@ uninst:
   StrCmp $R1 "" call_uninstaller
   IfFileExists $R1\data\*.* 0 call_uninstaller
   CreateDirectory $TEMP\weasel-backup
-  CopyFiles $R1\data\*.* $TEMP\weasel-backup
+  CopyFiles /SILENT $R1\data\*.* $TEMP\weasel-backup
 
 call_uninstaller:
   ExecWait '"$R1\WeaselServer.exe" /quit'
@@ -220,7 +220,7 @@ Section "Weasel"
 
   IfFileExists $TEMP\weasel-backup\*.* 0 program_files
   CreateDirectory $INSTDIR\data
-  CopyFiles $TEMP\weasel-backup\*.* $INSTDIR\data
+  CopyFiles /SILENT $TEMP\weasel-backup\*.* $INSTDIR\data
   RMDir /r $TEMP\weasel-backup
 
 program_files:

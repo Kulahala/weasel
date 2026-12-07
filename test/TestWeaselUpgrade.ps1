@@ -21,6 +21,17 @@ function Invoke-Setup([string]$Path, [string]$Arguments) {
   # Wait only for setup; the server it starts is expected to keep running.
   # Bundled rime-ice deployment during /S can take >90s on busy CI runners.
   if (-not $process.WaitForExit(240000)) {
+    Write-Output '--- Running processes at setup timeout ---'
+    Get-CimInstance Win32_Process |
+      Where-Object { $_.Name -match 'weasel|regsvr32|powershell|pwsh' } |
+      Select-Object ProcessId, ParentProcessId, Name, CommandLine |
+      Format-Table -AutoSize | Out-String | Write-Output
+    Get-ChildItem "$env:TEMP\rime.weasel" -ErrorAction SilentlyContinue |
+      Sort-Object LastWriteTime -Descending |
+      Select-Object -First 3 | ForEach-Object {
+        Write-Output ("=== Tail of " + $_.Name + " ===")
+        Get-Content $_.FullName -Tail 25 -ErrorAction SilentlyContinue | Out-String | Write-Output
+      }
     $process.Kill()
     throw 'Setup timed out.'
   }
