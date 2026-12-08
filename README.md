@@ -5,7 +5,7 @@
 
 式恕堂 版權所無
 
-[![Download](https://img.shields.io/github/v/release/rime/weasel)](https://github.com/rime/weasel/releases/latest)
+[![Download](https://img.shields.io/github/v/release/Kulahala/weasel)](https://github.com/Kulahala/weasel/releases/latest)
 [![Build status](https://github.com/rime/weasel/actions/workflows/commit-ci.yml/badge.svg)](https://github.com/rime/weasel/actions/workflows/commit-ci.yml)
 [![GitHub Tag](https://img.shields.io/github/tag/rime/weasel.svg)](https://github.com/rime/weasel)
 
@@ -29,6 +29,10 @@
 
 安裝輸入法
 ----------
+
+定制版下载：[最新正式版](https://github.com/Kulahala/weasel/releases/latest) · [Nightly 测试版](https://github.com/Kulahala/weasel/releases/tag/latest)。请在发行页的 Assets 下载 `*-installer.exe`，不是 Tags 页的源码压缩包。
+
+维护者：对已在 `master` 的提交推送 `0.17.5` 或 `v0.17.5` 这样的版本标签；两种 Windows 构建和测试通过后，GitHub Actions 才会发布正式版。同一版本只使用一种标签命名，不移动已发布标签。
 
 本品適用於 Windows 8.1 ~ Windows 11
 
