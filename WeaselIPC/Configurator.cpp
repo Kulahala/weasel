@@ -23,5 +23,12 @@ void Configurator::Store(Deserializer::KeyType const& key,
     m_pTarget->p_config->auto_pair = bool_value;
   } else if (key[1] == L"auto_pair_pairs") {
     m_pTarget->p_config->auto_pair_pairs = value;
+  } else if (key[1] == L"quote_key") {
+    if (value == L"single")
+      m_pTarget->p_config->quote_key = QuoteKey::Single;
+    else if (value == L"double")
+      m_pTarget->p_config->quote_key = QuoteKey::Double;
+    else
+      m_pTarget->p_config->quote_key = QuoteKey::None;
   }
 }

@@ -294,7 +294,14 @@ BOOL RimeWithWeaselHandler::ProcessKeyEvent(KeyEvent keyEvent,
       rime_api->set_option(session_id, "ascii_mode", True);
     }
   }
-  _Respond(ipc_id, eat);
+  constexpr int kQuoteBlockedModifiers = ibus::CONTROL_MASK | ibus::ALT_MASK |
+                                         ibus::SUPER_MASK | ibus::HYPER_MASK |
+                                         ibus::META_MASK | ibus::RELEASE_MASK;
+  const QuoteKey quote_key =
+      handled && !(keyEvent.mask & kQuoteBlockedModifiers)
+          ? IdentifyQuoteKey(keyEvent.keycode)
+          : QuoteKey::None;
+  _Respond(ipc_id, eat, quote_key);
   _UpdateUI(ipc_id);
   m_active_session = ipc_id;
   return (BOOL)handled;
@@ -882,7 +889,9 @@ inline std::string _GetLabelText(const std::vector<Text>& labels,
   return wtou8(std::wstring(buffer));
 }
 
-bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
+bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id,
+                                     EatLine eat,
+                                     QuoteKey quote_key) {
   std::wstring body;
   body.reserve(4096);
   std::vector<const char*> actions;
@@ -896,6 +905,11 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
     std::wstring commit_text_w = escape_string(u8tow(commit.text));
     body.append(L"commit=").append(commit_text_w).append(L"\n");
     rime_api->free_commit(&commit);
+    // Bind quote provenance to this commit, not a later asynchronous key.
+    if (quote_key == QuoteKey::Single)
+      body.append(L"config.quote_key=single\n");
+    else if (quote_key == QuoteKey::Double)
+      body.append(L"config.quote_key=double\n");
   }
 
   bool is_composing = false;
