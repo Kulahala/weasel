@@ -110,11 +110,13 @@ int wmain(int argc, wchar_t** argv) {
       return Render(*write.Get(), *wic.Get(), *draw.Get(), *format.Get(), s,
                     override_font);
     };
-    for (auto s : {L"\u2197", L"\u2198", L"\u2197\uFE0E"}) {
+    for (auto s :
+         {L"\u2196", L"\u2197", L"\u2198", L"\u2199", L"\u2197\uFE0E"}) {
       auto ink = render(s, true);
       Check(ink.visible && !ink.colored, "plain arrow must stay monochrome");
     }
-    for (auto s : {L"\u2197\uFE0F", L"\u2198\uFE0F"}) {
+    for (auto s :
+         {L"\u2196\uFE0F", L"\u2197\uFE0F", L"\u2198\uFE0F", L"\u2199\uFE0F"}) {
       auto ink = render(s, true);
       Check(ink.visible && ink.colored, "emoji arrow must render in color");
     }
