@@ -31,6 +31,11 @@ jobs:
         shell: bash
         run: ./clang-format.sh -i
 
+      - name: Test emoji presentation range policy
+        run: |
+          g++ -std=c++17 -Werror -Wall -Wextra test/TestEmojiArrowPolicy.cpp -o /tmp/weasel-emoji-policy
+          /tmp/weasel-emoji-policy
+
       - name: Test stable version metadata
         run: python3 test/TestWeaselReleaseVersion.py
 
@@ -159,6 +164,16 @@ jobs:
           } else {
             .\xbuild.bat arm64 installer
           }
+
+      - name: Test emoji and plain arrow candidate rendering
+        if: matrix.variant == 'msbuild'
+        shell: pwsh
+        run: |
+          $testExe = Join-Path $env:RUNNER_TEMP 'TestEmojiArrowLayout.exe'
+          cl.exe /nologo /std:c++17 /utf-8 /EHsc /W4 /WX /Iinclude "/Fe:$testExe" .\test\TestEmojiArrowLayout.cpp /link dwrite.lib d2d1.lib windowscodecs.lib ole32.lib
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $testExe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Test WebDAV dictionary snapshot sync
         if: matrix.variant == 'msbuild'

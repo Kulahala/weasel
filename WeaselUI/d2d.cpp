@@ -1,4 +1,5 @@
 #include "d2d.h"
+#include "EmojiArrowLayout.h"
 #include <Dwmapi.h>
 #include <ShellScalingApi.h>
 #include <VersionHelpers.hpp>
@@ -734,6 +735,19 @@ void D2D::ParseFontFace(const std::wstring& fontFaceStr,
     fontStretch = DWRITE_FONT_STRETCH_NORMAL;
 }
 
+HRESULT D2D::CreateUiTextLayout(const wchar_t* text,
+                                UINT32 length,
+                                IDWriteTextFormat* format,
+                                float width,
+                                float height,
+                                IDWriteTextLayout** layout) {
+  HRESULT hr = m_pWriteFactory->CreateTextLayout(text, length, format, width,
+                                                 height, layout);
+  if (SUCCEEDED(hr) && *layout)
+    ApplyEmojiArrowFont(**layout, std::wstring_view(text, length));
+  return hr;
+}
+
 void D2D::GetTextSize(const wstring& text,
                       size_t nCount,
                       PtTextFormat& pTextFormat,
@@ -753,16 +767,16 @@ void D2D::GetTextSize(const wstring& text,
                                    ? DWRITE_FLOW_DIRECTION_LEFT_TO_RIGHT
                                    : DWRITE_FLOW_DIRECTION_RIGHT_TO_LEFT;
   if (vertical_text_layout) {
-    HR(m_pWriteFactory->CreateTextLayout(
-        text.c_str(), (int)nCount, pTextFormat.Get(), 0.0f,
-        (float)m_style.max_height, pTextLayout.ReleaseAndGetAddressOf()));
+    HR(CreateUiTextLayout(text.c_str(), (int)nCount, pTextFormat.Get(), 0.0f,
+                          (float)m_style.max_height,
+                          pTextLayout.ReleaseAndGetAddressOf()));
     HR(pTextLayout->SetReadingDirection(
         DWRITE_READING_DIRECTION_TOP_TO_BOTTOM));
     HR(pTextLayout->SetFlowDirection(flow));
   } else
-    HR(m_pWriteFactory->CreateTextLayout(
-        text.c_str(), (int)nCount, pTextFormat.Get(), (float)m_style.max_width,
-        0, pTextLayout.ReleaseAndGetAddressOf()));
+    HR(CreateUiTextLayout(text.c_str(), (int)nCount, pTextFormat.Get(),
+                          (float)m_style.max_width, 0,
+                          pTextLayout.ReleaseAndGetAddressOf()));
 
   DWRITE_TEXT_METRICS textMetrics;
   HR(pTextLayout->GetMetrics(&textMetrics));
@@ -774,10 +788,9 @@ void D2D::GetTextSize(const wstring& text,
   if (vertical_text_layout) {
     auto max_height =
         m_style.max_height == 0 ? textMetrics.height : m_style.max_height;
-    HR(m_pWriteFactory->CreateTextLayout(
-        text.c_str(), (int)nCount, pTextFormat.Get(),
-        textMetrics.widthIncludingTrailingWhitespace, max_height,
-        pTextLayout.ReleaseAndGetAddressOf()));
+    HR(CreateUiTextLayout(text.c_str(), (int)nCount, pTextFormat.Get(),
+                          textMetrics.widthIncludingTrailingWhitespace,
+                          max_height, pTextLayout.ReleaseAndGetAddressOf()));
     HR(pTextLayout->SetReadingDirection(
         DWRITE_READING_DIRECTION_TOP_TO_BOTTOM));
     HR(pTextLayout->SetFlowDirection(flow));
@@ -785,9 +798,9 @@ void D2D::GetTextSize(const wstring& text,
     auto max_width = m_style.max_width == 0
                          ? textMetrics.widthIncludingTrailingWhitespace
                          : m_style.max_width;
-    HR(m_pWriteFactory->CreateTextLayout(
-        text.c_str(), (int)nCount, pTextFormat.Get(), max_width,
-        textMetrics.height, pTextLayout.ReleaseAndGetAddressOf()));
+    HR(CreateUiTextLayout(text.c_str(), (int)nCount, pTextFormat.Get(),
+                          max_width, textMetrics.height,
+                          pTextLayout.ReleaseAndGetAddressOf()));
   }
 
   DWRITE_OVERHANG_METRICS overhangMetrics;
