@@ -174,6 +174,29 @@ jobs:
           $installer = Get-Item .\output\archives\weasel*-installer.exe
           .\test\TestWeaselUpgrade.ps1 -Installer $installer.FullName
 
+      - name: Test optional full-pinyin transposition
+        if: matrix.variant == 'msbuild'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $scratch = Join-Path $env:RUNNER_TEMP 'weasel-transposition'
+          New-Item -ItemType Directory -Path $scratch -Force | Out-Null
+          $exe = Join-Path $scratch 'TestWeaselTransposition.exe'
+          $env:PATH = "$PWD\output;$env:PATH"
+          cl.exe /nologo /std:c++17 /utf-8 /EHsc /DRIME_IMPORTS /Iinclude "/Fe:$exe" .\test\TestWeaselTransposition.cpp /link .\lib64\rime.lib
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($mode in @('off', 'on')) {
+            $user = Join-Path $scratch $mode
+            New-Item -ItemType Directory -Path $user -Force | Out-Null
+            if ($mode -eq 'on') {
+              Set-Content -LiteralPath (Join-Path $user 'rime_ice.custom.yaml') -Encoding utf8 -Value @(
+                'patch:', '  weasel_transposition/enabled: true'
+              )
+            }
+            & $exe "$PWD\output\data" $user $mode
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
       - name: Compress Debug Symbols
         if: matrix.variant == 'msbuild'
         shell: pwsh
