@@ -1,8 +1,8 @@
 diff --git a/src/rime/dict/user_dictionary.cc b/src/rime/dict/user_dictionary.cc
-index 014b450..a8f9325 100644
+index 3702ee4..2bbd3cc 100644
 --- a/src/rime/dict/user_dictionary.cc
 +++ b/src/rime/dict/user_dictionary.cc
-@@ -788,6 +788,14 @@ bool UserDictionary::UpdateEntry(const DictEntry& entry, int commits) {
+@@ -787,6 +787,14 @@ bool UserDictionary::UpdateEntry(const DictEntry& entry, int commits) {
  bool UserDictionary::UpdateEntry(const DictEntry& entry,
                                   int commits,
                                   const string& new_entry_prefix) {
@@ -28,7 +28,7 @@ index 014b450..a8f9325 100644
      const double k = 0.1;
      v.dee = algo::formula_d(k, (double)tick_, v.dee, (double)v.tick);
 diff --git a/src/rime/dict/user_dictionary.h b/src/rime/dict/user_dictionary.h
-index 4347884..48e8c99 100644
+index d6e4c73..a55f86c 100644
 --- a/src/rime/dict/user_dictionary.h
 +++ b/src/rime/dict/user_dictionary.h
 @@ -78,6 +78,10 @@ class UserDictionary : public Class<UserDictionary, const Ticket&> {
@@ -43,10 +43,10 @@ index 4347884..48e8c99 100644
  
    RIME_DLL bool NewTransaction();
 diff --git a/src/rime/gear/memory.cc b/src/rime/gear/memory.cc
-index bc26c64..409ded6 100644
+index 643449c..f77971e 100644
 --- a/src/rime/gear/memory.cc
 +++ b/src/rime/gear/memory.cc
-@@ -153,6 +153,7 @@ void Memory::OnUnhandledKey(Context* /*ctx*/, const KeyEvent& key) {
+@@ -153,6 +153,7 @@ void Memory::OnUnhandledKey(Context*, const KeyEvent& key) {
      return;
    if ((key.modifier() & ~kShiftMask) == 0) {
      if (key.keycode() == XK_BackSpace && DiscardSession()) {
@@ -55,10 +55,10 @@ index bc26c64..409ded6 100644
      }
      FinishSession();
 diff --git a/src/rime/gear/memory.h b/src/rime/gear/memory.h
-index 1b079e0..123de0f 100644
+index 8b9612e..8b0a66c 100644
 --- a/src/rime/gear/memory.h
 +++ b/src/rime/gear/memory.h
-@@ -53,7 +53,8 @@ class Memory {
+@@ -51,7 +51,8 @@ class Memory {
    const Language* language() const { return language_.get(); }
  
   protected:
@@ -69,23 +69,15 @@ index 1b079e0..123de0f 100644
    void OnUnhandledKey(Context* ctx, const KeyEvent& key);
  
 diff --git a/src/rime/gear/script_translator.cc b/src/rime/gear/script_translator.cc
-index 3028010..888ed8d 100644
+index b85d1d6..15544d8 100644
 --- a/src/rime/gear/script_translator.cc
 +++ b/src/rime/gear/script_translator.cc
-@@ -190,6 +190,7 @@ ScriptTranslator::ScriptTranslator(const Ticket& ticket)
-     config->GetBool(name_space_ + "/always_show_comments",
-                     &always_show_comments_);
-     config->GetBool(name_space_ + "/enable_correction", &enable_correction_);
-+    config->GetBool(name_space_ + "/repeat_learning", &repeat_learning_enabled_);
-     if (!config->GetBool(name_space_ + "/enable_word_completion",
-                          &enable_word_completion_)) {
-       enable_word_completion_ = enable_completion_;
-@@ -348,9 +349,61 @@ bool ScriptTranslator::UpdateElements(const CommitEntry& commit_entry) {
+@@ -348,9 +348,61 @@ bool ScriptTranslator::UpdateElements(const CommitEntry& commit_entry) {
    return true;
  }
  
 +void ScriptTranslator::OnCommit(Context* ctx) {
-+  if (!repeat_learning_enabled_ || !user_dict_ || user_dict_->readonly()) {
++  if (!user_dict_ || user_dict_->readonly()) {
 +    Memory::OnCommit(ctx);
 +    return;
 +  }
@@ -100,8 +92,8 @@ index 3028010..888ed8d 100644
 +      phrase.reset();
 +      break;
 +    }
-+    phrase = As<Phrase>(Candidate::GetGenuineCandidate(
-+        segment.GetSelectedCandidate()));
++    phrase = As<Phrase>(
++        Candidate::GetGenuineCandidate(segment.GetSelectedCandidate()));
 +    if (!Language::intelligible(phrase, this) || As<Sentence>(phrase) ||
 +        phrase->text() != output || output.size() > 96) {
 +      phrase.reset();
@@ -144,7 +136,7 @@ index 3028010..888ed8d 100644
  }
  
 diff --git a/src/rime/gear/script_translator.h b/src/rime/gear/script_translator.h
-index 7a8e40c..8d6cd3d 100644
+index 64211df..86ffa5c 100644
 --- a/src/rime/gear/script_translator.h
 +++ b/src/rime/gear/script_translator.h
 @@ -11,6 +11,7 @@
@@ -155,14 +147,13 @@ index 7a8e40c..8d6cd3d 100644
  #include <rime/gear/memory.h>
  #include <rime/gear/translator_commons.h>
  
-@@ -54,6 +55,13 @@ class ScriptTranslator : public Translator,
+@@ -55,6 +56,12 @@ class ScriptTranslator : public Translator,
    Projection* canonicalizer() const { return canonicalizer_.get(); }
  
   protected:
 +  void OnCommit(Context* ctx) override;
 +  void OnLearningUndone() override;
 +
-+  bool repeat_learning_enabled_ = false;
 +  algo::RepeatLearning repeat_learning_;
 +  const DictEntry* damped_entry_ = nullptr;
 +  double repeat_gain_ = 1.0;

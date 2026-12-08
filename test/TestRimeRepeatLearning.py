@@ -21,7 +21,7 @@ speller:
   delimiter: " '"
 translator:
   dictionary: repeat_lab
-$option  enable_sentence: false
+  enable_sentence: false
 menu:
   page_size: 5
 """
@@ -51,16 +51,17 @@ def checked_run(command, cwd):
     return result.stdout
 
 
-def run(trace_path, manager_path, trace, option):
+def run(trace_path, manager_path, trace, legacy_setting=False):
     with tempfile.TemporaryDirectory(prefix="rime-repeat-") as tmp:
         root = Path(tmp)
         (root / "default.yaml").write_text(
             "config_version: '1'\nschema_list:\n  - schema: repeat_lab\n", encoding="utf-8"
         )
-        opt = "" if option is None else f"  repeat_learning: {str(option).lower()}\n"
-        (root / "repeat_lab.schema.yaml").write_text(
-            SCHEMA.replace("$option", opt), encoding="utf-8"
+        schema = (
+            SCHEMA.replace("  enable_sentence:", "  repeat_learning: false\n  enable_sentence:")
+            if legacy_setting else SCHEMA
         )
+        (root / "repeat_lab.schema.yaml").write_text(schema, encoding="utf-8")
         (root / "repeat_lab.dict.yaml").write_text(DICT, encoding="utf-8")
         output = checked_run([trace_path, ".", trace], cwd=root)
         checked_run([manager_path, "-b", "repeat_lab"], cwd=root)
@@ -81,24 +82,20 @@ def main():
 
     results = {}
     for case in ("burst", "gap4", "gap8", "mixed", "cancel", "rank", "cold", "undo"):
-        baseline, trial = [run(args.trace, args.manager, case, opt) for opt in (False, True)]
-        assert baseline["c"] == trial["c"], (case, baseline, trial)
-        results[case] = baseline, trial
-        print(case, json.dumps((baseline, trial)), flush=True)
+        results[case] = result = run(args.trace, args.manager, case)
+        print(case, json.dumps(result), flush=True)
 
-    base, trial = results["burst"]
-    assert run(args.trace, args.manager, "burst", None) == base
-    assert base["c"] == 10 and trial["d"] < 0.6 * base["d"]
-    assert results["cancel"] == results["burst"]
-    assert results["burst"][1]["d"] < results["mixed"][1]["d"] < results["mixed"][0]["d"]
+    burst = results["burst"]
+    assert burst["c"] == 10 and math.isclose(burst["d"], 5.06244, abs_tol=1e-5)
+    assert results["cancel"] == burst
+    assert run(args.trace, args.manager, "burst", legacy_setting=True) == burst
+    assert burst["d"] < results["mixed"]["d"] < results["gap4"]["d"]
     for case in ("gap4", "gap8"):
-        base, trial = results[case]
-        assert math.isclose(base["d"], trial["d"]), (case, base, trial)
-    base, trial = results["rank"]
-    assert base["rank"].index("←") < trial["rank"].index("←")
-    base, trial = results["cold"]
-    assert base["rank"][0] == trial["rank"][0] == "←"
-    assert results["undo"] == ({"c": 1, "d": 1.0, "rank": []},) * 2
+        assert results[case]["c"] == 10
+        assert math.isclose(results[case]["d"], 9.56392, abs_tol=1e-5), results[case]
+    assert results["rank"]["rank"].index("←") == 11
+    assert results["cold"]["rank"][0] == "←"
+    assert results["undo"] == {"c": 1, "d": 1.0, "rank": []}
 
 
 if __name__ == "__main__":
