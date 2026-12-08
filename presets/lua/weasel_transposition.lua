@@ -4,7 +4,6 @@ local MAX_QUERIES = 2
 
 function M.init(env)
   local cfg = env.engine.schema.config
-  if not cfg:get_bool(NS .. "/enabled") then return end
   local data = cfg:get_string(NS .. "/syllables")
   if not data then return end
   env.syllables = {}

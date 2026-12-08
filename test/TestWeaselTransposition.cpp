@@ -1,7 +1,4 @@
 #include <rime_api.h>
-#ifndef _WIN32
-#include <dlfcn.h>
-#endif
 
 #include <algorithm>
 #include <cstdlib>
@@ -37,21 +34,7 @@ std::vector<std::string> Compose(RimeApi* api,
 }  // namespace
 
 int main(int argc, char** argv) {
-  Require(argc == 4 || argc == 5,
-          "Usage: smoke shared user off|on [Linux lua plugin path]");
-#ifndef _WIN32
-  if (argc == 5) {
-    auto module = dlopen(argv[4], RTLD_NOW | RTLD_GLOBAL);
-    if (!module) {
-      std::cerr << dlerror() << '\n';
-      return 1;
-    }
-    auto init = reinterpret_cast<void (*)()>(
-        dlsym(module, "_Z23rime_require_module_luav"));
-    if (init)
-      init();
-  }
-#endif
+  Require(argc == 3, "Usage: smoke shared user");
   auto api = rime_get_api();
   RIME_STRUCT(RimeTraits, traits);
   const char* modules[] = {"default", "lua", nullptr};
@@ -77,26 +60,37 @@ int main(int argc, char** argv) {
 
   auto typo = Compose(api, session, "nhiaoshijie");
   auto match = std::find(typo.begin(), typo.end(), u8"你好世界");
-  bool enabled = std::string(argv[3]) == "on";
-  if (enabled) {
-    Require(typo.size() > 1 && match == typo.begin() + 1,
-            "Expected corrected second choice without replacing first");
-    Require(api->select_candidate_on_current_page(session, 1),
-            "Failed to select the corrected candidate");
-    const char* remaining = api->get_input(session);
-    if (remaining && *remaining)
-      api->commit_composition(session);
-    RIME_STRUCT(RimeCommit, commit);
-    Require(api->get_commit(session, &commit) &&
-                std::string(commit.text) == u8"你好世界",
-            "Wrong corrected text was committed");
-    api->free_commit(&commit);
-  } else {
-    Require(match == typo.end(), "Opt-in fallback was enabled by default");
-  }
+  Require(typo.size() > 1 && match == typo.begin() + 1,
+          "Expected corrected second choice without replacing first");
+
+  Require(api->process_key(session, 0xff0d, 0),
+          "Enter did not commit raw input");
+  RIME_STRUCT(RimeCommit, raw);
+  Require(
+      api->get_commit(session, &raw) && std::string(raw.text) == "nhiaoshijie",
+      "Enter must preserve the original letter sequence");
+  api->free_commit(&raw);
+
+  Compose(api, session, "javascript");
+  Require(api->process_key(session, 0xff0d, 0), "Enter did not accept English");
+  Require(
+      api->get_commit(session, &raw) && std::string(raw.text) == "javascript",
+      "Enter must preserve raw English and case");
+  api->free_commit(&raw);
+
+  Compose(api, session, "nhiaoshijie");
+  Require(api->select_candidate_on_current_page(session, 1),
+          "Failed to select the corrected candidate");
+  const char* remaining = api->get_input(session);
+  if (remaining && *remaining)
+    api->commit_composition(session);
+  RIME_STRUCT(RimeCommit, commit);
+  Require(api->get_commit(session, &commit) &&
+              std::string(commit.text) == u8"你好世界",
+          "Wrong corrected text was committed");
+  api->free_commit(&commit);
 
   api->destroy_session(session);
   api->finalize();
-  std::cout << "Weasel opt-in pinyin transposition smoke passed (" << argv[3]
-            << ").\n";
+  std::cout << "Pinyin transposition and raw Enter regressions passed.\n";
 }

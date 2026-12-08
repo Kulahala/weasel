@@ -66,7 +66,6 @@ def configure_transposition(schema_path, dictionary_path):
     text = text.replace(anchor, "    - lua_filter@*weasel_transposition\n" + anchor, 1)
     text += (
         "\nweasel_transposition:\n"
-        "  enabled: false\n"
         "  dictionary: rime_ice\n"
         "  enable_user_dict: false\n"
         "  enable_correction: false\n"
