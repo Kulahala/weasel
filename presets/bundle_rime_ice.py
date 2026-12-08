@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Bundle upstream rime-ice (GPLv3) plus single_char_han_first tuning into output/data."""
+"""Bundle upstream rime-ice (GPLv3) and Weasel presets into output/data."""
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -41,6 +42,37 @@ def patch_rime_ice_schema(path):
             text = text[: idx + 1] + f"{algebra_line}\n" + text[idx + 1 :]
 
     with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
+def configure_transposition(schema_path, dictionary_path):
+    # Use only canonical readings, not the prism's abbreviated/fuzzy aliases.
+    with open(dictionary_path, encoding="utf-8-sig") as f:
+        syllables = set()
+        for line in f:
+            fields = line.rstrip("\r\n").split("\t")
+            if not line.startswith("#") and len(fields) >= 2:
+                if re.fullmatch(r"[a-z]{1,6}", fields[1]):
+                    syllables.add(fields[1])
+    if len(syllables) < 300:
+        raise ValueError("Cannot load canonical syllables from the rime-ice dictionary")
+
+    with open(schema_path, encoding="utf-8") as f:
+        text = f.read()
+    # Keep all normal ranking filters first; still apply traditionalization.
+    anchor = "    - simplifier@emoji"
+    if text.count(anchor) != 1:
+        raise ValueError("Cannot locate the rime-ice simplifier chain")
+    text = text.replace(anchor, "    - lua_filter@*weasel_transposition\n" + anchor, 1)
+    text += (
+        "\nweasel_transposition:\n"
+        "  dictionary: rime_ice\n"
+        "  enable_user_dict: false\n"
+        "  enable_correction: false\n"
+        "  enable_completion: false\n"
+        '  syllables: "' + " ".join(sorted(syllables)) + '"\n'
+    )
+    with open(schema_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
 
 
@@ -118,6 +150,14 @@ def main():
             shutil.copy2(custom_lua, lua_dst)
 
         patch_rime_ice_schema(os.path.join(DATA_OUT, "rime_ice.schema.yaml"))
+        shutil.copy2(
+            os.path.join(ROOT, "presets", "lua", "weasel_transposition.lua"),
+            os.path.join(DATA_OUT, "lua", "weasel_transposition.lua"),
+        )
+        configure_transposition(
+            os.path.join(DATA_OUT, "rime_ice.schema.yaml"),
+            os.path.join(DATA_OUT, "cn_dicts", "8105.dict.yaml"),
+        )
         patch_default_yaml(os.path.join(DATA_OUT, "default.yaml"))
 
         # Include offline fallback autopair_rules.json in data directory

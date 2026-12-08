@@ -799,9 +799,9 @@ void WeaselPanel::_TextOut(CRect& rc,
   m_pD2D->SetBrushColor(color);
 
   ComPtr<IDWriteTextLayout> pTextLayout;
-  HRESULT hr = m_pD2D->m_pWriteFactory->CreateTextLayout(
-      text.c_str(), cch, pTextFormat.Get(), rc.Width(), rc.Height(),
-      reinterpret_cast<IDWriteTextLayout**>(pTextLayout.GetAddressOf()));
+  HRESULT hr = m_pD2D->CreateUiTextLayout(
+      text.c_str(), static_cast<UINT32>(cch), pTextFormat.Get(), rc.Width(),
+      rc.Height(), pTextLayout.GetAddressOf());
   if (FAILED(hr) || !pTextLayout)
     return;
   if (m_style.layout_type == UIStyle::LAYOUT_VERTICAL_TEXT ||
