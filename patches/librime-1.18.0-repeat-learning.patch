@@ -1,0 +1,243 @@
+diff --git a/src/rime/dict/user_dictionary.cc b/src/rime/dict/user_dictionary.cc
+index 014b450..a8f9325 100644
+--- a/src/rime/dict/user_dictionary.cc
++++ b/src/rime/dict/user_dictionary.cc
+@@ -788,6 +788,14 @@ bool UserDictionary::UpdateEntry(const DictEntry& entry, int commits) {
+ bool UserDictionary::UpdateEntry(const DictEntry& entry,
+                                  int commits,
+                                  const string& new_entry_prefix) {
++  return UpdateEntryWithRecentWeight(entry, commits, new_entry_prefix, 1.0);
++}
++
++bool UserDictionary::UpdateEntryWithRecentWeight(
++    const DictEntry& entry,
++    int commits,
++    const string& new_entry_prefix,
++    double recent_weight) {
+   string code_str(entry.custom_code);
+   if (code_str.empty()) {
+     if (!TranslateCodeToString(entry.code, &code_str))
+@@ -833,7 +841,8 @@ bool UserDictionary::UpdateEntry(const DictEntry& entry,
+     if (v.commits < 0)
+       v.commits = -v.commits;  // revive a deleted item
+     v.commits += commits;
+-    v.dee = algo::formula_d(commits, (double)tick_, v.dee, (double)v.tick);
++    const double gain = commits * std::clamp(recent_weight, 0.4, 1.0);
++    v.dee = algo::formula_d(gain, (double)tick_, v.dee, (double)v.tick);
+   } else if (commits == 0) {
+     const double k = 0.1;
+     v.dee = algo::formula_d(k, (double)tick_, v.dee, (double)v.tick);
+diff --git a/src/rime/dict/user_dictionary.h b/src/rime/dict/user_dictionary.h
+index 4347884..48e8c99 100644
+--- a/src/rime/dict/user_dictionary.h
++++ b/src/rime/dict/user_dictionary.h
+@@ -78,6 +78,10 @@ class UserDictionary : public Class<UserDictionary, const Ticket&> {
+   RIME_DLL bool UpdateEntry(const DictEntry& entry,
+                             int commits,
+                             const string& new_entry_prefix);
++  bool UpdateEntryWithRecentWeight(const DictEntry& entry,
++                                   int commits,
++                                   const string& new_entry_prefix,
++                                   double recent_weight);
+   RIME_DLL bool UpdateTickCount(TickCount increment);
+ 
+   RIME_DLL bool NewTransaction();
+diff --git a/src/rime/gear/memory.cc b/src/rime/gear/memory.cc
+index bc26c64..409ded6 100644
+--- a/src/rime/gear/memory.cc
++++ b/src/rime/gear/memory.cc
+@@ -153,6 +153,7 @@ void Memory::OnUnhandledKey(Context* /*ctx*/, const KeyEvent& key) {
+     return;
+   if ((key.modifier() & ~kShiftMask) == 0) {
+     if (key.keycode() == XK_BackSpace && DiscardSession()) {
++      OnLearningUndone();
+       return;  // forget about last commit
+     }
+     FinishSession();
+diff --git a/src/rime/gear/memory.h b/src/rime/gear/memory.h
+index 1b079e0..123de0f 100644
+--- a/src/rime/gear/memory.h
++++ b/src/rime/gear/memory.h
+@@ -53,7 +53,8 @@ class Memory {
+   const Language* language() const { return language_.get(); }
+ 
+  protected:
+-  void OnCommit(Context* ctx);
++  virtual void OnCommit(Context* ctx);
++  virtual void OnLearningUndone() {}
+   void OnDeleteEntry(Context* ctx);
+   void OnUnhandledKey(Context* ctx, const KeyEvent& key);
+ 
+diff --git a/src/rime/gear/script_translator.cc b/src/rime/gear/script_translator.cc
+index 3028010..888ed8d 100644
+--- a/src/rime/gear/script_translator.cc
++++ b/src/rime/gear/script_translator.cc
+@@ -190,6 +190,7 @@ ScriptTranslator::ScriptTranslator(const Ticket& ticket)
+     config->GetBool(name_space_ + "/always_show_comments",
+                     &always_show_comments_);
+     config->GetBool(name_space_ + "/enable_correction", &enable_correction_);
++    config->GetBool(name_space_ + "/repeat_learning", &repeat_learning_enabled_);
+     if (!config->GetBool(name_space_ + "/enable_word_completion",
+                          &enable_word_completion_)) {
+       enable_word_completion_ = enable_completion_;
+@@ -348,9 +349,61 @@ bool ScriptTranslator::UpdateElements(const CommitEntry& commit_entry) {
+   return true;
+ }
+ 
++void ScriptTranslator::OnCommit(Context* ctx) {
++  if (!repeat_learning_enabled_ || !user_dict_ || user_dict_->readonly()) {
++    Memory::OnCommit(ctx);
++    return;
++  }
++
++  const string output = ctx->GetCommitText();
++  const auto& composition = ctx->composition();
++  an<Phrase> phrase;
++  for (const auto& segment : composition) {
++    if (segment.start == segment.end)
++      continue;
++    if (phrase || segment.start != 0 || segment.end != ctx->input().size()) {
++      phrase.reset();
++      break;
++    }
++    phrase = As<Phrase>(Candidate::GetGenuineCandidate(
++        segment.GetSelectedCandidate()));
++    if (!Language::intelligible(phrase, this) || As<Sentence>(phrase) ||
++        phrase->text() != output || output.size() > 96) {
++      phrase.reset();
++      break;
++    }
++  }
++
++  string key;
++  if (phrase) {
++    key = output;
++    key += '\0';
++    for (auto id : phrase->code()) {
++      key += ':';
++      key += std::to_string(id);
++    }
++  }
++  repeat_gain_ =
++      repeat_learning_.Observe(key, algo::RepeatLearning::Count(output));
++  damped_entry_ = phrase ? &phrase->entry() : nullptr;
++  Memory::OnCommit(ctx);
++  damped_entry_ = nullptr;
++  repeat_gain_ = 1.0;
++}
++
++void ScriptTranslator::OnLearningUndone() {
++  repeat_learning_.Clear();
++}
++
+ bool ScriptTranslator::Memorize(const CommitEntry& commit_entry) {
+   UpdateElements(commit_entry);
+-  user_dict_->UpdateEntry(commit_entry, 1);
++  if (damped_entry_ && repeat_gain_ < 1.0 &&
++      commit_entry.text == damped_entry_->text &&
++      commit_entry.code == damped_entry_->code) {
++    user_dict_->UpdateEntryWithRecentWeight(commit_entry, 1, "", repeat_gain_);
++  } else {
++    user_dict_->UpdateEntry(commit_entry, 1);
++  }
+   return true;
+ }
+ 
+diff --git a/src/rime/gear/script_translator.h b/src/rime/gear/script_translator.h
+index 7a8e40c..8d6cd3d 100644
+--- a/src/rime/gear/script_translator.h
++++ b/src/rime/gear/script_translator.h
+@@ -11,6 +11,7 @@
+ #include <rime/translation.h>
+ #include <rime/translator.h>
+ #include <rime/algo/algebra.h>
++#include <rime/algo/repeat_learning.h>
+ #include <rime/gear/memory.h>
+ #include <rime/gear/translator_commons.h>
+ 
+@@ -54,6 +55,13 @@ class ScriptTranslator : public Translator,
+   Projection* canonicalizer() const { return canonicalizer_.get(); }
+ 
+  protected:
++  void OnCommit(Context* ctx) override;
++  void OnLearningUndone() override;
++
++  bool repeat_learning_enabled_ = false;
++  algo::RepeatLearning repeat_learning_;
++  const DictEntry* damped_entry_ = nullptr;
++  double repeat_gain_ = 1.0;
+   int max_homophones_ = 1;
+   int spelling_hints_ = 0;
+   int max_word_length_ = 0;
+diff --git a/src/rime/algo/repeat_learning.h b/src/rime/algo/repeat_learning.h
+new file mode 100644
+index 0000000..497da14
+--- /dev/null
++++ b/src/rime/algo/repeat_learning.h
+@@ -0,0 +1,66 @@
++#ifndef RIME_ALGO_REPEAT_LEARNING_H_
++#define RIME_ALGO_REPEAT_LEARNING_H_
++
++#include <algorithm>
++#include <array>
++#include <cstdint>
++#include <string>
++#include <string_view>
++
++namespace rime::algo {
++
++// Session-local short-term learning budget. 20 units equal an ordinary commit.
++// Eight other committed Unicode scalars fully restore a depleted budget.
++class RepeatLearning {
++ public:
++  static size_t Count(std::string_view text) {
++    return std::count_if(text.begin(), text.end(), [](unsigned char byte) {
++      return (byte & 0xc0) != 0x80;
++    });
++  }
++
++  static int Gain(int remaining, uint64_t gap) {
++    const int n = static_cast<int>(std::min<uint64_t>(gap, 8));
++    return std::min(20, remaining + n + std::min(n, 4));
++  }
++
++  double Observe(std::string_view key, size_t chars) {
++    if (!chars)
++      return 1.0;
++    Row* slot = nullptr;
++    int gain = 20;
++    if (!key.empty()) {
++      for (auto& row : recent_) {
++        if (row.key == key) {
++          gain = Gain(row.remaining, position_ - row.end);
++          slot = &row;
++          break;
++        }
++        if (!slot || row.end < slot->end)
++          slot = &row;
++      }
++    }
++    position_ += chars;
++    if (slot) {
++      slot->key = key;
++      slot->end = position_;
++      slot->remaining = std::max(8, gain - 4);
++    }
++    return gain / 20.0;
++  }
++
++  void Clear() { *this = RepeatLearning{}; }
++
++ private:
++  struct Row {
++    std::string key;
++    uint64_t end = 0;
++    int remaining = 20;
++  };
++  std::array<Row, 9> recent_{};
++  uint64_t position_ = 0;
++};
++
++}  // namespace rime::algo
++
++#endif  // RIME_ALGO_REPEAT_LEARNING_H_

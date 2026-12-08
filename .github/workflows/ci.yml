@@ -31,11 +31,54 @@ jobs:
         shell: bash
         run: ./clang-format.sh -i
 
+      - name: Test emoji presentation range policy
+        run: |
+          g++ -std=c++17 -Werror -Wall -Wextra test/TestEmojiArrowPolicy.cpp -o /tmp/weasel-emoji-policy
+          /tmp/weasel-emoji-policy
+
       - name: Test stable version metadata
         run: python3 test/TestWeaselReleaseVersion.py
 
-  build:
+  repeat_core:
+    name: Build and test repeat-learning core (${{ matrix.arch }})
     needs: lint
+    runs-on: windows-2025
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            developer_arch: x64
+          - arch: x86
+            developer_arch: x64_x86
+    steps:
+      - name: Checkout trial source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: ${{ matrix.developer_arch }}
+
+      - name: Build and execute the real DLL regression
+        shell: pwsh
+        run: |
+          .\.github\scripts\build_repeat_librime.ps1 -Arch "${{ matrix.arch }}" -BuildRoot (Join-Path $env:RUNNER_TEMP "repeat-librime-${{ matrix.arch }}")
+        # Windows 2025 matches the official 1.18.0 MSVC dependency build.
+        timeout-minutes: 35
+
+      - name: Upload the verified core to downstream builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: repeat-librime-${{ matrix.arch }}
+          path: ${{ runner.temp }}/repeat-librime-${{ matrix.arch }}/payload/
+          if-no-files-found: error
+
+  build:
+    needs: [lint, repeat_core]
     runs-on: windows-2022
     permissions:
       contents: write
@@ -127,11 +170,35 @@ jobs:
           copy .\winsparkle\Release\WinSparkle.dll .\output\Win32\
           copy .\winsparkle\Release\WinSparkle.lib .\lib\
 
-      - name: Get Rime files
+      - name: Download tested x64 Rime core
+        uses: actions/download-artifact@v4
+        with:
+          name: repeat-librime-x64
+          path: repeat-core-x64
+
+      - name: Download tested x86 Rime core
+        uses: actions/download-artifact@v4
+        with:
+          name: repeat-librime-x86
+          path: repeat-core-x86
+
+      - name: Install tested Rime files
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          .\get-rime.ps1 -use dev
+          Copy-Item .\repeat-core-x64\include\rime_*.h .\include\
+          Copy-Item .\repeat-core-x64\lib\rime.lib .\lib64\
+          Copy-Item .\repeat-core-x86\lib\rime.lib .\lib\
+          Copy-Item .\repeat-core-x64\lib\rime.dll .\output\
+          Copy-Item .\repeat-core-x86\lib\rime.dll .\output\Win32\
+          foreach ($arch in @('x64', 'x86')) {
+            $pdb = ".\repeat-core-$arch\lib\rime.pdb"
+            if (Test-Path $pdb) {
+              Copy-Item $pdb $(if ($arch -eq 'x64') { '.\output\' } else { '.\output\Win32\' })
+            }
+          }
+          New-Item -ItemType Directory -Force .\output\data\opencc | Out-Null
+          Copy-Item .\repeat-core-x64\opencc\* .\output\data\opencc\
 
       - name: Build data
         shell: pwsh
@@ -159,6 +226,16 @@ jobs:
           } else {
             .\xbuild.bat arm64 installer
           }
+
+      - name: Test emoji and plain arrow candidate rendering
+        if: matrix.variant == 'msbuild'
+        shell: pwsh
+        run: |
+          $testExe = Join-Path $env:RUNNER_TEMP 'TestEmojiArrowLayout.exe'
+          cl.exe /nologo /std:c++17 /utf-8 /EHsc /W4 /WX /Iinclude "/Fe:$testExe" .\test\TestEmojiArrowLayout.cpp /link dwrite.lib d2d1.lib windowscodecs.lib ole32.lib
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $testExe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Test WebDAV dictionary snapshot sync
         if: matrix.variant == 'msbuild'
