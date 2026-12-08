@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "WebDavSync.h"
 #include "Configurator.h"
+#include "WebDavSnapshotSync.h"
 
 #include <WeaselUtility.h>
 #include <winhttp.h>
@@ -21,8 +22,10 @@
 #include <fstream>
 #include <iomanip>
 #include <map>
+#include <optional>
 #include <set>
 #include <sstream>
+#include <utility>
 #include <vector>
 
 #ifndef NT_SUCCESS
@@ -50,6 +53,7 @@ struct RemoteEntry {
 struct HttpResponse {
   DWORD status = 0;
   std::string body;
+  bool body_complete = false;
 };
 
 struct ParsedBaseUrl {
@@ -404,8 +408,9 @@ class WebDavHttpClient {
     return r.status == 200 || r.status == 201 || r.status == 204;
   }
 
-  bool ListRemoteFiles(const std::set<std::string>& skip_top_dirs,
-                       std::map<std::string, uint64_t>& files_out) {
+  bool ListRemoteFiles(
+      const std::set<std::string>& skip_top_dirs,
+      std::map<std::string, std::optional<uint64_t>>& files_out) {
     files_out.clear();
     const std::string base_path_utf8 = UrlDecodePath(wtou8(base_.base_path));
     std::vector<std::string> queue;
@@ -418,21 +423,18 @@ class WebDavHttpClient {
         curr_rel.push_back('/');
 
       HttpResponse r = Request(L"PROPFIND", curr_rel, "", L"Depth: 1\r\n");
-      if (r.status != 207 || r.body.empty()) {
-        if (curr_rel.empty())
-          return false;
-        continue;
-      }
+      if (r.status != 207 || !r.body_complete || r.body.empty())
+        return false;
 
       boost::property_tree::ptree pt;
       try {
         std::istringstream iss(r.body);
         boost::property_tree::read_xml(iss, pt);
       } catch (const std::exception&) {
-        continue;
+        return false;
       }
 
-      const boost::property_tree::ptree* multistatus = &pt;
+      const boost::property_tree::ptree* multistatus = nullptr;
       for (const auto& kv : pt) {
         if (LocalXmlName(kv.first) == "multistatus") {
           multistatus = &kv.second;
@@ -440,13 +442,16 @@ class WebDavHttpClient {
         }
       }
 
+      if (!multistatus)
+        return false;
+
       for (const auto& resp : *multistatus) {
         if (LocalXmlName(resp.first) != "response")
           continue;
 
         std::string href;
         bool is_col = false;
-        uint64_t size = 0;
+        std::optional<uint64_t> size;
 
         std::vector<const boost::property_tree::ptree*> stack;
         stack.push_back(&resp.second);
@@ -461,11 +466,12 @@ class WebDavHttpClient {
               is_col = true;
             } else if (lname == "getcontentlength") {
               const std::string len_str = TrimAscii(child.second.data());
-              if (!len_str.empty()) {
+              if (!len_str.empty() && len_str.find_first_not_of("0123456789") ==
+                                          std::string::npos) {
                 try {
                   size = std::stoull(len_str);
-                } catch (...) {
-                  size = 0;
+                } catch (const std::exception&) {
+                  size.reset();
                 }
               }
             }
@@ -564,8 +570,12 @@ class WebDavHttpClient {
 
       for (;;) {
         DWORD avail = 0;
-        if (!WinHttpQueryDataAvailable(req, &avail) || avail == 0)
+        if (!WinHttpQueryDataAvailable(req, &avail))
           break;
+        if (avail == 0) {
+          res.body_complete = true;
+          break;
+        }
         std::string chunk(avail, '\0');
         DWORD read = 0;
         if (!WinHttpReadData(req, chunk.data(), avail, &read) || read == 0)
@@ -1137,13 +1147,24 @@ WebDavSyncResult RunWebDavSync(Configurator& configurator) {
   }
 
   // Step 1: Pull remote device userdb files (excluding shared_config/ & root)
-  client.EnsureDir("");
-  std::map<std::string, uint64_t> remote_userdb;
-  if (!client.ListRemoteFiles({kSharedConfigPrefix}, remote_userdb)) {
-    result.message = L"Failed to list remote WebDAV directories.";
+  using weasel_webdav::SnapshotResult;
+  const auto dictionary_failure = [&](const wchar_t* message) {
+    result.message = message;
     SaveLastSyncStatus(false, result.message);
     return result;
-  }
+  };
+  const auto fetch_snapshot =
+      [&](const std::string& rel) -> std::optional<std::string> {
+    HttpResponse response = client.Request(L"GET", rel);
+    if (response.status != 200 || !response.body_complete)
+      return std::nullopt;
+    return std::move(response.body);
+  };
+
+  client.EnsureDir("");
+  std::map<std::string, std::optional<uint64_t>> remote_userdb;
+  if (!client.ListRemoteFiles({kSharedConfigPrefix}, remote_userdb))
+    return dictionary_failure(L"Failed to list remote WebDAV directories.");
 
   const std::string my_prefix = my_id + "/";
   for (const auto& kv : remote_userdb) {
@@ -1151,51 +1172,68 @@ WebDavSyncResult RunWebDavSync(Configurator& configurator) {
     if (rel.find('/') == std::string::npos)
       continue;
     const fs::path local_file = sync_dir / u8tow(rel);
-    bool need_dl = !fs::exists(local_file, ec);
-    if (!need_dl && rel.compare(0, my_prefix.size(), my_prefix) != 0) {
-      const uint64_t local_size = fs::file_size(local_file, ec);
-      if (ec || local_size != kv.second) {
-        need_dl = true;
-      }
-    }
-    if (need_dl) {
-      HttpResponse dl = client.Request(L"GET", rel);
-      if (dl.status == 200 && WriteFileAtomic(local_file, dl.body)) {
-        ++result.userdb_downloaded;
-        Sleep(120);
-      }
-    }
+    const bool local_exists = fs::exists(local_file, ec);
+    if (ec)
+      return dictionary_failure(
+          L"Failed to inspect local dictionary snapshot.");
+    const auto pull = weasel_webdav::PullSnapshot(
+        rel.compare(0, my_prefix.size(), my_prefix) == 0, local_exists,
+        [&](std::string& bytes) { return ReadFileBytes(local_file, bytes); },
+        [&] { return fetch_snapshot(rel); },
+        [&](const std::string& bytes) {
+          return WriteFileAtomic(local_file, bytes);
+        });
+    if (pull == SnapshotResult::Failed)
+      return dictionary_failure(
+          L"Failed to refresh WebDAV dictionary snapshot.");
+    if (pull == SnapshotResult::Transferred)
+      ++result.userdb_downloaded;
   }
 
-  // Step 2: Merge and export local Rime user data
-  if (configurator.SyncUserData(false) != 0) {
-    result.message = L"Rime user data sync failed.";
-    SaveLastSyncStatus(false, result.message);
-    return result;
-  }
+  // Step 2: Merge and export local Rime user data. Do not merge stale or
+  // incomplete peer data after a failed download.
+  if (configurator.SyncUserData(false) != 0)
+    return dictionary_failure(L"Rime user data sync failed.");
 
-  // Step 3: Upload this device's changed sync files
+  // Step 3: Upload this device's changed sync files.
   const fs::path my_sync_dir = sync_dir / u8tow(my_id);
-  if (fs::is_directory(my_sync_dir, ec)) {
-    for (const auto& entry :
-         fs::recursive_directory_iterator(my_sync_dir, ec)) {
-      if (!entry.is_regular_file(ec))
+  const bool has_export = fs::exists(my_sync_dir, ec);
+  if (ec)
+    return dictionary_failure(L"Failed to inspect exported dictionary files.");
+  if (has_export) {
+    fs::recursive_directory_iterator it(my_sync_dir, ec), end;
+    for (; !ec && it != end; it.increment(ec)) {
+      const bool is_file = it->is_regular_file(ec);
+      if (ec)
+        break;
+      if (!is_file)
         continue;
-      std::string rel =
-          wtou8(fs::relative(entry.path(), sync_dir, ec).wstring());
-      std::replace(rel.begin(), rel.end(), '\\', '/');
-      if (rel.empty())
-        continue;
+      const fs::path rel_path = fs::relative(it->path(), sync_dir, ec);
+      if (ec || rel_path.empty())
+        return dictionary_failure(
+            L"Failed to resolve dictionary snapshot path.");
+      const std::string rel = wtou8(rel_path.generic_wstring());
       std::string bytes;
-      if (!ReadFileBytes(entry.path(), bytes))
-        continue;
-      auto it = remote_userdb.find(rel);
-      if (it == remote_userdb.end() || it->second != bytes.size()) {
-        if (client.UploadBytes(rel, bytes)) {
-          ++result.userdb_uploaded;
-        }
-      }
+      if (!ReadFileBytes(it->path(), bytes))
+        return dictionary_failure(
+            L"Failed to read exported dictionary snapshot.");
+      auto remote = remote_userdb.find(rel);
+      const bool remote_exists = remote != remote_userdb.end();
+      const auto push = weasel_webdav::PushSnapshot(
+          bytes, remote_exists, remote_exists ? remote->second : std::nullopt,
+          [&] { return fetch_snapshot(rel); },
+          [&](const std::string& data) {
+            return client.UploadBytes(rel, data);
+          });
+      if (push == SnapshotResult::Failed)
+        return dictionary_failure(
+            L"Failed to verify or upload WebDAV dictionary snapshot.");
+      if (push == SnapshotResult::Transferred)
+        ++result.userdb_uploaded;
     }
+    if (ec)
+      return dictionary_failure(
+          L"Failed to enumerate exported dictionary files.");
   }
 
   result.ok = true;
