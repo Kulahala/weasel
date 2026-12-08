@@ -1,6 +1,7 @@
 #pragma once
 #include <WeaselIPC.h>
 #include <WeaselUI.h>
+#include <WeaselGameInputPolicy.h>
 #include <map>
 #include <set>
 #include <string>
@@ -35,6 +36,7 @@ struct SessionStatus {
   RimeStatus status;
   bool __synced;
   bool auto_pair;
+  weasel_game::InputPolicy game_input;
   RimeSessionId session_id;
   std::string client_app;
 };
@@ -100,6 +102,8 @@ class RimeWithWeaselHandler : public weasel::RequestHandler {
   void _EnsureAutoPairRulesLoaded();
   bool _IsAutoPairExcludedApp(const std::string& app_name) const;
   bool _ComputeAutoPairForApp(const std::string& app_name);
+  bool _IsGameModeApp(const std::string& app_name) const;
+  void _SetSharedAsciiMode(bool value, WeaselSessionId except = 0);
 
   RimeSessionId to_session_id(WeaselSessionId ipc_id) {
     return m_session_status_map[ipc_id].session_id;
