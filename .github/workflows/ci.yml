@@ -247,6 +247,16 @@ jobs:
           & $testExe
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Test game input policy
+        if: matrix.variant == 'msbuild'
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:RUNNER_TEMP 'TestWeaselGameInput.exe'
+          cl.exe /nologo /std:c++17 /utf-8 /EHsc /W4 /WX "/Fe:$exe" .\test\TestWeaselGameInput.cpp
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Test language profile helper
         if: matrix.variant == 'msbuild'
         shell: powershell
