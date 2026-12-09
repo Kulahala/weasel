@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+#include <WeaselQuotePair.h>
+
 #include <string>
 #include <vector>
 #include <boost/serialization/vector.hpp>
@@ -194,10 +196,12 @@ struct Config {
     inline_preedit = false;
     auto_pair = true;
     auto_pair_pairs.clear();
+    quote_key = QuoteKey::None;
   }
   bool inline_preedit;
   bool auto_pair;
   std::wstring auto_pair_pairs;
+  QuoteKey quote_key = QuoteKey::None;
 };
 
 struct UIStyle {

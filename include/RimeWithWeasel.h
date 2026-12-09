@@ -1,5 +1,6 @@
 #pragma once
 #include <WeaselIPC.h>
+#include <WeaselQuotePair.h>
 #include <WeaselUI.h>
 #include <map>
 #include <set>
@@ -87,7 +88,9 @@ class RimeWithWeaselHandler : public weasel::RequestHandler {
   void _LoadAppInlinePreeditSet(WeaselSessionId ipc_id,
                                 bool ignore_app_name = false);
   bool _ShowMessage(weasel::Context& ctx, weasel::Status& status);
-  bool _Respond(WeaselSessionId ipc_id, EatLine eat);
+  bool _Respond(WeaselSessionId ipc_id,
+                EatLine eat,
+                weasel::QuoteKey quote_key = weasel::QuoteKey::None);
   void _ReadClientInfo(WeaselSessionId ipc_id, LPWSTR buffer);
   void _GetCandidateInfo(weasel::CandidateInfo& cinfo, RimeContext& ctx);
   void _GetStatus(weasel::Status& stat,
