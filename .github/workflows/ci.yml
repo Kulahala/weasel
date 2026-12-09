@@ -63,10 +63,30 @@ jobs:
         with:
           arch: ${{ matrix.developer_arch }}
 
-      - name: Build and execute the real DLL regression
+      - name: Identify the native toolchain for the core cache
+        id: repeat-toolchain
         shell: pwsh
         run: |
-          .\.github\scripts\build_repeat_librime.ps1 -Arch "${{ matrix.arch }}" -BuildRoot (Join-Path $env:RUNNER_TEMP "repeat-librime-${{ matrix.arch }}")
+          $compiler = (Get-Item (Get-Command cl.exe).Source).VersionInfo.FileVersion
+          $id = "$env:ImageOS-$env:ImageVersion-$env:VCToolsVersion-$env:WindowsSDKVersion-$compiler" -replace '[^a-zA-Z0-9.-]', '_'
+          if (!$env:VCToolsVersion -or !$env:WindowsSDKVersion -or !$compiler) { throw 'Cannot fingerprint the Rime toolchain' }
+          "id=$id" >> $env:GITHUB_OUTPUT
+
+      - name: Cache exact Rime build outputs
+        id: repeat-core-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/repeat-librime-${{ matrix.arch }}/payload
+            ${{ runner.temp }}/repeat-librime-${{ matrix.arch }}/test-inputs
+          key: repeat-librime-v1-${{ runner.os }}-${{ matrix.arch }}-${{ steps.repeat-toolchain.outputs.id }}-${{ hashFiles('.github/scripts/build_repeat_librime.ps1', 'patches/librime-1.18.0-repeat-learning.patch') }}
+
+      - name: Build or reuse Rime and execute the real DLL regression
+        shell: pwsh
+        env:
+          RIME_CACHE_HIT: ${{ steps.repeat-core-cache.outputs.cache-hit }}
+        run: |
+          .\.github\scripts\build_repeat_librime.ps1 -Arch "${{ matrix.arch }}" -BuildRoot (Join-Path $env:RUNNER_TEMP "repeat-librime-${{ matrix.arch }}") -ReuseArtifacts:($env:RIME_CACHE_HIT -eq 'true')
         # Windows 2025 matches the official 1.18.0 MSVC dependency build.
         timeout-minutes: 35
 
@@ -243,6 +263,26 @@ jobs:
         run: |
           $testExe = Join-Path $env:RUNNER_TEMP 'TestWebDavSnapshotSync.exe'
           cl.exe /nologo /std:c++17 /utf-8 /EHsc /W4 /WX "/Fe:$testExe" .\test\TestWebDavSnapshotSync.cpp
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $testExe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Test game input policy
+        if: matrix.variant == 'msbuild'
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:RUNNER_TEMP 'TestWeaselGameInput.exe'
+          cl.exe /nologo /std:c++17 /utf-8 /EHsc /W4 /WX "/Fe:$exe" .\test\TestWeaselGameInput.cpp
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Test Chinese quote pairing policy
+        if: matrix.variant == 'msbuild'
+        shell: pwsh
+        run: |
+          $testExe = Join-Path $env:RUNNER_TEMP 'TestWeaselQuotePair.exe'
+          cl.exe /nologo /std:c++17 /utf-8 /EHsc /W4 /WX "/Fe:$testExe" .\test\TestWeaselQuotePair.cpp
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $testExe
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
