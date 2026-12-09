@@ -8,6 +8,14 @@ app_options:
     ascii_mode: true
   conhost.exe:
     ascii_mode: true
+  "league of legends.exe":
+    game_mode: true
+  "cs2.exe":
+    game_mode: true
+  "valorant-win64-shipping.exe":
+    game_mode: true
+  "deltaforceclient-win64-shipping.exe":
+    game_mode: true
 
 show_notifications: true
 # how long a period notifications shows
