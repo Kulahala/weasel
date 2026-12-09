@@ -182,9 +182,10 @@ DWORD RimeWithWeaselHandler::AddSession(LPWSTR buffer, EatLine eat) {
   RimeSessionId session_id = (RimeSessionId)rime_api->create_session();
   if (m_global_ascii_mode) {
     for (const auto& pair : m_session_status_map) {
-      if (pair.first) {
-        rime_api->set_option(session_id, "ascii_mode",
-                             !!pair.second.status.is_ascii_mode);
+      if (pair.first && !pair.second.game_input.enabled) {
+        rime_api->set_option(
+            session_id, "ascii_mode",
+            rime_api->get_option(pair.second.session_id, "ascii_mode"));
         break;
       }
     }
@@ -278,10 +279,39 @@ BOOL RimeWithWeaselHandler::ProcessKeyEvent(KeyEvent keyEvent,
   if (m_disabled)
     return FALSE;
   RimeSessionId session_id = to_session_id(ipc_id);
-  Bool handled = rime_api->process_key(session_id, keyEvent.keycode,
-                                       expand_ibus_modifier(keyEvent.mask));
-  // vim_mode when keydown only
-  if (!handled && !(keyEvent.mask & ibus::Modifier::RELEASE_MASK)) {
+  auto& game = get_session_status(ipc_id).game_input;
+  using weasel_game::KeyAction;
+  KeyAction action = KeyAction::ToRime;
+  if (game.enabled) {
+    constexpr unsigned int kChord = ibus::CONTROL_MASK | ibus::SHIFT_MASK;
+    constexpr unsigned int kIgnored =
+        ibus::RELEASE_MASK | ibus::LOCK_MASK | ibus::MOD2_MASK;
+    const auto key = keyEvent.keycode;
+    action =
+        game.HandleKey(!!rime_api->get_option(session_id, "ascii_mode"),
+                       key == ibus::F12, (keyEvent.mask & ~kIgnored) == kChord,
+                       !!(keyEvent.mask & ibus::RELEASE_MASK),
+                       key == ibus::Shift_L || key == ibus::Shift_R ||
+                           key == ibus::Control_L || key == ibus::Control_R ||
+                           key == ibus::Caps_Lock);
+  }
+  Bool handled = False;
+  if (action == KeyAction::Toggle) {
+    const bool next_ascii = !rime_api->get_option(session_id, "ascii_mode");
+    // Return to gameplay without committing unfinished chat input.
+    if (next_ascii)
+      rime_api->clear_composition(session_id);
+    rime_api->set_option(session_id, "ascii_mode", Bool(next_ascii));
+    handled = True;
+  } else if (action == KeyAction::Consume) {
+    handled = True;
+  } else if (action == KeyAction::ToRime) {
+    handled = rime_api->process_key(session_id, keyEvent.keycode,
+                                    expand_ibus_modifier(keyEvent.mask));
+  }
+  // Vim escape behavior is unchanged outside game sessions.
+  if (!game.enabled && !handled &&
+      !(keyEvent.mask & ibus::Modifier::RELEASE_MASK)) {
     bool isVimBackInCommandMode =
         (keyEvent.keycode == ibus::Keycode::Escape) ||
         ((keyEvent.mask & (1 << 2)) &&
@@ -294,7 +324,14 @@ BOOL RimeWithWeaselHandler::ProcessKeyEvent(KeyEvent keyEvent,
       rime_api->set_option(session_id, "ascii_mode", True);
     }
   }
-  _Respond(ipc_id, eat);
+  constexpr int kQuoteBlockedModifiers = ibus::CONTROL_MASK | ibus::ALT_MASK |
+                                         ibus::SUPER_MASK | ibus::HYPER_MASK |
+                                         ibus::META_MASK | ibus::RELEASE_MASK;
+  const QuoteKey quote_key =
+      handled && !(keyEvent.mask & kQuoteBlockedModifiers)
+          ? IdentifyQuoteKey(keyEvent.keycode)
+          : QuoteKey::None;
+  _Respond(ipc_id, eat, quote_key);
   _UpdateUI(ipc_id);
   m_active_session = ipc_id;
   return (BOOL)handled;
@@ -366,6 +403,14 @@ void RimeWithWeaselHandler::FocusOut(DWORD param, WeaselSessionId ipc_id) {
   if (m_ui)
     m_ui->Hide();
   m_active_session = 0;
+  auto it = m_session_status_map.find(ipc_id);
+  if (!m_disabled && it != m_session_status_map.end() &&
+      it->second.game_input.enabled) {
+    auto& session = it->second;
+    session.game_input.FocusOut();
+    rime_api->clear_composition(session.session_id);
+    rime_api->set_option(session.session_id, "ascii_mode", True);
+  }
   if (!m_disabled && RIME_API_AVAILABLE(rime_api, cleanup_stale_sessions))
     rime_api->cleanup_stale_sessions();
 }
@@ -524,8 +569,18 @@ bool RimeWithWeaselHandler::_IsAutoPairExcludedApp(
   return IsFallbackAutoPairExcludedApp(app_name);
 }
 
+bool RimeWithWeaselHandler::_IsGameModeApp(const std::string& app_name) const {
+  auto app = m_app_options.find(app_name);
+  if (app == m_app_options.end())
+    return false;
+  auto game = app->second.find("game_mode");
+  return game != app->second.end() && game->second;
+}
+
 bool RimeWithWeaselHandler::_ComputeAutoPairForApp(
     const std::string& app_name) {
+  if (_IsGameModeApp(app_name))
+    return false;
   bool enabled = !_IsAutoPairExcludedApp(app_name);
   if (!app_name.empty()) {
     auto it = m_app_options.find(app_name);
@@ -563,6 +618,7 @@ void RimeWithWeaselHandler::_ReadClientInfo(WeaselSessionId ipc_id,
   SessionStatus& session_status = get_session_status(ipc_id);
   RimeSessionId session_id = session_status.session_id;
   session_status.client_app = app_name;
+  session_status.game_input.enabled = _IsGameModeApp(app_name);
   session_status.auto_pair = _ComputeAutoPairForApp(app_name);
   // set app specific options
   if (!app_name.empty()) {
@@ -572,15 +628,15 @@ void RimeWithWeaselHandler::_ReadClientInfo(WeaselSessionId ipc_id,
     if (it != m_app_options.end()) {
       AppOptions& options(m_app_options[it->first]);
       for (const auto& pair : options) {
-        if (pair.first == "auto_pair") {
-          session_status.auto_pair = pair.second;
+        if (pair.first == "auto_pair" || pair.first == "game_mode")
           continue;
-        }
         DLOG(INFO) << "set app option: " << pair.first << " = " << pair.second;
         rime_api->set_option(session_id, pair.first.c_str(), Bool(pair.second));
       }
     }
   }
+  if (session_status.game_input.enabled)
+    rime_api->set_option(session_id, "ascii_mode", True);
   // inline preedit
   bool inline_preedit = session_status.style.inline_preedit;
   rime_api->set_option(session_id, "inline_preedit", Bool(inline_preedit));
@@ -627,14 +683,25 @@ void RimeWithWeaselHandler::EndMaintenance() {
   m_session_status_map.clear();
 }
 
+void RimeWithWeaselHandler::_SetSharedAsciiMode(bool value,
+                                                WeaselSessionId except) {
+  weasel_game::ForSharedAsciiSessions(
+      m_session_status_map, except, [&](SessionStatus& session) {
+        rime_api->set_option(session.session_id, "ascii_mode", Bool(value));
+        session.status.is_ascii_mode = Bool(value);
+      });
+}
+
 void RimeWithWeaselHandler::SetOption(WeaselSessionId ipc_id,
                                       const std::string& opt,
                                       bool val) {
   // from no-session client, not actual typing session
   if (!ipc_id) {
-    if (m_global_ascii_mode && opt == "ascii_mode") {
-      for (auto& pair : m_session_status_map)
-        rime_api->set_option(to_session_id(pair.first), "ascii_mode", val);
+    auto active = m_session_status_map.find(m_active_session);
+    const bool game = active != m_session_status_map.end() &&
+                      active->second.game_input.enabled;
+    if (m_global_ascii_mode && opt == "ascii_mode" && !game) {
+      _SetSharedAsciiMode(val);
     } else {
       rime_api->set_option(to_session_id(m_active_session), opt.c_str(), val);
     }
@@ -680,7 +747,8 @@ void RimeWithWeaselHandler::_UpdateUI(WeaselSessionId ipc_id) {
   else
     session_status.style.client_caps &= ~INLINE_PREEDIT_CAPABLE;
 
-  if (!_ShowMessage(weasel_context, weasel_status)) {
+  if (session_status.game_input.enabled ||
+      !_ShowMessage(weasel_context, weasel_status)) {
     m_ui->Hide();
     m_ui->Update(weasel_context, weasel_status);
   }
@@ -882,7 +950,9 @@ inline std::string _GetLabelText(const std::vector<Text>& labels,
   return wtou8(std::wstring(buffer));
 }
 
-bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
+bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id,
+                                     EatLine eat,
+                                     QuoteKey quote_key) {
   std::wstring body;
   body.reserve(4096);
   std::vector<const char*> actions;
@@ -896,6 +966,11 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
     std::wstring commit_text_w = escape_string(u8tow(commit.text));
     body.append(L"commit=").append(commit_text_w).append(L"\n");
     rime_api->free_commit(&commit);
+    // Bind quote provenance to this commit, not a later asynchronous key.
+    if (quote_key == QuoteKey::Single)
+      body.append(L"config.quote_key=single\n");
+    else if (quote_key == QuoteKey::Double)
+      body.append(L"config.quote_key=double\n");
   }
 
   bool is_composing = false;
@@ -919,13 +994,9 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
         .append(L"status.schema_id=")
         .append(status.schema_id ? u8tow(status.schema_id) : std::wstring())
         .append(L"\n");
-    if (m_global_ascii_mode &&
-        (session_status.status.is_ascii_mode != status.is_ascii_mode)) {
-      for (auto& pair : m_session_status_map) {
-        if (pair.first != ipc_id)
-          rime_api->set_option(to_session_id(pair.first), "ascii_mode",
-                               !!status.is_ascii_mode);
-      }
+    if (m_global_ascii_mode && !session_status.game_input.enabled &&
+        session_status.status.is_ascii_mode != status.is_ascii_mode) {
+      _SetSharedAsciiMode(!!status.is_ascii_mode, ipc_id);
     }
     session_status.status = status;
     rime_api->free_status(&status);

@@ -2,6 +2,7 @@
 #include "WeaselTSF.h"
 #include "CandidateList.h"
 #include "ResponseParser.h"
+#include <WeaselQuotePair.h>
 
 STDMETHODIMP WeaselTSF::DoEditSession(TfEditCookie ec) {
   // get commit string from server
@@ -37,16 +38,22 @@ STDMETHODIMP WeaselTSF::DoEditSession(TfEditCookie ec) {
       }
       wchar_t pairedClose = 0;
       std::wstring actualCommit = commit;
-      const bool doAutoPair =
-          !_status.composing && !_status.ascii_mode && _autoPairAppEnabled &&
-          IsWeaselAutoPairEnabled() &&
-          _FindAutoPairClose(actualCommit.back(), pairedClose);
-      const wchar_t pairedOpen = doAutoPair ? actualCommit.back() : 0;
-      if (doAutoPair) {
-        actualCommit.push_back(pairedClose);
-      } else {
-        _ClearAutoPairEmpty();
+      const bool canAutoPair = !_status.composing && !_status.ascii_mode &&
+                               _autoPairAppEnabled && IsWeaselAutoPairEnabled();
+      bool doAutoPair = false;
+      if (canAutoPair) {
+        doAutoPair = weasel::PrepareQuotePair(config.quote_key, actualCommit,
+                                              pairedClose);
+        if (!doAutoPair &&
+            _FindAutoPairClose(actualCommit.back(), pairedClose)) {
+          doAutoPair = true;
+          actualCommit.push_back(pairedClose);
+        }
       }
+      const wchar_t pairedOpen =
+          doAutoPair ? actualCommit[actualCommit.size() - 2] : 0;
+      if (!doAutoPair)
+        _ClearAutoPairEmpty();
       _InsertText(_pEditSessionContext, actualCommit);
       // Keep the candidate UI alive while the replacement composition is
       // being created; otherwise the key-down path destroys the old window
