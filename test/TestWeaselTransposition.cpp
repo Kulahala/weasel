@@ -60,13 +60,21 @@ void CheckBundledSymbols(RimeApi* api, RimeSessionId session) {
   const struct {
     const char* pinyin;
     const char* symbol;
-  } examples[] = {{"you", u8"→"},       {"shang", u8"↑"},
-                  {"xia", u8"↓"},       {"zuoshang", u8"↖"},
-                  {"youshang", u8"↗"},  {"zuoxia", u8"↙"},
-                  {"youxia", u8"↘"},    {"dui", u8"✓"},
-                  {"gou", u8"✓"},       {"duigou", u8"✓"},
-                  {"wuxian", u8"∞"},    {"chenghao", u8"×"},
-                  {"chuhao", u8"÷"}};
+  } examples[] = {
+      {"you", u8"→"},
+      {"shang", u8"↑"},
+      {"xia", u8"↓"},
+      {"zuoshang", u8"↖"},
+      {"youshang", u8"↗"},
+      {"zuoxia", u8"↙"},
+      {"youxia", u8"↘"},
+      {"dui", u8"✓"},
+      {"gou", u8"✓"},
+      {"duigou", u8"✓"},
+      {"wuxian", u8"∞"},
+      {"chenghao", u8"×"},
+      {"chuhao", u8"÷"},
+  };
   for (const auto& example : examples) {
     Require(HasCandidate(api, session, example.pinyin, example.symbol),
             "Cannot find bundled symbol in the candidate menu");
@@ -76,8 +84,7 @@ void CheckBundledSymbols(RimeApi* api, RimeSessionId session) {
 }  // namespace
 
 int main(int argc, char** argv) {
-  Require(argc == 3 || argc == 4,
-          "Usage: smoke shared user [legacy|override]");
+  Require(argc == 3 || argc == 4, "Usage: smoke shared user [legacy|override]");
   const std::string mode = argc == 4 ? argv[3] : "fresh";
   Require(mode == "fresh" || mode == "legacy" || mode == "override",
           "Unknown symbol fixture mode");
