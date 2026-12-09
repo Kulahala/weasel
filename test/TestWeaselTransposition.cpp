@@ -57,28 +57,23 @@ void CheckBundledSymbols(RimeApi* api, RimeSessionId session) {
           "Bundled symbols should not displace the default first choice");
   Require(std::find(left.begin(), left.end(), u8"←") != left.end(),
           "Plain left arrow should appear within two pages");
-  const struct {
-    const char* pinyin;
-    const char* symbol;
-  } examples[] = {
-      {"you", u8"→"},
-      {"shang", u8"↑"},
-      {"xia", u8"↓"},
-      {"zuoshang", u8"↖"},
-      {"youshang", u8"↗"},
-      {"zuoxia", u8"↙"},
-      {"youxia", u8"↘"},
-      {"dui", u8"✓"},
-      {"gou", u8"✓"},
-      {"duigou", u8"✓"},
-      {"wuxian", u8"∞"},
-      {"chenghao", u8"×"},
-      {"chuhao", u8"÷"},
-  };
-  for (const auto& example : examples) {
-    Require(HasCandidate(api, session, example.pinyin, example.symbol),
+  const auto check = [api, session](const char* pinyin, const char* symbol) {
+    Require(HasCandidate(api, session, pinyin, symbol),
             "Cannot find bundled symbol in the candidate menu");
-  }
+  };
+  check("you", u8"→");
+  check("shang", u8"↑");
+  check("xia", u8"↓");
+  check("zuoshang", u8"↖");
+  check("youshang", u8"↗");
+  check("zuoxia", u8"↙");
+  check("youxia", u8"↘");
+  check("dui", u8"✓");
+  check("gou", u8"✓");
+  check("duigou", u8"✓");
+  check("wuxian", u8"∞");
+  check("chenghao", u8"×");
+  check("chuhao", u8"÷");
 }
 
 }  // namespace
