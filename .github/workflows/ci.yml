@@ -300,7 +300,7 @@ jobs:
           $installer = Get-Item .\output\archives\weasel*-installer.exe
           .\test\TestWeaselUpgrade.ps1 -Installer $installer.FullName
 
-      - name: Test full-pinyin transposition and raw Enter
+      - name: Test full-pinyin, bundled symbols, and raw Enter
         if: matrix.variant == 'msbuild'
         shell: pwsh
         run: |
@@ -313,7 +313,26 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $user = Join-Path $scratch 'fresh'
           New-Item -ItemType Directory -Path $user -Force | Out-Null
-          & $exe "$PWD\output\data" $user
+          $shared = "$PWD\output\data"
+          & $exe $shared $user
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          # An earlier local customization already imported arrow_symbols.
+          # Only the shared copy is present in this legacy profile.
+          $legacy = Join-Path $scratch 'legacy'
+          New-Item -ItemType Directory -Path $legacy -Force | Out-Null
+          Copy-Item "$shared\rime_ice.dict.yaml" $legacy
+          & $exe $shared $legacy legacy
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          # A genuine local companion must still win over the packaged fallback.
+          $override = Join-Path $scratch 'override'
+          New-Item -ItemType Directory -Path $override -Force | Out-Null
+          Copy-Item "$shared\rime_ice.dict.yaml" $override
+          $fixture = ('---', 'name: arrow_symbols', 'version: "local"', '...',
+              ("◇" + [char]9 + "zuo" + [char]9 + "50000")) -join "`n"
+          Set-Content -LiteralPath "$override\arrow_symbols.dict.yaml" -Value $fixture -Encoding utf8
+          & $exe $shared $override override
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Compress Debug Symbols

@@ -65,6 +65,13 @@ try {
   }
 
   $installDirectory = (Get-ItemProperty $registryPath).WeaselRoot
+  $publishedSymbols = Join-Path $installDirectory 'data\arrow_symbols.dict.yaml'
+  $sourceSymbols = Join-Path $PSScriptRoot '..\presets\arrow_symbols.dict.yaml'
+  if ((Get-FileHash -LiteralPath $publishedSymbols).Hash -ne
+      (Get-FileHash -LiteralPath $sourceSymbols).Hash) {
+    throw 'Installer symbol dictionary must match the public static preset.'
+  }
+
   $setup = Join-Path $installDirectory 'WeaselSetup.exe'
   # /i must replace system DLLs even though the previous TSF install remains.
   Remove-ItemProperty $registryPath -Name WeaselRoot

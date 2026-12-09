@@ -76,6 +76,32 @@ def configure_transposition(schema_path, dictionary_path):
         f.write(text)
 
 
+def bundle_arrow_symbols():
+    # The shared-data fallback also satisfies older user dictionaries that
+    # already import arrow_symbols but are missing the local companion file.
+    name = "arrow_symbols"
+    filename = name + ".dict.yaml"
+    shutil.copy2(os.path.join(ROOT, "presets", filename), os.path.join(DATA_OUT, filename))
+
+    dictionary_path = os.path.join(DATA_OUT, "rime_ice.dict.yaml")
+    with open(dictionary_path, encoding="utf-8") as f:
+        data = f.read()
+
+    # Only edit the YAML header; dictionary rows below "..." are not YAML.
+    header_end = re.search(r"(?m)^\.\.\.[ \t]*$", data)
+    if not header_end:
+        raise ValueError("Cannot locate the rime-ice dictionary header")
+    header = data[: header_end.start()]
+    anchors = list(re.finditer(r"(?m)^import_tables:[ \t]*(?:#.*)?$", header))
+    if len(anchors) != 1:
+        raise ValueError("Cannot locate the rime-ice import_tables list")
+    if not re.search(r"(?m)^[ \t]+-[ \t]+arrow_symbols[ \t]*(?:#.*)?$", header):
+        pos = anchors[0].end()
+        data = data[:pos] + "\n  - arrow_symbols" + data[pos:]
+        with open(dictionary_path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(data)
+
+
 def patch_default_yaml(path):
     if not os.path.isfile(path):
         return
@@ -159,6 +185,7 @@ def main():
             os.path.join(DATA_OUT, "cn_dicts", "8105.dict.yaml"),
         )
         patch_default_yaml(os.path.join(DATA_OUT, "default.yaml"))
+        bundle_arrow_symbols()
 
         # Include offline fallback autopair_rules.json in data directory
         rules_src = os.path.join(ROOT, "update", "autopair_rules.json")

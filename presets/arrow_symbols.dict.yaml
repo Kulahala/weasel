@@ -1,0 +1,21 @@
+# Public static symbols. Do not copy a personal Rime dictionary into this file.
+# Single-syllable entries are weighted below the usual words for their code.
+---
+name: arrow_symbols
+version: "1"
+sort: by_weight
+...
+←	zuo	50000
+→	you	50000
+↑	shang	50000
+↓	xia	50000
+↖	zuo shang	500
+↗	you shang	5000
+↙	zuo xia	500
+↘	you xia	500
+✓	dui	50000
+✓	gou	50000
+✓	dui gou	500
+∞	wu xian	500
+×	cheng hao	500
+÷	chu hao	500
