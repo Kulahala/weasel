@@ -27,7 +27,7 @@ jobs:
           sudo apt-get install -y clang-format-18
       - name: Check notification source formatting
         run: |
-          clang-format-18 -i include/WeaselUpdateToast*.h WeaselDeployer/WeaselUpdateToastIdentity*.h WeaselDeployer/WeaselUpdateToastIdentity*.cpp WeaselDeployer/WeaselDeployer.cpp experiments/update-toast/TestWeaselUpdateToastPrototype.cpp
+          clang-format-18 -i include/WeaselUpdateToast*.h WeaselDeployer/WeaselUpdateToastIdentity*.h WeaselDeployer/WeaselUpdateToastIdentity*.cpp WeaselDeployer/WeaselDeployer.cpp experiments/update-toast/*.cpp
           git diff --exit-code
   offline-adapter:
     runs-on: windows-2025
@@ -57,6 +57,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Adapter compilation failed' }
           & .\toast-test.exe
           if ($LASTEXITCODE -ne 0) { throw 'Policy test failed' }
+          $smoke = 'call "{0}" -no_logo -arch={1} && cl.exe /nologo /std:c++17 /utf-8 /EHsc /W4 /WX /Fe:registry-smoke.exe /I"{3}\include" /I"{4}" "{2}\IdentityRegistrationSmoke.cpp" IdentityStandalone.cpp shell32.lib ole32.lib advapi32.lib uuid.lib' -f $dev, $env:TEST_ARCH, $src, $root, $deployer
+          cmd.exe /d /c $smoke
+          if ($LASTEXITCODE -ne 0) { throw 'COM registration smoke compilation failed' }
           $activation = 'view-update-v1'
           foreach ($name in @('available', 'latest', 'failed')) {
             [xml]$xml = Get-Content ($name + '.xml') -Raw -Encoding UTF8
@@ -75,3 +78,55 @@ jobs:
           }
         env:
           TEST_ARCH: ${{ matrix.arch }}
+      - name: Exercise sender registration and ownership in the disposable runner
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_ACTIONS -ne 'true') { throw 'Use a disposable runner.' }
+          $PSNativeCommandUseErrorActionPreference = $false
+          $out = Join-Path $env:RUNNER_TEMP 'weasel-toast-test'
+          $shortcut = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::CommonPrograms)) '小狼毫更新.lnk'
+          $clsid = 'SOFTWARE\Classes\CLSID\{1E8FE4E6-2E33-40B9-A657-59C99C983FA8}\LocalServer32'
+          function Assert-NoShellRegistration {
+            if (Test-Path -LiteralPath $shortcut) { throw 'Unexpected sender shortcut' }
+            foreach ($view in @('Registry32','Registry64')) {
+              $root = [Microsoft.Win32.RegistryKey]::OpenBaseKey('LocalMachine', $view)
+              try {
+                $key = $root.OpenSubKey($clsid)
+                if ($null -ne $key) {
+                  $key.Dispose()
+                  throw "Unexpected sender COM registration $view"
+                }
+              } finally { $root.Dispose() }
+            }
+          }
+          function Invoke-Identity([string]$exe, [string]$arg, [int]$expected = 0) {
+            & $exe $arg
+            if ($LASTEXITCODE -ne $expected) {
+              throw "Unexpected exit $LASTEXITCODE for $arg (expected $expected)"
+            }
+          }
+          Assert-NoShellRegistration
+          foreach ($name in @('before','after')) {
+            $dir = Join-Path $out $name
+            New-Item -ItemType Directory -Path $dir | Out-Null
+            Copy-Item -LiteralPath (Join-Path $out 'registry-smoke.exe') -Destination (Join-Path $dir 'WeaselDeployer.exe')
+          }
+          $before = Join-Path $out 'before\WeaselDeployer.exe'
+          $after = Join-Path $out 'after\WeaselDeployer.exe'
+          try {
+            Invoke-Identity $before '/register-update-toast'
+            Invoke-Identity $before '/verify-update-toast'
+            Invoke-Identity $before '/verify-update-com-offline'
+            Invoke-Identity $after '/register-update-toast' 1
+            Invoke-Identity $before '/verify-update-toast'
+            Invoke-Identity $before '/unregister-update-toast'
+            Assert-NoShellRegistration
+            Invoke-Identity $after '/register-update-toast'
+            Invoke-Identity $after '/verify-update-toast'
+            Invoke-Identity $before '/unregister-update-toast' 1
+            Invoke-Identity $after '/verify-update-toast'
+          } finally {
+            & $after /unregister-update-toast
+            & $before /unregister-update-toast
+            Assert-NoShellRegistration
+          }
