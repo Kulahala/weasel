@@ -46,16 +46,6 @@ class WeaselServerApp {
                      "update/appcast.xml";
   }
 
-  static bool check_update() {
-    std::wstring channel{};
-    auto ret = RegGetStringValue(HKEY_CURRENT_USER, L"Software\\Rime\\Weasel",
-                                 L"UpdateChannel", channel);
-    const bool is_testing = (!ret && channel == L"testing");
-    win_sparkle_set_appcast_url(appcast_url_for_channel(is_testing));
-    win_sparkle_check_update_with_ui();
-    return true;
-  }
-
   static fs::path install_dir() {
     WCHAR exe_path[MAX_PATH] = {0};
     GetModuleFileNameW(GetModuleHandle(NULL), exe_path, _countof(exe_path));
@@ -65,10 +55,11 @@ class WeaselServerApp {
  public:
   WeaselServerApp();
   ~WeaselServerApp();
-  int Run();
+  int Run(bool check_updates = false);
 
  protected:
   void SetupMenuHandlers();
+  bool CheckForUpdate();
 
   weasel::Server m_server;
   weasel::UI m_ui;

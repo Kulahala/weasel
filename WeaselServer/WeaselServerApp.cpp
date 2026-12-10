@@ -3,11 +3,54 @@
 #include <ctime>
 #include <filesystem>
 #include <WeaselGameUpdateDeferral.h>
+#include <WeaselPassiveUpdate.h>
+#include <WeaselUpdateToast.h>
 
 namespace {
 
 SRWLOCK g_update_handler_lock = SRWLOCK_INIT;
 const RimeWithWeaselHandler* g_update_handler = nullptr;
+WeaselTrayIcon* g_update_tray = nullptr;
+ULONGLONG g_last_available_notice = 0;
+
+void __cdecl PublishUpdateResult(weasel_update::PassiveOutcome outcome,
+                                 weasel_update::PassiveOrigin origin,
+                                 const char*) noexcept {
+  using weasel::update_toast::CheckOrigin;
+  using weasel::update_toast::CheckResult;
+  const bool manual = origin == weasel_update::PassiveOrigin::Manual;
+  const auto result = outcome == weasel_update::PassiveOutcome::Available
+                          ? CheckResult::kUpdateAvailable
+                      : outcome == weasel_update::PassiveOutcome::Latest
+                          ? CheckResult::kUpToDate
+                          : CheckResult::kFailed;
+  if (!manual && result != CheckResult::kUpdateAvailable)
+    return;
+
+  bool submit = true;
+  ::AcquireSRWLockExclusive(&g_update_handler_lock);
+  if (g_update_tray)
+    g_update_tray->SetUpdateResult(result, manual);
+  if (result == CheckResult::kUpdateAvailable) {
+    const ULONGLONG now = ::GetTickCount64();
+    submit = !g_last_available_notice || now - g_last_available_notice >= 5000;
+    if (submit)
+      g_last_available_notice = now;
+  }
+  ::ReleaseSRWLockExclusive(&g_update_handler_lock);
+
+  // WinSparkle invokes this on its worker. Don't touch Shell_NotifyIcon here.
+  // Failure still leaves a result in the menu for a manual check.
+  try {
+    if (submit) {
+      weasel::update_toast::SubmitUpdateToast(
+          manual ? CheckOrigin::kManual : CheckOrigin::kAutomatic, result,
+          true);
+    }
+  } catch (...) {
+    // Failure to build or submit a toast must not break the input service.
+  }
+}
 
 // WinSparkle invokes the hook off the server thread. Copy the game names
 // before enumerating processes and never call librime from this thread.
@@ -27,30 +70,42 @@ int __cdecl DeferAutomaticUpdate() {
 
 class WinSparkleSession {
  public:
-  explicit WinSparkleSession(const RimeWithWeaselHandler* handler)
-      : setter_(weasel_update::ResolveAutomaticUpdateDeferral(
-            ::GetModuleHandleW(L"WinSparkle.dll"))) {
-    if (setter_) {
-      ::AcquireSRWLockExclusive(&g_update_handler_lock);
-      g_update_handler = handler;
-      ::ReleaseSRWLockExclusive(&g_update_handler_lock);
-      setter_(DeferAutomaticUpdate);
+  WinSparkleSession(const RimeWithWeaselHandler* handler,
+                    WeaselTrayIcon* tray) {
+    const HMODULE module = ::GetModuleHandleW(L"WinSparkle.dll");
+    defer_ = weasel_update::ResolveAutomaticUpdateDeferral(module);
+    passive_ = weasel_update::ResolvePassiveResultCallbackSetter(module);
+    if (!defer_ || !passive_ ||
+        !weasel_update::ResolvePassiveCheckStarter(module)) {
+      // A mismatched DLL must not restore the old modal updater.
+      passive_ = nullptr;
+      LOG(WARNING) << "Passive update checks require the bundled WinSparkle.";
+      return;
     }
+    ::AcquireSRWLockExclusive(&g_update_handler_lock);
+    g_update_handler = handler;
+    g_update_tray = tray;
+    ::ReleaseSRWLockExclusive(&g_update_handler_lock);
+    defer_(DeferAutomaticUpdate);
+    passive_(PublishUpdateResult);
     win_sparkle_init();
   }
 
   ~WinSparkleSession() {
+    if (!passive_)
+      return;
     win_sparkle_cleanup();
-    if (setter_) {
-      setter_(nullptr);
-      ::AcquireSRWLockExclusive(&g_update_handler_lock);
-      g_update_handler = nullptr;
-      ::ReleaseSRWLockExclusive(&g_update_handler_lock);
-    }
+    passive_(nullptr);
+    defer_(nullptr);
+    ::AcquireSRWLockExclusive(&g_update_handler_lock);
+    g_update_tray = nullptr;
+    g_update_handler = nullptr;
+    ::ReleaseSRWLockExclusive(&g_update_handler_lock);
   }
 
  private:
-  weasel_update::SetAutomaticUpdateDeferral const setter_;
+  weasel_update::SetAutomaticUpdateDeferral defer_ = nullptr;
+  weasel_update::SetPassiveResultCallback passive_ = nullptr;
 };
 
 }  // namespace
@@ -66,7 +121,7 @@ WeaselServerApp::WeaselServerApp()
 
 WeaselServerApp::~WeaselServerApp() {}
 
-int WeaselServerApp::Run() {
+int WeaselServerApp::Run(bool check_updates) {
   LOG(INFO) << "starting IPC server window";
   if (!m_server.Start()) {
     LOG(ERROR) << "failed to start IPC server window";
@@ -99,7 +154,6 @@ int WeaselServerApp::Run() {
   LOG(INFO) << "initializing Rime handler";
   m_handler->Initialize();
   LOG(INFO) << "Rime handler initialized";
-  const WinSparkleSession update_session(m_handler.get());
   m_handler->OnUpdateUI([this]() { tray_icon.RequestRefresh(); });
 
   LOG(INFO) << "creating tray icon";
@@ -109,6 +163,10 @@ int WeaselServerApp::Run() {
     LOG(INFO) << "tray icon created";
   m_server.SetTrayRefreshCallback([this]() { tray_icon.ApplyRefresh(); });
   tray_icon.RequestRefresh();
+  auto update_session =
+      std::make_unique<WinSparkleSession>(m_handler.get(), &tray_icon);
+  if (check_updates)
+    CheckForUpdate();
 
   const fs::path dir = install_dir();
   const ULONGLONG boot_tick = GetTickCount64();
@@ -163,12 +221,29 @@ int WeaselServerApp::Run() {
   int ret = m_server.Run();
   LOG(INFO) << "IPC message loop returned: " << ret;
 
+  update_session.reset();
   tray_icon.DisableRefresh();
   m_handler->Finalize();
   m_ui.Destroy();
   tray_icon.RemoveIcon();
 
   return ret;
+}
+
+bool WeaselServerApp::CheckForUpdate() {
+  if (!tray_icon.BeginUpdateCheck())
+    return true;
+  std::wstring channel{};
+  const bool is_testing =
+      (RegGetStringValue(HKEY_CURRENT_USER, L"Software\\Rime\\Weasel",
+                         L"UpdateChannel", channel) == ERROR_SUCCESS &&
+       channel == L"testing");
+  win_sparkle_set_appcast_url(appcast_url_for_channel(is_testing));
+  auto start = weasel_update::ResolvePassiveCheckStarter(
+      ::GetModuleHandleW(L"WinSparkle.dll"));
+  if (!start || !start())
+    tray_icon.SetUpdateResult(weasel::update_toast::CheckResult::kFailed);
+  return true;
 }
 
 void WeaselServerApp::SetupMenuHandlers() {
@@ -196,7 +271,11 @@ void WeaselServerApp::SetupMenuHandlers() {
                           std::bind(open, L"https://rime.im/"));
   m_server.AddMenuHandler(ID_WEASELTRAY_FORUM,
                           std::bind(open, L"https://rime.im/discuss/"));
-  m_server.AddMenuHandler(ID_WEASELTRAY_CHECKUPDATE, check_update);
+  m_server.AddMenuHandler(ID_WEASELTRAY_CHECKUPDATE,
+                          [this] { return CheckForUpdate(); });
+  m_server.AddMenuHandler(WeaselTrayIcon::kViewUpdateMenuId, [] {
+    return open(weasel::update_toast::sender::kReleasePage);
+  });
   m_server.AddMenuHandler(ID_WEASELTRAY_INSTALLDIR, std::bind(explore, dir));
   m_server.AddMenuHandler(ID_WEASELTRAY_USERCONFIG,
                           std::bind(explore, WeaselUserDataPath()));

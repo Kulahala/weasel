@@ -85,6 +85,8 @@ int WINAPI _tWinMain(HINSTANCE hInstance,
     return 0;
   }
 
+  const bool check_updates = !wcscmp(L"/update", lpstrCmdLine);
+
   // command line option /q stops the running server
   bool quit = !wcscmp(L"/q", lpstrCmdLine) || !wcscmp(L"/quit", lpstrCmdLine);
   // restart if already running
@@ -92,6 +94,10 @@ int WINAPI _tWinMain(HINSTANCE hInstance,
     weasel::Client client;
     if (client.Connect())  // try to connect to running server
     {
+      if (check_updates) {
+        client.TrayCommand(ID_WEASELTRAY_CHECKUPDATE);
+        return 0;
+      }
       client.ShutdownServer();
       int retry = 0;
       const int max_retries = quit ? 100 : 10;
@@ -106,11 +112,6 @@ int WINAPI _tWinMain(HINSTANCE hInstance,
       return 0;
   }
 
-  bool check_updates = !wcscmp(L"/update", lpstrCmdLine);
-  if (check_updates) {
-    WeaselServerApp::check_update();
-  }
-
   CreateDirectory(WeaselUserDataPath().c_str(), NULL);
 
   int nRet = 0;
@@ -119,7 +120,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance,
     WeaselServerApp app;
     RegisterApplicationRestart(NULL, 0);
     LOG(INFO) << "starting WeaselServerApp";
-    nRet = app.Run();
+    nRet = app.Run(check_updates);
     LOG(INFO) << "WeaselServerApp::Run returned: " << nRet;
   } catch (DWORD error) {
     LOG(ERROR) << "WeaselServer failed with Win32 error: " << error;

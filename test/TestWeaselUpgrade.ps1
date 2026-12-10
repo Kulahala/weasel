@@ -1,6 +1,7 @@
 param(
   [Parameter(Mandatory = $true)]
-  [string]$Installer
+  [string]$Installer,
+  [string]$PreviousInstaller
 )
 
 $ErrorActionPreference = 'Stop'
@@ -47,6 +48,48 @@ function Get-LanguageState($languages = (Get-WinUserLanguageList)) {
     }) -join ';'
 }
 
+$senderShortcut = Join-Path ([Environment]::GetFolderPath(
+  [Environment+SpecialFolder]::CommonPrograms)) '小狼毫更新.lnk'
+$senderLocalServer = 'SOFTWARE\Classes\CLSID\{1E8FE4E6-2E33-40B9-A657-59C99C983FA8}\LocalServer32'
+
+function Assert-UpdateToastSender([string]$Directory) {
+  $registered = (Get-ItemProperty -LiteralPath $registryPath).UpdateToastIdentityVersion
+  if ($registered -ne 1) { throw 'Installer did not mark the native notification sender.' }
+  # The real installed helper verifies the actual .lnk target, its AUMID and
+  # ToastActivatorCLSID properties, and the fixed COM host in both registry views.
+  Invoke-Setup (Join-Path $Directory 'WeaselDeployer.exe') '/verify-update-toast'
+}
+
+function Assert-NoUpdateToastSender {
+  if (Test-Path -LiteralPath $senderShortcut) {
+    throw 'Uninstall or previous installer left the notification sender shortcut.'
+  }
+  $views = @([Microsoft.Win32.RegistryView]::Registry32)
+  if ([Environment]::Is64BitOperatingSystem) {
+    $views += [Microsoft.Win32.RegistryView]::Registry64
+  }
+  foreach ($view in $views) {
+    $key = [Microsoft.Win32.RegistryKey]::OpenBaseKey(
+      [Microsoft.Win32.RegistryHive]::LocalMachine, $view)
+    try {
+      $child = $key.OpenSubKey($senderLocalServer)
+      if ($null -ne $child) {
+        $child.Dispose()
+        throw "Uninstall left native notification COM registration ($view)."
+      }
+    } finally {
+      $key.Dispose()
+    }
+  }
+}
+
+function Uninstall-WeaselPackage([string]$Directory) {
+  # _?= waits for the real NSIS uninstall rather than the parent that
+  # starts the temporary copy; the argument must be last and unquoted.
+  Invoke-Setup (Join-Path $Directory 'uninstall.exe') ('/S _?=' + $Directory)
+  Assert-NoUpdateToastSender
+}
+
 $originalLanguages = Get-WinUserLanguageList
 $originalDisplayLanguage = Get-WinUILanguageOverride
 $originalInputMethod = Get-WinDefaultInputMethodOverride
@@ -65,6 +108,7 @@ try {
   }
 
   $installDirectory = (Get-ItemProperty $registryPath).WeaselRoot
+  Assert-UpdateToastSender $installDirectory
   $publishedSymbols = Join-Path $installDirectory 'data\arrow_symbols.dict.yaml'
   $sourceSymbols = Join-Path $PSScriptRoot '..\presets\arrow_symbols.dict.yaml'
   if ((Get-FileHash -LiteralPath $publishedSymbols).Hash -ne
@@ -104,6 +148,8 @@ try {
 
     Invoke-Setup $Installer '/S'
 
+    Assert-UpdateToastSender $installDirectory
+
     if ((Get-LanguageState) -ne $expected) {
       throw ('Upgrade changed input methods. Before: ' + $expected +
         '; after: ' + (Get-LanguageState))
@@ -115,6 +161,18 @@ try {
       throw 'Upgrade changed the default input method override.'
     }
   }
+
+  $relocated = Join-Path $env:RUNNER_TEMP 'weasel-toast-reinstall'
+  $beforeRelocation = $installDirectory
+  Invoke-Setup $Installer ('/S /D=' + $relocated)
+  $installDirectory = (Get-ItemProperty $registryPath).WeaselRoot
+  if (!(Split-Path -Parent $installDirectory).Equals(
+      $relocated, [StringComparison]::OrdinalIgnoreCase) -or
+      (Test-Path -LiteralPath (Join-Path $beforeRelocation 'WeaselDeployer.exe'))) {
+    throw 'Relocated upgrade retained the old deployment or ignored the new path.'
+  }
+  Assert-UpdateToastSender $installDirectory
+  $setup = Join-Path $installDirectory 'WeaselSetup.exe'
 
   # Shared IMM files must survive upgrades for accounts that have not migrated.
   $layoutPath = 'HKLM:\SYSTEM\CurrentControlSet\Control\Keyboard Layouts\E0FE0804'
@@ -199,6 +257,24 @@ try {
         }
       }
     }
+  }
+
+  Uninstall-WeaselPackage $installDirectory
+
+  if ($PreviousInstaller) {
+    Assert-NoUpdateToastSender
+    Invoke-Setup $PreviousInstaller '/S'
+    Assert-NoUpdateToastSender
+
+    $destination = Join-Path $env:RUNNER_TEMP 'weasel-toast-moved'
+    Invoke-Setup $Installer ('/S /D=' + $destination)
+    $movedDirectory = (Get-ItemProperty $registryPath).WeaselRoot
+    if (!(Split-Path -Parent $movedDirectory).Equals(
+        $destination, [StringComparison]::OrdinalIgnoreCase)) {
+      throw 'The upgrade did not use the alternate install directory.'
+    }
+    Assert-UpdateToastSender $movedDirectory
+    Uninstall-WeaselPackage $movedDirectory
   }
 
 } finally {

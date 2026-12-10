@@ -162,6 +162,12 @@ uninst:
 
 call_uninstaller:
   ExecWait '"$R1\WeaselServer.exe" /quit'
+  ReadRegDWORD $R4 HKLM "Software\Rime\Weasel" "UpdateToastIdentityVersion"
+  ${If} $R4 == 1
+    IfFileExists "$R1\WeaselDeployer.exe" 0 +2
+    ExecWait '"$R1\WeaselDeployer.exe" /unregister-update-toast'
+  ${EndIf}
+  ClearErrors
   ; Keep TSF profiles during upgrades so Windows does not add a default IME.
   ; Remove registry keys
   DeleteRegKey HKLM SOFTWARE\Rime
@@ -350,6 +356,17 @@ SectionEnd
 
 ; Optional section (can be disabled by the user)
 Section "Start Menu Shortcuts"
+  ${If} ${AtLeastWin10}
+    ExecWait '"$INSTDIR\WeaselDeployer.exe" /register-update-toast' $R4
+    ${IfNot} ${Errors}
+      ${If} $R4 == 0
+        WriteRegDWORD HKLM "Software\Rime\Weasel" "UpdateToastIdentityVersion" 1
+      ${Else}
+        DetailPrint "Native update notification identity unavailable; keeping tray fallback."
+      ${EndIf}
+    ${EndIf}
+    ClearErrors
+  ${EndIf}
   SetShellVarContext all
   CreateDirectory "$SMPROGRAMS\$(DISPLAYNAME)"
   CreateShortCut "$SMPROGRAMS\$(DISPLAYNAME)\$(LNKFORMANUAL).lnk" "$INSTDIR\README.txt"
@@ -374,6 +391,8 @@ Section "Uninstall"
 
   ExecWait '"$INSTDIR\WeaselServer.exe" /quit'
 
+  IfFileExists "$INSTDIR\WeaselDeployer.exe" 0 +2
+  ExecWait '"$INSTDIR\WeaselDeployer.exe" /unregister-update-toast'
   ExecWait '"$INSTDIR\WeaselSetup.exe" /u'
 
   ; Remove registry keys

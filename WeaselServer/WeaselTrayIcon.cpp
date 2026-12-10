@@ -17,7 +17,62 @@ WeaselTrayIcon::WeaselTrayIcon(weasel::UI& ui)
       m_schema_ascii_icon(),
       m_disabled(false) {}
 
-void WeaselTrayIcon::CustomizeMenu(HMENU hMenu) {}
+bool WeaselTrayIcon::BeginUpdateCheck() {
+  return m_update_status.exchange(UpdateStatus::kChecking) !=
+         UpdateStatus::kChecking;
+}
+
+void WeaselTrayIcon::SetUpdateResult(weasel::update_toast::CheckResult result,
+                                     bool is_manual) {
+  using weasel::update_toast::CheckResult;
+  const auto status = result == CheckResult::kUpdateAvailable
+                          ? UpdateStatus::kAvailable
+                      : result == CheckResult::kUpToDate ? UpdateStatus::kLatest
+                                                         : UpdateStatus::kError;
+  if (is_manual) {
+    m_update_status.store(status);
+    return;
+  }
+  // A simultaneous periodic check must not end a user-requested check.
+  auto old = m_update_status.load();
+  while (old != UpdateStatus::kChecking &&
+         !m_update_status.compare_exchange_weak(old, status)) {
+  }
+}
+
+void WeaselTrayIcon::CustomizeMenu(HMENU hMenu) {
+  const bool chinese = PRIMARYLANGID(GetThreadUILanguage()) == LANG_CHINESE;
+  const wchar_t* status = nullptr;
+  const auto update_status = m_update_status.load();
+  switch (update_status) {
+    case UpdateStatus::kNotChecked:
+      return;
+    case UpdateStatus::kChecking:
+      status = chinese ? L"\u6b63\u5728\u68c0\u67e5" : L"Checking";
+      break;
+    case UpdateStatus::kAvailable:
+      status = chinese ? L"\u6709\u65b0\u7248\u672c" : L"Update available";
+      break;
+    case UpdateStatus::kLatest:
+      status = chinese ? L"\u5df2\u662f\u6700\u65b0\u7248" : L"Up to date";
+      break;
+    case UpdateStatus::kError:
+      status = chinese ? L"\u68c0\u67e5\u5931\u8d25" : L"Check failed";
+      break;
+  }
+  wchar_t label[96]{};
+  if (status && GetMenuStringW(hMenu, ID_WEASELTRAY_CHECKUPDATE, label,
+                               _countof(label), MF_BYCOMMAND)) {
+    const std::wstring text = std::wstring(label) + L" (" + status + L")";
+    ModifyMenuW(hMenu, ID_WEASELTRAY_CHECKUPDATE, MF_BYCOMMAND | MF_STRING,
+                ID_WEASELTRAY_CHECKUPDATE, text.c_str());
+    if (update_status == UpdateStatus::kAvailable) {
+      InsertMenuW(hMenu, ID_WEASELTRAY_CHECKUPDATE, MF_BYCOMMAND | MF_STRING,
+                  kViewUpdateMenuId,
+                  chinese ? L"\u67e5\u770b\u66f4\u65b0" : L"View update");
+    }
+  }
+}
 
 BOOL WeaselTrayIcon::Create(HWND hTargetWnd) {
   HMODULE hModule = GetModuleHandle(NULL);
