@@ -94,6 +94,26 @@ $originalLanguages = Get-WinUserLanguageList
 $originalDisplayLanguage = Get-WinUILanguageOverride
 $originalInputMethod = Get-WinDefaultInputMethodOverride
 
+# HKCU\Software (outside Classes) is shared between registry views.
+$updateKey = 'HKCU:\Software\Rime\Weasel\Updates'
+$originalUpdate = Get-ItemProperty -LiteralPath $updateKey -ErrorAction SilentlyContinue
+$originalValues = @{}
+if ($null -ne $originalUpdate) {
+  foreach ($name in @('CheckForUpdates', 'LastCheckTime')) {
+    if ($null -ne $originalUpdate.PSObject.Properties[$name]) {
+      $kind = (Get-Item -LiteralPath $updateKey).GetValueKind($name)
+      $originalValues[$name] = @($originalUpdate.$name, $kind)
+    }
+  }
+}
+
+function Assert-UpdatePreference([string]$Expected) {
+  $actual = Get-ItemPropertyValue -LiteralPath $updateKey -Name CheckForUpdates
+  if ($actual -cne $Expected -or $actual -isnot [string]) {
+    throw "Expected update preference '$Expected'; found '$actual'."
+  }
+}
+
 try {
   $languages = New-WinUserLanguageList 'zh-CN'
   $languages.Add('en-US')
@@ -101,7 +121,9 @@ try {
   $expectedLanguages = Get-WinUserLanguageList
   [void]$expectedLanguages[0].InputMethodTips.Add($tipWeasel)
   $expected = Get-LanguageState $expectedLanguages
+  Remove-ItemProperty -LiteralPath $updateKey -Name CheckForUpdates -ErrorAction SilentlyContinue
   Invoke-Setup $Installer '/S'
+  Assert-UpdatePreference '0'
   if ((Get-LanguageState) -ne $expected) {
     throw ('Installation changed other language settings. Expected: ' + $expected +
       '; actual: ' + (Get-LanguageState))
@@ -146,7 +168,13 @@ try {
     $displayLanguage = Get-WinUILanguageOverride
     $inputMethod = Get-WinDefaultInputMethodOverride
 
+    $preference = if ($tips.Count -eq 1) { '0' } else { '1' }
+    # Avoid a real outbound check while testing the installer preference.
+    New-ItemProperty -LiteralPath $updateKey -Name LastCheckTime -PropertyType String -Force `
+      -Value ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds().ToString()) | Out-Null
+    Set-ItemProperty -LiteralPath $updateKey -Name CheckForUpdates -Value $preference
     Invoke-Setup $Installer '/S'
+    Assert-UpdatePreference $preference
 
     Assert-UpdateToastSender $installDirectory
 
@@ -278,6 +306,15 @@ try {
   }
 
 } finally {
+  foreach ($name in @('CheckForUpdates', 'LastCheckTime')) {
+    if ($originalValues.ContainsKey($name)) {
+      New-Item -Path $updateKey -Force | Out-Null
+      New-ItemProperty -LiteralPath $updateKey -Name $name -Force `
+        -Value $originalValues[$name][0] -PropertyType $originalValues[$name][1] | Out-Null
+    } else {
+      Remove-ItemProperty -LiteralPath $updateKey -Name $name -ErrorAction SilentlyContinue
+    }
+  }
   Set-WinUserLanguageList $originalLanguages -Force
   if ($null -eq $originalDisplayLanguage) {
     Set-WinUILanguageOverride

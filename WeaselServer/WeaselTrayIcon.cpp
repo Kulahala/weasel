@@ -60,15 +60,29 @@ void WeaselTrayIcon::CustomizeMenu(HMENU hMenu) {
       status = chinese ? L"\u68c0\u67e5\u5931\u8d25" : L"Check failed";
       break;
   }
+  // Find the owning popup explicitly; Win32 does not apply the same
+  // recursive lookup rules to every menu operation.
+  HMENU update_menu = nullptr;
+  for (int i = 0; i < GetMenuItemCount(hMenu); ++i) {
+    HMENU submenu = GetSubMenu(hMenu, i);
+    if (submenu && GetMenuState(submenu, ID_WEASELTRAY_CHECKUPDATE,
+                                MF_BYCOMMAND) != static_cast<UINT>(-1)) {
+      update_menu = submenu;
+      break;
+    }
+  }
+  if (!update_menu)
+    return;
   wchar_t label[96]{};
-  if (status && GetMenuStringW(hMenu, ID_WEASELTRAY_CHECKUPDATE, label,
+  if (status && GetMenuStringW(update_menu, ID_WEASELTRAY_CHECKUPDATE, label,
                                _countof(label), MF_BYCOMMAND)) {
     const std::wstring text = std::wstring(label) + L" (" + status + L")";
-    ModifyMenuW(hMenu, ID_WEASELTRAY_CHECKUPDATE, MF_BYCOMMAND | MF_STRING,
-                ID_WEASELTRAY_CHECKUPDATE, text.c_str());
+    ModifyMenuW(update_menu, ID_WEASELTRAY_CHECKUPDATE,
+                MF_BYCOMMAND | MF_STRING, ID_WEASELTRAY_CHECKUPDATE,
+                text.c_str());
     if (update_status == UpdateStatus::kAvailable) {
-      InsertMenuW(hMenu, ID_WEASELTRAY_CHECKUPDATE, MF_BYCOMMAND | MF_STRING,
-                  kViewUpdateMenuId,
+      InsertMenuW(update_menu, ID_WEASELTRAY_CHECKUPDATE,
+                  MF_BYCOMMAND | MF_STRING, kViewUpdateMenuId,
                   chinese ? L"\u67e5\u770b\u66f4\u65b0" : L"View update");
     }
   }
