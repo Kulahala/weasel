@@ -1,0 +1,24 @@
+# Native Windows update toast prototype
+
+This directory is not linked into the released installer or upgrader. It only implements the notification boundary and validates the message policy offline; it does not configure the Windows shell, query an update feed, restart Weasel, or open a network connection.
+
+## Notification and activation contract
+
+- Use `SubmitUpdateToast` on a worker thread in the non-elevated interactive user session. It resolves system WinRT exports lazily and doesn't add a Windows App SDK dependency. Unsupported runtime, bad or missing sender identity, and API failures return `kUnavailable`; Windows disabling this app's notifications returns `kDisabled`. `kSubmitted` does not promise a visible banner. Focus/Do Not Disturb and notification history are controlled by Windows.
+- An automatic check shows only an available update; its errors/no-update results are silent. A manual check toasts available, latest, or failed, and retains the result in a tray status/menu item in every case. Use an existing non-modal tray surface rather than a fake Windows toast or a fallback dialog. This retention also covers a banner Windows accepted but suppressed.
+- Every click on the initial protocol-only toast opens a fixed maintainer-controlled HTTPS release page; only the available-update notification has a **查看更新** button. No direct installer link, appcast values, command-line arguments, user data, or credentials are used by the adapter.
+- For packaged integration, install a Start Menu shortcut with the matching `PKEY_AppUserModel_ID` and `PKEY_AppUserModel_ToastActivatorCLSID`, and remove only the project's shortcut/registered identity at uninstall. The prototype registers nothing. A shortcut alone isn't proof of long-lived history or activation: verify the classic Win32 protocol-only stub-CLSID route in an installed Windows 11 shell before enabling `identity_ready`. If it fails, prefer the documented COM activator route below instead of reporting a tray balloon as a system notification.
+
+## Event routing and follow-up install UX
+
+Route every app-owned result through one policy. Cover manual “checking”, available, latest, and error; automatic available, errors, and any permission prompt; and tray/Start Menu/Desktop command entry points. Remove duplicate legacy result dialogs and the legacy release notes WebView on passive paths. Retain explicit install progress, user cancellation, and errors that follow an intentional install action. Do not use the legacy `WeaselServer.exe /update` from a toast: its startup route can shut down the current server before the manual check.
+
+A follow-up `安装更新` action must use a typed COM notification activator with a stable registered class and a dedicated minimal launcher, or an exact allowlisted custom protocol whose handler does only one typed, no-argument IPC message to the current user's existing server. Do not execute a path from the click payload. Re-check there that the offered trusted-channel version is newer and that any staged artifact is the correct verified version before initiating the installer flow. If the server cannot be reached, fail non-destructively or show the release page; do not restart or overwrite the active input service just to display an update. Installer/signature failure must remain visible after an explicit install request.
+
+## Build and acceptance
+
+Run `cl /std:c++17 /utf-8 /EHsc /W4 /WX WeaselUpdateToastPrototype.cpp TestWeaselUpdateToastPrototype.cpp /Fe:toast-test.exe` from a Visual Studio Developer Command Prompt; run the executable in a disposable directory. The Windows CI workflow tests x64/x86 and parses all three generated XML fixtures. It deliberately does not register a sender, show a real toast, or simulate a click. The tests cannot prove the notification center UX or compatible install and upgrade.
+
+Before shipping: verify clean install, upgrade and uninstall of the sender identity on interactive Windows 11; manually check update/newest/error and background update; confirm only one visible notifier; turn notifications off and enable Do Not Disturb independently; confirm history and click after sender exits; confirm opening the release page neither starts the installer nor restarts the IME. Verify original supported Windows versions start even if the newer toast path is unavailable.
+
+Microsoft sources: [desktop notification sender identity](https://learn.microsoft.com/en-us/windows/win32/shell/enable-desktop-toast-with-appusermodelid), [protocol activation schema](https://learn.microsoft.com/en-us/windows/apps/develop/notifications/app-notifications/app-notifications-schema), [COM activation and out-of-process server](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/win32_tile_badge_notif/respond-to-toast-activations), [classic Win32 C++ sample](https://github.com/microsoft/Windows-classic-samples/tree/main/Samples/DesktopToasts/CPP).
