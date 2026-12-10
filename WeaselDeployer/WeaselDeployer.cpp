@@ -5,6 +5,7 @@
 #include <fstream>
 #include <vector>
 #include "WeaselDeployer.h"
+#include "WeaselUpdateToastIdentityCommand.h"
 #include "Configurator.h"
 #include <ShellScalingApi.h>
 
@@ -115,6 +116,10 @@ static void DetachGuiConsole() {
 }
 
 int wmain(int argc, wchar_t* argv[]) {
+  if (argc >= 2 && IsUpdateToastIdentityCommand(argv[1])) {
+    DetachGuiConsole();
+    return argc == 2 ? RunUpdateToastIdentityCommand(argv[1]) : 1;
+  }
   if (!IsDictionaryCli(argc, argv)) {
     // The GUI entry points are launched from the tray or Explorer. Detach
     // from the inherited or newly created console so those paths stay silent.

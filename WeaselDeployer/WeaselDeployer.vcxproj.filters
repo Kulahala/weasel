@@ -27,6 +27,9 @@
     <ClInclude Include="WeaselDeployer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="WeaselUpdateToastIdentityCommand.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Configurator.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -51,6 +54,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="WeaselDeployer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="WeaselUpdateToastIdentity.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Configurator.cpp">

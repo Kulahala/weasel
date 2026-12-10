@@ -1,4 +1,5 @@
-#include "WeaselUpdateToastPrototype.h"
+#include <WeaselUpdateToast.h>
+#include <WeaselUpdateToastIdentityCommand.h>
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -75,6 +76,24 @@ int main() {
               SubmitUpdateToast(CheckOrigin::kAutomatic, CheckResult::kFailed,
                                 true) == Delivery::kSkipped,
           "silent automatic outcomes must not initialize the toast platform");
+
+  Require(IsUpdateToastIdentityCommand(L"-Embedding") &&
+              IsUpdateToastIdentityCommand(L"/verify-update-toast") &&
+              !IsUpdateToastIdentityCommand(L"/update") &&
+              !IsUpdateToastIdentityCommand(L"/register-update-toast C:\\tmp") &&
+              !IsUpdateToastIdentityCommand(L"/view-update-toast https://example.com"),
+          "only exact helper commands may dispatch");
+  using namespace weasel::update_toast::sender;
+  Require(IsExpectedActivation(kAppId, kActivation, 0),
+          "known typed activation must be accepted");
+  Require(!IsExpectedActivation(nullptr, kActivation, 0) &&
+              !IsExpectedActivation(kAppId, nullptr, 0) &&
+              !IsExpectedActivation(L"Foreign.Application", kActivation, 0) &&
+              !IsExpectedActivation(kAppId, kShortcutCommand, 0) &&
+              !IsExpectedActivation(kAppId, kReleasePage, 0) &&
+              !IsExpectedActivation(kAppId, L"view-update-v1 /update", 0) &&
+              !IsExpectedActivation(kAppId, kActivation, 1),
+          "only the exact activation token with no input may be accepted");
 
   WriteFixture("available.xml", CheckResult::kUpdateAvailable);
   WriteFixture("latest.xml", CheckResult::kUpToDate);
