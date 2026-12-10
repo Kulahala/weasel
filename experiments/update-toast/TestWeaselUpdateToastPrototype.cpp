@@ -24,13 +24,12 @@ void Require(bool ok, const char* message) {
 }
 
 std::string Utf8(const std::wstring& wide) {
-  Require(wide.size() <=
-              static_cast<std::size_t>(std::numeric_limits<int>::max()),
-          "oversized XML");
+  constexpr int kMaxInput = (std::numeric_limits<int>::max)();
+  Require(wide.size() <= static_cast<std::size_t>(kMaxInput), "oversized XML");
   const int input_size = static_cast<int>(wide.size());
-  const int bytes = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS,
-                                        wide.data(), input_size, nullptr, 0,
-                                        nullptr, nullptr);
+  const int bytes =
+      WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, wide.data(),
+                          input_size, nullptr, 0, nullptr, nullptr);
   Require(bytes > 0, "cannot size UTF-8 XML");
   std::string result(static_cast<std::size_t>(bytes), '\0');
   Require(WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, wide.data(),
@@ -58,8 +57,8 @@ int main() {
            .retain_manual_status);
   static_assert(
       !PlanNotice(CheckOrigin::kAutomatic, CheckResult::kUpToDate).submit);
-  static_assert(!PlanNotice(CheckOrigin::kAutomatic, CheckResult::kFailed)
-                     .submit);
+  static_assert(
+      !PlanNotice(CheckOrigin::kAutomatic, CheckResult::kFailed).submit);
 
   for (CheckResult result : {CheckResult::kUpdateAvailable,
                              CheckResult::kUpToDate, CheckResult::kFailed}) {
@@ -77,12 +76,14 @@ int main() {
                                 true) == Delivery::kSkipped,
           "silent automatic outcomes must not initialize the toast platform");
 
-  Require(IsUpdateToastIdentityCommand(L"-Embedding") &&
-              IsUpdateToastIdentityCommand(L"/verify-update-toast") &&
-              !IsUpdateToastIdentityCommand(L"/update") &&
-              !IsUpdateToastIdentityCommand(L"/register-update-toast C:\\tmp") &&
-              !IsUpdateToastIdentityCommand(L"/view-update-toast https://example.com"),
-          "only exact helper commands may dispatch");
+  Require(
+      IsUpdateToastIdentityCommand(L"-Embedding") &&
+          IsUpdateToastIdentityCommand(L"/verify-update-toast") &&
+          !IsUpdateToastIdentityCommand(L"/update") &&
+          !IsUpdateToastIdentityCommand(L"/register-update-toast C:\\tmp") &&
+          !IsUpdateToastIdentityCommand(
+              L"/view-update-toast https://example.com"),
+      "only exact helper commands may dispatch");
   using namespace weasel::update_toast::sender;
   Require(IsExpectedActivation(kAppId, kActivation, 0),
           "known typed activation must be accepted");

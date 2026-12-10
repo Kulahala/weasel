@@ -119,13 +119,14 @@ class WinRt final {
 
     initialize_ = Lookup<decltype(initialize_)>(module_, "RoInitialize");
     uninitialize_ = Lookup<decltype(uninitialize_)>(module_, "RoUninitialize");
-    get_factory = Lookup<decltype(get_factory)>(module_, "RoGetActivationFactory");
+    get_factory =
+        Lookup<decltype(get_factory)>(module_, "RoGetActivationFactory");
     activate = Lookup<decltype(activate)>(module_, "RoActivateInstance");
     make_string = Lookup<decltype(make_string)>(module_, "WindowsCreateString");
     free_string = Lookup<decltype(free_string)>(module_, "WindowsDeleteString");
 
-    if (initialize_ && uninitialize_ && get_factory && activate && make_string &&
-        free_string) {
+    if (initialize_ && uninitialize_ && get_factory && activate &&
+        make_string && free_string) {
       initialized_ = SUCCEEDED(initialize_(RO_INIT_MULTITHREADED));
     }
   }
@@ -179,12 +180,12 @@ class WinString final {
 };
 
 template <typename T>
-bool GetFactory(const WinRt& runtime, const wchar_t* runtime_class,
+bool GetFactory(const WinRt& runtime,
+                const wchar_t* runtime_class,
                 ComPtr<T>& result) {
   const WinString id(runtime, runtime_class);
-  return id.ok() &&
-         SUCCEEDED(runtime.get_factory(id.get(),
-                                       IID_PPV_ARGS(result.GetAddressOf())));
+  return id.ok() && SUCCEEDED(runtime.get_factory(
+                        id.get(), IID_PPV_ARGS(result.GetAddressOf())));
 }
 
 }  // namespace detail
@@ -193,8 +194,8 @@ bool GetFactory(const WinRt& runtime, const wchar_t* runtime_class,
 // Native acceptance does not imply Windows showed a banner; retain a user's
 // manual result in an existing non-modal status surface even after success.
 inline Delivery SubmitUpdateToast(CheckOrigin origin,
-                           CheckResult result,
-                           bool identity_ready) {
+                                  CheckResult result,
+                                  bool identity_ready) {
   if (!PlanNotice(origin, result).submit)
     return Delivery::kSkipped;
   if (!identity_ready)
@@ -207,17 +208,15 @@ inline Delivery SubmitUpdateToast(CheckOrigin origin,
     return Delivery::kUnavailable;
 
   ComPtr<IToastNotificationManagerStatics> manager;
-  if (!GetFactory(runtime,
-                  L"Windows.UI.Notifications.ToastNotificationManager",
+  if (!GetFactory(runtime, L"Windows.UI.Notifications.ToastNotificationManager",
                   manager)) {
     return Delivery::kUnavailable;
   }
 
   const WinString app_id(runtime, sender::kAppId);
   ComPtr<IToastNotifier> notifier;
-  if (!app_id.ok() ||
-      FAILED(manager->CreateToastNotifierWithId(app_id.get(),
-                                                 notifier.GetAddressOf()))) {
+  if (!app_id.ok() || FAILED(manager->CreateToastNotifierWithId(
+                          app_id.get(), notifier.GetAddressOf()))) {
     return Delivery::kUnavailable;
   }
 
@@ -247,7 +246,7 @@ inline Delivery SubmitUpdateToast(CheckOrigin origin,
   if (!GetFactory(runtime, L"Windows.UI.Notifications.ToastNotification",
                   factory) ||
       FAILED(factory->CreateToastNotification(document.Get(),
-                                               toast.GetAddressOf())) ||
+                                              toast.GetAddressOf())) ||
       FAILED(notifier->Show(toast.Get()))) {
     return Delivery::kUnavailable;
   }

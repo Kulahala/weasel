@@ -18,7 +18,8 @@ using Microsoft::WRL::RuntimeClass;
 using Microsoft::WRL::RuntimeClassFlags;
 
 bool Exists(const std::wstring& path) {
-  return !path.empty() && GetFileAttributesW(path.c_str()) != INVALID_FILE_ATTRIBUTES;
+  return !path.empty() &&
+         GetFileAttributesW(path.c_str()) != INVALID_FILE_ATTRIBUTES;
 }
 
 bool RegistryAbsent(const std::wstring& deployer) {
@@ -37,9 +38,9 @@ void RemoveKeyIfEmpty(const wchar_t* path, REGSAM view) {
   }
   DWORD subkeys = 0;
   DWORD values = 0;
-  const LSTATUS queried = RegQueryInfoKeyW(key, nullptr, nullptr, nullptr,
-                                          &subkeys, nullptr, nullptr, &values,
-                                          nullptr, nullptr, nullptr, nullptr);
+  const LSTATUS queried =
+      RegQueryInfoKeyW(key, nullptr, nullptr, nullptr, &subkeys, nullptr,
+                       nullptr, &values, nullptr, nullptr, nullptr, nullptr);
   RegCloseKey(key);
   if (queried == ERROR_SUCCESS && subkeys == 0 && values == 0)
     RegDeleteKeyExW(HKEY_LOCAL_MACHINE, path, view, 0);
@@ -60,17 +61,15 @@ void RemoveOwnedRegistry(REGSAM view, const std::wstring& deployer) {
 
 bool WriteRegistry(REGSAM view, const std::wstring& deployer) {
   HKEY key = nullptr;
-  const LSTATUS opened =
-      RegCreateKeyExW(HKEY_LOCAL_MACHINE, kLocalServerKey, 0, nullptr,
-                      REG_OPTION_NON_VOLATILE, KEY_SET_VALUE | view, nullptr,
-                      &key, nullptr);
+  const LSTATUS opened = RegCreateKeyExW(
+      HKEY_LOCAL_MACHINE, kLocalServerKey, 0, nullptr, REG_OPTION_NON_VOLATILE,
+      KEY_SET_VALUE | view, nullptr, &key, nullptr);
   if (opened != ERROR_SUCCESS)
     return false;
   const std::wstring command = LocalServerCommand(deployer);
-  const LSTATUS written =
-      RegSetValueExW(key, nullptr, 0, REG_SZ,
-                     reinterpret_cast<const BYTE*>(command.c_str()),
-                     static_cast<DWORD>((command.size() + 1) * sizeof(wchar_t)));
+  const LSTATUS written = RegSetValueExW(
+      key, nullptr, 0, REG_SZ, reinterpret_cast<const BYTE*>(command.c_str()),
+      static_cast<DWORD>((command.size() + 1) * sizeof(wchar_t)));
   RegCloseKey(key);
   return written == ERROR_SUCCESS;
 }
@@ -80,7 +79,7 @@ bool SaveShortcut(const std::wstring& shortcut, const std::wstring& deployer) {
   ComPtr<IPropertyStore> properties;
   ComPtr<IPersistFile> file;
   if (FAILED(CoCreateInstance(CLSID_ShellLink, nullptr, CLSCTX_INPROC_SERVER,
-                               IID_PPV_ARGS(link.GetAddressOf()))) ||
+                              IID_PPV_ARGS(link.GetAddressOf()))) ||
       FAILED(link->SetPath(deployer.c_str())) ||
       FAILED(link->SetArguments(kShortcutCommand)) ||
       FAILED(link.As(&properties)) || FAILED(link.As(&file))) {
@@ -151,12 +150,12 @@ int UnregisterSender() {
   for (const REGSAM view : RegistryViews())
     RemoveOwnedRegistry(view, deployer);
   return !HasOwnedShortcut(shortcut, deployer) && RegistryAbsent(deployer) ? 0
-                                                                            : 1;
+                                                                           : 1;
 }
 
 HRESULT OpenReleasePage() {
-  const HINSTANCE process =
-      ShellExecuteW(nullptr, L"open", kReleasePage, nullptr, nullptr, SW_SHOWNORMAL);
+  const HINSTANCE process = ShellExecuteW(nullptr, L"open", kReleasePage,
+                                          nullptr, nullptr, SW_SHOWNORMAL);
   return reinterpret_cast<INT_PTR>(process) > 32 ? S_OK : E_FAIL;
 }
 
@@ -168,9 +167,8 @@ struct ActivationState {
   }
 };
 
-class Activator final
-    : public RuntimeClass<RuntimeClassFlags<ClassicCom>,
-                          INotificationActivationCallback> {
+class Activator final : public RuntimeClass<RuntimeClassFlags<ClassicCom>,
+                                            INotificationActivationCallback> {
  public:
   explicit Activator(std::shared_ptr<ActivationState> state) : state_(state) {
     CoAddRefServerProcess();
@@ -223,6 +221,8 @@ class ActivatorFactory final
 };
 
 int RunActivationServer() {
+  if (!IdentityReadyFor(InstalledModulePath()))
+    return 1;
   // No UI, updater, Rime process start or installer work. COM activation is the
   // only callback accepted; the process exits after the callback or timeout.
   const auto state = std::make_shared<ActivationState>();
@@ -232,8 +232,9 @@ int RunActivationServer() {
   if (!factory)
     return 1;
   DWORD cookie = 0;
-  if (FAILED(CoRegisterClassObject(kActivator, factory.Get(), CLSCTX_LOCAL_SERVER,
-                                    REGCLS_MULTIPLEUSE, &cookie))) {
+  if (FAILED(CoRegisterClassObject(kActivator, factory.Get(),
+                                   CLSCTX_LOCAL_SERVER, REGCLS_MULTIPLEUSE,
+                                   &cookie))) {
     return 1;
   }
 
@@ -248,9 +249,10 @@ int RunActivationServer() {
 }  // namespace
 
 bool IsUpdateToastIdentityCommand(std::wstring_view arg) {
-  return arg == L"/register-update-toast" || arg == L"/unregister-update-toast" ||
-         arg == L"/verify-update-toast" || arg == kShortcutCommand ||
-         arg == L"-Embedding" || arg == L"/Embedding";
+  return arg == L"/register-update-toast" ||
+         arg == L"/unregister-update-toast" || arg == L"/verify-update-toast" ||
+         arg == kShortcutCommand || arg == L"-Embedding" ||
+         arg == L"/Embedding";
 }
 
 int RunUpdateToastIdentityCommand(std::wstring_view arg) {
