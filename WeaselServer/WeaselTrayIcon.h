@@ -3,7 +3,9 @@
 #include <WeaselIPC.h>
 #include "SystemTraySDK.h"
 
+#include <atomic>
 #include <condition_variable>
+#include <WeaselUpdateToast.h>
 #include <mutex>
 
 #define WM_WEASEL_TRAY_NOTIFY (WEASEL_IPC_LAST_COMMAND + 100)
@@ -60,6 +62,8 @@ class WeaselTrayIcon : public CSystemTray {
     DISABLED,
   };
 
+  static constexpr UINT kViewUpdateMenuId = 40019;
+
   WeaselTrayIcon(weasel::UI& ui);
 
   BOOL Create(HWND hTargetWnd);
@@ -68,6 +72,9 @@ class WeaselTrayIcon : public CSystemTray {
   // message thread. Never calls Shell_NotifyIcon itself.
   void RequestRefresh();
   void DisableRefresh();
+  bool BeginUpdateCheck();
+  void SetUpdateResult(weasel::update_toast::CheckResult result,
+                       bool is_manual = true);
 
   // Runs on the server message thread (no g_api_mutex held).
   void ApplyRefresh();
@@ -83,6 +90,15 @@ class WeaselTrayIcon : public CSystemTray {
   std::wstring m_schema_zhung_icon;
   std::wstring m_schema_ascii_icon;
   bool m_disabled;
+
+  enum class UpdateStatus {
+    kNotChecked,
+    kChecking,
+    kAvailable,
+    kLatest,
+    kError
+  };
+  std::atomic<UpdateStatus> m_update_status{UpdateStatus::kNotChecked};
 
   // Guarded by m_state_mutex.
   bool m_refresh_enabled = true;

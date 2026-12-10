@@ -18,3 +18,325 @@ index d401aca..61d58f4 100644
      }
  
      if( !info.ReleaseNotesURL.empty() )
+diff --git a/src/updatechecker.cpp b/src/updatechecker.cpp
+--- a/src/updatechecker.cpp
++++ b/src/updatechecker.cpp
+@@ -25,6 +25,7 @@
+  */
+ 
+ #include "updatechecker.h"
++#include "WeaselAutomaticUpdatePolicy.h"
+ #include "appcast.h"
+ #include "ui.h"
+ #include "error.h"
+@@ -36,12 +37,60 @@
+ #include <vector>
+ #include <cstdlib>
+ #include <algorithm>
++#include <atomic>
+ #include <winsparkle.h>
+ 
+ using namespace std;
+ 
++namespace
++{
++
++using AutomaticUpdateDeferralCallback = int (__cdecl *)();
++std::atomic<AutomaticUpdateDeferralCallback> automatic_update_deferral{nullptr};
++std::atomic<weasel_update::PassiveResultCallback> passive_update_results{nullptr};
++
++void ReportPassiveUpdateResult(weasel_update::PassiveOutcome result,
++                               weasel_update::PassiveOrigin origin,
++                               const char *version = nullptr)
++{
++    if (auto callback = passive_update_results.load())
++    {
++        try
++        {
++            callback(result, origin, version);
++        }
++        CATCH_ALL_EXCEPTIONS
++    }
++}
++
++bool ShouldDeferAutomaticUpdate()
++{
++    auto callback = automatic_update_deferral.load();
++    return callback && callback() != 0;
++}
++
++} // anonymous namespace
++
++// Private opt-in hook used by the Weasel host. Keep public WinSparkle imports
++// unchanged so older builds can still use an unpatched DLL.
++extern "C" WIN_SPARKLE_API void __cdecl
++weasel_set_automatic_update_deferral(AutomaticUpdateDeferralCallback callback)
++{
++    automatic_update_deferral.store(callback);
++}
++
+ namespace winsparkle
+ {
++
++void SetPassiveUpdateResultsCallback(weasel_update::PassiveResultCallback callback)
++{
++    passive_update_results.store(callback);
++}
++
++bool HasPassiveUpdateResultsCallback()
++{
++    return passive_update_results.load() != nullptr;
++}
+ 
+ /*--------------------------------------------------------------------------*
+                               version comparison
+@@ -218,8 +267,23 @@
+ {
+ }
+ 
+-void UpdateChecker::PerformUpdateCheck()
+-{
++bool UpdateChecker::PerformUpdateCheck()
++{
++    using weasel_update::PassiveOrigin;
++    using weasel_update::PassiveOutcome;
++    const bool periodic = IsPeriodic();
++    const auto origin = periodic ? PassiveOrigin::Periodic : PassiveOrigin::Manual;
++    // Decide once per check. Deregistration during shutdown must never cause
++    // a passive check to bring up a legacy window.
++    const bool passive = IsPassiveManual() ||
++                         (periodic && HasPassiveUpdateResultsCallback());
++    const auto notifyLatest = [this, passive, origin] {
++        if (passive)
++            ReportPassiveUpdateResult(PassiveOutcome::Latest, origin);
++        else
++            UI::NotifyNoUpdates(ShouldAutomaticallyInstall());
++    };
++
+     try
+     {
+         const std::string url = Settings::GetAppcastURL();
+@@ -235,8 +299,8 @@
+         if (all.empty())
+         {
+             // No applicable updates in the feed.
+-            UI::NotifyNoUpdates(ShouldAutomaticallyInstall());
+-            return;
++            notifyLatest();
++            return true;
+         }
+ 
+         // Sort by version number and pick the latest:
+@@ -253,32 +317,42 @@
+         if (!appcast.enclosure.DownloadURL.empty())
+             CheckForInsecureURL(appcast.enclosure.DownloadURL, "update file");
+ 
+-        Settings::WriteConfigValue("LastCheckTime", time(NULL));
+-
+         const std::string currentVersion =
+                 WideToAnsi(Settings::GetAppBuildVersion());
+-
+-        // Check if our version is out of date.
+-        if ( !appcast.IsValid() || CompareVersions(currentVersion, appcast.Version) >= 0 )
+-        {
+-            // The same or newer version is already installed.
+-            UI::NotifyNoUpdates(ShouldAutomaticallyInstall());
+-            return;
+-        }
+-
+-        // Check if the user opted to ignore this particular version.
+-        if ( ShouldSkipUpdate(appcast) )
+-        {
+-            UI::NotifyNoUpdates(ShouldAutomaticallyInstall());
+-            return;
+-        }
+-
+-        UI::NotifyUpdateAvailable(appcast, ShouldAutomaticallyInstall());
++        const bool hasUpdate = appcast.IsValid() &&
++            CompareVersions(currentVersion, appcast.Version) < 0 &&
++            !ShouldSkipUpdate(appcast);
++
++        // A game may have started after the background download began. Do
++        // not notify or record this check as complete if the UI must wait.
++        if (weasel_update::ShouldDeferAvailableUpdate(
++                periodic, hasUpdate, ShouldDeferAutomaticUpdate))
++            return false;
++
++        Settings::WriteConfigValue("LastCheckTime", time(NULL));
++        if (!hasUpdate)
++            notifyLatest();
++        else if (passive)
++            ReportPassiveUpdateResult(PassiveOutcome::Available, origin, appcast.Version.c_str());
++        else
++            UI::NotifyUpdateAvailable(appcast, ShouldAutomaticallyInstall());
++        return true;
+     }
+     catch ( ... )
+     {
+-        UI::NotifyUpdateError();
+-        throw;
++        if (!passive)
++        {
++            UI::NotifyUpdateError();
++            throw;
++        }
++        try
++        {
++            throw;
++        }
++        CATCH_ALL_EXCEPTIONS
++        ReportPassiveUpdateResult(PassiveOutcome::Error, origin);
++        // Keep the periodic worker alive and let one-shot workers clean up.
++        return true;
+     }
+ }
+ 
+@@ -305,30 +379,19 @@
+     {
+         // time to wait for next iteration: either a reasonable default or
+         // time to next scheduled update check if checks are enabled
+-        unsigned sleepTimeInSeconds = 60 * 60; // 1 hour
+-
+         bool checkUpdates;
+         Settings::ReadConfigValue("CheckForUpdates", checkUpdates, false);
+-
++        time_t lastCheck = 0;
++        int interval = 0;
+         if (checkUpdates)
+         {
+-            const time_t currentTime = time(NULL);
+-            time_t lastCheck = 0;
+             Settings::ReadConfigValue("LastCheckTime", lastCheck);
+-
+-            // Only check for updates in reasonable intervals:
+-            const int interval = win_sparkle_get_update_check_interval();
+-            time_t nextCheck = lastCheck + interval;
+-            if (currentTime >= nextCheck)
+-            {
+-                PerformUpdateCheck();
+-                sleepTimeInSeconds = interval;
+-            }
+-            else
+-            {
+-                sleepTimeInSeconds = unsigned(nextCheck - currentTime);
+-            }
+-        }
++            interval = win_sparkle_get_update_check_interval();
++        }
++
++        const auto sleepTimeInSeconds = weasel_update::AutomaticCheckDelay(
++            checkUpdates, time(NULL), lastCheck, interval,
++            ShouldDeferAutomaticUpdate, [this] { return PerformUpdateCheck(); });
+ 
+         m_terminateEvent.WaitUntilSignaled(sleepTimeInSeconds * 1000);
+     }
+diff --git a/src/updatechecker.h b/src/updatechecker.h
+--- a/src/updatechecker.h
++++ b/src/updatechecker.h
+@@ -27,6 +27,7 @@
+ #define _updatechecker_h_
+ 
+ #include "threads.h"
++#include "WeaselPassiveUpdate.h"
+ 
+ #include <string>
+ 
+@@ -34,6 +35,9 @@
+ {
+ 
+ struct Appcast;
++
++void SetPassiveUpdateResultsCallback(weasel_update::PassiveResultCallback callback);
++bool HasPassiveUpdateResultsCallback();
+ 
+ /**
+     This class checks the appcast for updates.
+@@ -67,7 +71,10 @@
+     virtual bool ShouldAutomaticallyInstall() const { return false; }
+ 
+ protected:
+-    virtual void PerformUpdateCheck();
++    // False means a periodic check was deferred without a result.
++    bool PerformUpdateCheck();
++    virtual bool IsPeriodic() const { return false; }
++    virtual bool IsPassiveManual() const { return false; }
+     virtual bool IsJoinable() const { return false; }
+ };
+ 
+@@ -76,7 +83,8 @@
+ class PeriodicUpdateChecker : public UpdateChecker
+ {
+ protected:
+-    virtual void Run();
++    void Run() override;
++    bool IsPeriodic() const override { return true; }
+ };
+ 
+ 
+@@ -102,6 +110,14 @@
+ };
+ 
+ 
++// User-initiated check for the host's notifications. It uses manual
++// skip-version behavior but never creates an updater dialog.
++class PassiveManualUpdateChecker final : public ManualUpdateChecker
++{
++protected:
++    bool IsPassiveManual() const override { return true; }
++};
++
+ /**
+     Update checker used to automatically install updates when found.
+  */
+diff --git a/src/dll_api.cpp b/src/dll_api.cpp
+--- a/src/dll_api.cpp
++++ b/src/dll_api.cpp
+@@ -33,6 +33,7 @@
+ #include "updatedownloader.h"
+ 
+ #include <ctime>
++#include <memory>
+ #include <windows.h>
+ 
+ using namespace winsparkle;
+@@ -79,7 +80,7 @@
+                 check->Start();
+             }
+         }
+-        else // not yet configured
++        else if (!HasPassiveUpdateResultsCallback()) // not yet configured
+         {
+             bool didRunOnce;
+             Settings::ReadConfigValue("DidRunOnce", didRunOnce, false);
+@@ -101,6 +102,31 @@
+ }
+ 
+ 
++// A passive host does not show the legacy permission dialog when the registry
++// is unset. An explicit CheckForUpdates value (including opt-out) is unchanged.
++WIN_SPARKLE_API void __cdecl weasel_set_update_result_callback_v1(
++    weasel_update::PassiveResultCallback callback)
++{
++    SetPassiveUpdateResultsCallback(callback);
++}
++
++WIN_SPARKLE_API int __cdecl weasel_check_update_passive_v1()
++{
++    if (!HasPassiveUpdateResultsCallback())
++        return 0;
++    try
++    {
++        auto check = std::make_unique<PassiveManualUpdateChecker>();
++        check->Start();
++        // After Start returns, the one-shot checker manages its own lifetime.
++        check.release();
++        return 1;
++    }
++    CATCH_ALL_EXCEPTIONS
++    return 0;
++}
++
++
+ WIN_SPARKLE_API void __cdecl win_sparkle_cleanup()
+ {
+     try

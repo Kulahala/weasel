@@ -196,6 +196,7 @@
     <ClInclude Include="UIStyleSettings.h" />
     <ClInclude Include="UIStyleSettingsDialog.h" />
     <ClInclude Include="WeaselDeployer.h" />
+    <ClInclude Include="WeaselUpdateToastIdentityCommand.h" />
     <ClInclude Include="WebDavSettingsDialog.h" />
     <ClInclude Include="WebDavSync.h" />
   </ItemGroup>
@@ -214,6 +215,7 @@
     <ClCompile Include="UIStyleSettings.cpp" />
     <ClCompile Include="UIStyleSettingsDialog.cpp" />
     <ClCompile Include="WeaselDeployer.cpp" />
+    <ClCompile Include="WeaselUpdateToastIdentity.cpp" />
     <ClCompile Include="WebDavSettingsDialog.cpp" />
     <ClCompile Include="WebDavSync.cpp" />
   </ItemGroup>

@@ -14,6 +14,7 @@
 #include <vector>
 #include <regex>
 #include <rime_api.h>
+#include <WeaselGameUpdateDeferral.h>
 #pragma warning(disable : 4996)
 #include <boost/property_tree/json_parser.hpp>
 #include <boost/property_tree/ptree.hpp>
@@ -151,6 +152,13 @@ void RimeWithWeaselHandler::Initialize() {
       m_show_notifications_time = 1200;
     _LoadAppOptions(&config, m_app_options);
     rime_api->config_close(&config);
+    std::vector<std::wstring> game_names;
+    for (const auto& app : m_app_options) {
+      if (weasel_update::IsGameModeEnabled(app.second))
+        game_names.push_back(u8tow(app.first));
+    }
+    const std::lock_guard<std::mutex> lock(m_update_game_names_mutex);
+    m_update_game_names = std::move(game_names);
   }
   m_last_schema_id.clear();
 }
@@ -573,8 +581,12 @@ bool RimeWithWeaselHandler::_IsGameModeApp(const std::string& app_name) const {
   auto app = m_app_options.find(app_name);
   if (app == m_app_options.end())
     return false;
-  auto game = app->second.find("game_mode");
-  return game != app->second.end() && game->second;
+  return weasel_update::IsGameModeEnabled(app->second);
+}
+
+std::vector<std::wstring> RimeWithWeaselHandler::GetUpdateGameNames() const {
+  const std::lock_guard<std::mutex> lock(m_update_game_names_mutex);
+  return m_update_game_names;
 }
 
 bool RimeWithWeaselHandler::_ComputeAutoPairForApp(
