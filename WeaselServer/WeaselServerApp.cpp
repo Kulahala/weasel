@@ -2,6 +2,58 @@
 #include "WeaselServerApp.h"
 #include <ctime>
 #include <filesystem>
+#include <WeaselGameUpdateDeferral.h>
+
+namespace {
+
+SRWLOCK g_update_handler_lock = SRWLOCK_INIT;
+const RimeWithWeaselHandler* g_update_handler = nullptr;
+
+// WinSparkle invokes the hook off the server thread. Copy the game names
+// before enumerating processes and never call librime from this thread.
+int __cdecl DeferAutomaticUpdate() {
+  std::vector<std::wstring> game_names;
+  ::AcquireSRWLockShared(&g_update_handler_lock);
+  try {
+    if (g_update_handler)
+      game_names = g_update_handler->GetUpdateGameNames();
+  } catch (...) {
+    ::ReleaseSRWLockShared(&g_update_handler_lock);
+    return 1;
+  }
+  ::ReleaseSRWLockShared(&g_update_handler_lock);
+  return weasel_update::IsGameProcessRunning(game_names) ? 1 : 0;
+}
+
+class WinSparkleSession {
+ public:
+  explicit WinSparkleSession(const RimeWithWeaselHandler* handler)
+      : setter_(weasel_update::ResolveAutomaticUpdateDeferral(
+            ::GetModuleHandleW(L"WinSparkle.dll"))) {
+    if (setter_) {
+      ::AcquireSRWLockExclusive(&g_update_handler_lock);
+      g_update_handler = handler;
+      ::ReleaseSRWLockExclusive(&g_update_handler_lock);
+      setter_(DeferAutomaticUpdate);
+    }
+    win_sparkle_init();
+  }
+
+  ~WinSparkleSession() {
+    win_sparkle_cleanup();
+    if (setter_) {
+      setter_(nullptr);
+      ::AcquireSRWLockExclusive(&g_update_handler_lock);
+      g_update_handler = nullptr;
+      ::ReleaseSRWLockExclusive(&g_update_handler_lock);
+    }
+  }
+
+ private:
+  weasel_update::SetAutomaticUpdateDeferral const setter_;
+};
+
+}  // namespace
 
 WeaselServerApp::WeaselServerApp()
     : m_handler(std::make_unique<RimeWithWeaselHandler>(&m_ui)),
@@ -37,7 +89,6 @@ int WeaselServerApp::Run() {
     win_sparkle_set_lang("zh-CN");
   else
     win_sparkle_set_lang("en");
-  win_sparkle_init();
   LOG(INFO) << "creating candidate UI";
   if (!m_ui.Create(m_server.GetHWnd())) {
     LOG(ERROR) << "failed to create candidate UI";
@@ -48,6 +99,7 @@ int WeaselServerApp::Run() {
   LOG(INFO) << "initializing Rime handler";
   m_handler->Initialize();
   LOG(INFO) << "Rime handler initialized";
+  const WinSparkleSession update_session(m_handler.get());
   m_handler->OnUpdateUI([this]() { tray_icon.RequestRefresh(); });
 
   LOG(INFO) << "creating tray icon";
@@ -115,7 +167,6 @@ int WeaselServerApp::Run() {
   m_handler->Finalize();
   m_ui.Destroy();
   tray_icon.RemoveIcon();
-  win_sparkle_cleanup();
 
   return ret;
 }

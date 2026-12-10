@@ -18,3 +18,171 @@ index d401aca..61d58f4 100644
      }
  
      if( !info.ReleaseNotesURL.empty() )
+diff --git a/src/updatechecker.cpp b/src/updatechecker.cpp
+--- a/src/updatechecker.cpp
++++ b/src/updatechecker.cpp
+@@ -25,6 +25,7 @@
+  */
+ 
+ #include "updatechecker.h"
++#include "WeaselAutomaticUpdatePolicy.h"
+ #include "appcast.h"
+ #include "ui.h"
+ #include "error.h"
+@@ -36,9 +37,32 @@
+ #include <vector>
+ #include <cstdlib>
+ #include <algorithm>
++#include <atomic>
+ #include <winsparkle.h>
+ 
+ using namespace std;
++
++namespace
++{
++
++using AutomaticUpdateDeferralCallback = int (__cdecl *)();
++std::atomic<AutomaticUpdateDeferralCallback> automatic_update_deferral{nullptr};
++
++bool ShouldDeferAutomaticUpdate()
++{
++    auto callback = automatic_update_deferral.load();
++    return callback && callback() != 0;
++}
++
++} // anonymous namespace
++
++// Private opt-in hook used by the Weasel host. Keep public WinSparkle imports
++// unchanged so older builds can still use an unpatched DLL.
++extern "C" WIN_SPARKLE_API void __cdecl
++weasel_set_automatic_update_deferral(AutomaticUpdateDeferralCallback callback)
++{
++    automatic_update_deferral.store(callback);
++}
+ 
+ namespace winsparkle
+ {
+@@ -218,7 +242,7 @@
+ {
+ }
+ 
+-void UpdateChecker::PerformUpdateCheck()
++bool UpdateChecker::PerformUpdateCheck()
+ {
+     try
+     {
+@@ -236,7 +260,7 @@
+         {
+             // No applicable updates in the feed.
+             UI::NotifyNoUpdates(ShouldAutomaticallyInstall());
+-            return;
++            return true;
+         }
+ 
+         // Sort by version number and pick the latest:
+@@ -253,27 +277,24 @@
+         if (!appcast.enclosure.DownloadURL.empty())
+             CheckForInsecureURL(appcast.enclosure.DownloadURL, "update file");
+ 
+-        Settings::WriteConfigValue("LastCheckTime", time(NULL));
+-
+         const std::string currentVersion =
+                 WideToAnsi(Settings::GetAppBuildVersion());
+-
+-        // Check if our version is out of date.
+-        if ( !appcast.IsValid() || CompareVersions(currentVersion, appcast.Version) >= 0 )
+-        {
+-            // The same or newer version is already installed.
++        const bool hasUpdate = appcast.IsValid() &&
++            CompareVersions(currentVersion, appcast.Version) < 0 &&
++            !ShouldSkipUpdate(appcast);
++
++        // A game may have started after the background download began. Do
++        // not notify or record this check as complete if the UI must wait.
++        if (weasel_update::ShouldDeferAvailableUpdate(
++                IsPeriodic(), hasUpdate, ShouldDeferAutomaticUpdate))
++            return false;
++
++        Settings::WriteConfigValue("LastCheckTime", time(NULL));
++        if (hasUpdate)
++            UI::NotifyUpdateAvailable(appcast, ShouldAutomaticallyInstall());
++        else
+             UI::NotifyNoUpdates(ShouldAutomaticallyInstall());
+-            return;
+-        }
+-
+-        // Check if the user opted to ignore this particular version.
+-        if ( ShouldSkipUpdate(appcast) )
+-        {
+-            UI::NotifyNoUpdates(ShouldAutomaticallyInstall());
+-            return;
+-        }
+-
+-        UI::NotifyUpdateAvailable(appcast, ShouldAutomaticallyInstall());
++        return true;
+     }
+     catch ( ... )
+     {
+@@ -305,30 +326,19 @@
+     {
+         // time to wait for next iteration: either a reasonable default or
+         // time to next scheduled update check if checks are enabled
+-        unsigned sleepTimeInSeconds = 60 * 60; // 1 hour
+-
+         bool checkUpdates;
+         Settings::ReadConfigValue("CheckForUpdates", checkUpdates, false);
+-
++        time_t lastCheck = 0;
++        int interval = 0;
+         if (checkUpdates)
+         {
+-            const time_t currentTime = time(NULL);
+-            time_t lastCheck = 0;
+             Settings::ReadConfigValue("LastCheckTime", lastCheck);
+-
+-            // Only check for updates in reasonable intervals:
+-            const int interval = win_sparkle_get_update_check_interval();
+-            time_t nextCheck = lastCheck + interval;
+-            if (currentTime >= nextCheck)
+-            {
+-                PerformUpdateCheck();
+-                sleepTimeInSeconds = interval;
+-            }
+-            else
+-            {
+-                sleepTimeInSeconds = unsigned(nextCheck - currentTime);
+-            }
+-        }
++            interval = win_sparkle_get_update_check_interval();
++        }
++
++        const auto sleepTimeInSeconds = weasel_update::AutomaticCheckDelay(
++            checkUpdates, time(NULL), lastCheck, interval,
++            ShouldDeferAutomaticUpdate, [this] { return PerformUpdateCheck(); });
+ 
+         m_terminateEvent.WaitUntilSignaled(sleepTimeInSeconds * 1000);
+     }
+diff --git a/src/updatechecker.h b/src/updatechecker.h
+--- a/src/updatechecker.h
++++ b/src/updatechecker.h
+@@ -67,7 +67,9 @@
+     virtual bool ShouldAutomaticallyInstall() const { return false; }
+ 
+ protected:
+-    virtual void PerformUpdateCheck();
++    // False means a periodic check was deferred without a result.
++    bool PerformUpdateCheck();
++    virtual bool IsPeriodic() const { return false; }
+     virtual bool IsJoinable() const { return false; }
+ };
+ 
+@@ -76,7 +78,8 @@
+ class PeriodicUpdateChecker : public UpdateChecker
+ {
+ protected:
+-    virtual void Run();
++    void Run() override;
++    bool IsPeriodic() const override { return true; }
+ };
+ 
+ 
