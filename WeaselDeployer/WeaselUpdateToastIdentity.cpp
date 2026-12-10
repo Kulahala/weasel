@@ -17,6 +17,29 @@ using Microsoft::WRL::Make;
 using Microsoft::WRL::RuntimeClass;
 using Microsoft::WRL::RuntimeClassFlags;
 
+#if defined(__INotificationActivationCallback_INTERFACE_DEFINED__)
+using NotificationActivationCallback = INotificationActivationCallback;
+using NotificationUserInputData = NOTIFICATION_USER_INPUT_DATA;
+#else
+// Some SDKs hide the complete Win10 interface for the Win8.1 PCH target.
+// Preserve that target; this locally declares only the COM ABI, without new
+// static OS imports. Matches Microsoft's INotificationActivationCallback IDL
+// (IUnknown vtable, then HRESULT STDMETHODCALLTYPE Activate).
+struct NotificationUserInputData {
+  LPCWSTR Key;
+  LPCWSTR Value;
+};
+MIDL_INTERFACE("53e31837-6600-4a81-9395-75cffe746f94")
+NotificationActivationCallback : public IUnknown {
+ public:
+  virtual HRESULT STDMETHODCALLTYPE Activate(
+      LPCWSTR app_id,
+      LPCWSTR args,
+      const NotificationUserInputData* input,
+      ULONG input_count) = 0;
+};
+#endif
+
 bool Exists(const std::wstring& path) {
   return !path.empty() &&
          GetFileAttributesW(path.c_str()) != INVALID_FILE_ATTRIBUTES;
@@ -168,7 +191,7 @@ struct ActivationState {
 };
 
 class Activator final : public RuntimeClass<RuntimeClassFlags<ClassicCom>,
-                                            INotificationActivationCallback> {
+                                            NotificationActivationCallback> {
  public:
   explicit Activator(std::shared_ptr<ActivationState> state) : state_(state) {
     CoAddRefServerProcess();
@@ -180,7 +203,7 @@ class Activator final : public RuntimeClass<RuntimeClassFlags<ClassicCom>,
 
   IFACEMETHODIMP Activate(LPCWSTR app_id,
                           LPCWSTR args,
-                          const NOTIFICATION_USER_INPUT_DATA*,
+                          const NotificationUserInputData*,
                           ULONG input_count) override {
     if (!IsExpectedActivation(app_id, args, input_count))
       return E_INVALIDARG;
