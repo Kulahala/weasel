@@ -1,4 +1,5 @@
 #pragma once
+#include <vector>
 #include <WeaselIPC.h>
 #include <WeaselQuotePair.h>
 #include <WeaselUI.h>
@@ -80,6 +81,7 @@ class RimeWithWeaselHandler : public weasel::RequestHandler {
   virtual void UpdateColorTheme(BOOL darkMode);
 
   void OnUpdateUI(std::function<void()> const& cb);
+  std::vector<std::wstring> GetUpdateGameNames() const;
 
  private:
   void _Setup();
@@ -119,6 +121,8 @@ class RimeWithWeaselHandler : public weasel::RequestHandler {
   }
 
   AppOptionsByAppName m_app_options;
+  mutable std::mutex m_update_game_names_mutex;
+  std::vector<std::wstring> m_update_game_names;
   weasel::UI* m_ui;  // reference
   DWORD m_active_session;
   bool m_disabled;
