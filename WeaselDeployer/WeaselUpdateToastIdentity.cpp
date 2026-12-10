@@ -33,9 +33,7 @@ MIDL_INTERFACE("53e31837-6600-4a81-9395-75cffe746f94")
 NotificationActivationCallback : public IUnknown {
  public:
   virtual HRESULT STDMETHODCALLTYPE Activate(
-      LPCWSTR app_id,
-      LPCWSTR args,
-      const NotificationUserInputData* input,
+      LPCWSTR app_id, LPCWSTR args, const NotificationUserInputData* input,
       ULONG input_count) = 0;
 };
 #endif
