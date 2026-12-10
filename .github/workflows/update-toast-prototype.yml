@@ -30,12 +30,15 @@ jobs:
           clang-format-18 -i include/WeaselUpdateToast*.h WeaselDeployer/WeaselUpdateToastIdentity*.h WeaselDeployer/WeaselUpdateToastIdentity*.cpp WeaselDeployer/WeaselDeployer.cpp experiments/update-toast/*.cpp
           git diff --exit-code
   offline-adapter:
-    runs-on: windows-2025
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        arch: [x64, x86]
+        include:
+          - {arch: x64, runner: windows-2025, sdk: ''}
+          - {arch: x86, runner: windows-2025, sdk: ''}
+          - {arch: x64, runner: windows-2022, sdk: '10.0.19041.0'}
     steps:
       - uses: actions/checkout@v4
       - name: Compile and test the native SDK adapter
@@ -52,12 +55,28 @@ jobs:
           $src = Join-Path $root 'experiments\update-toast'
           $deployer = Join-Path $root 'WeaselDeployer'
           (Get-Content -Raw "$deployer\WeaselUpdateToastIdentity.cpp").Replace('#include "stdafx.h"', '') | Set-Content .\IdentityStandalone.cpp -Encoding utf8
-          $cmd = 'call "{0}" -no_logo -arch={1} && cl.exe /nologo /std:c++17 /utf-8 /EHsc /W4 /WX /Fe:toast-test.exe /I"{3}\include" /I"{4}" "{2}\TestWeaselUpdateToastPrototype.cpp" IdentityStandalone.cpp shell32.lib ole32.lib advapi32.lib uuid.lib' -f $dev, $env:TEST_ARCH, $src, $root, $deployer
+          $sdkArg = if ($env:TEST_SDK) { "-winsdk=$env:TEST_SDK" } else { '' }
+          $helperSource = 'IdentityStandalone.cpp'
+          if ($env:TEST_SDK) {
+            $sdkHeader = Join-Path ([Environment]::GetEnvironmentVariable('ProgramFiles(x86)')) "Windows Kits\10\Include\$env:TEST_SDK\um\notificationactivationcallback.h"
+            if (!(Test-Path -LiteralPath $sdkHeader)) { throw 'Requested release SDK is unavailable' }
+            Select-String -LiteralPath $sdkHeader -Pattern '#if.*NTDDI|INTERFACE_DEFINED' | ForEach-Object Line
+            @'
+          #ifdef __INotificationActivationCallback_INTERFACE_DEFINED__
+          #error This check must build the private ABI against the Win8.1 target
+          #endif
+          '@ | Add-Content .\IdentityStandalone.cpp -Encoding utf8
+            $compile = 'call "{0}" -no_logo -arch={1} {2} && cl.exe /nologo /std:c++17 /utf-8 /EHsc /W4 /WX /D_WIN32_WINNT=0x0603 /DWINVER=0x0603 /DNTDDI_VERSION=0x06030000 /c /Fo:identity-legacy.obj /I"{3}\include" /I"{4}" IdentityStandalone.cpp' -f $dev, $env:TEST_ARCH, $sdkArg, $root, $deployer
+            cmd.exe /d /c $compile
+            if ($LASTEXITCODE -ne 0) { throw 'Win8.1 callback ABI compilation failed' }
+            $helperSource = 'identity-legacy.obj'
+          }
+          $cmd = 'call "{0}" -no_logo -arch={1} {5} && cl.exe /nologo /std:c++17 /utf-8 /EHsc /W4 /WX /Fe:toast-test.exe /I"{3}\include" /I"{4}" "{2}\TestWeaselUpdateToastPrototype.cpp" {6} shell32.lib ole32.lib advapi32.lib uuid.lib' -f $dev, $env:TEST_ARCH, $src, $root, $deployer, $sdkArg, $helperSource
           cmd.exe /d /c $cmd
           if ($LASTEXITCODE -ne 0) { throw 'Adapter compilation failed' }
           & .\toast-test.exe
           if ($LASTEXITCODE -ne 0) { throw 'Policy test failed' }
-          $smoke = 'call "{0}" -no_logo -arch={1} && cl.exe /nologo /std:c++17 /utf-8 /EHsc /W4 /WX /Fe:registry-smoke.exe /I"{3}\include" /I"{4}" "{2}\IdentityRegistrationSmoke.cpp" IdentityStandalone.cpp shell32.lib ole32.lib advapi32.lib uuid.lib' -f $dev, $env:TEST_ARCH, $src, $root, $deployer
+          $smoke = 'call "{0}" -no_logo -arch={1} {5} && cl.exe /nologo /std:c++17 /utf-8 /EHsc /W4 /WX /Fe:registry-smoke.exe /I"{3}\include" /I"{4}" "{2}\IdentityRegistrationSmoke.cpp" {6} shell32.lib ole32.lib advapi32.lib uuid.lib' -f $dev, $env:TEST_ARCH, $src, $root, $deployer, $sdkArg, $helperSource
           cmd.exe /d /c $smoke
           if ($LASTEXITCODE -ne 0) { throw 'COM registration smoke compilation failed' }
           $activation = 'view-update-v1'
@@ -78,6 +97,7 @@ jobs:
           }
         env:
           TEST_ARCH: ${{ matrix.arch }}
+          TEST_SDK: ${{ matrix.sdk }}
       - name: Exercise sender registration and ownership in the disposable runner
         shell: pwsh
         run: |
