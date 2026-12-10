@@ -356,7 +356,11 @@ SectionEnd
 
 ; Optional section (can be disabled by the user)
 Section "Start Menu Shortcuts"
+  ; Store the notification marker alongside WeaselRoot in the 32-bit view.
+  ; The preceding section switches to native view for the Windows Run key.
+  SetRegView 32
   ${If} ${AtLeastWin10}
+    ClearErrors
     ExecWait '"$INSTDIR\WeaselDeployer.exe" /register-update-toast' $R4
     ${IfNot} ${Errors}
       ${If} $R4 == 0
