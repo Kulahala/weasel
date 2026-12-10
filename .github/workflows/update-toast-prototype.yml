@@ -1,0 +1,58 @@
+name: Native update toast prototype
+
+on:
+  push:
+    branches:
+      - prototype/native-update-toast
+    paths:
+      - '.github/workflows/update-toast-prototype.yml'
+      - 'experiments/update-toast/**'
+
+permissions:
+  contents: read
+
+jobs:
+  offline-adapter:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, x86]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and test the native SDK adapter
+        shell: pwsh
+        run: |
+          $root = $env:GITHUB_WORKSPACE
+          $out = Join-Path $env:RUNNER_TEMP 'weasel-toast-test'
+          New-Item -Path $out -ItemType Directory | Out-Null
+          $vswhere = Join-Path ([Environment]::GetEnvironmentVariable('ProgramFiles(x86)')) 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $install = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$install -or $LASTEXITCODE -ne 0) { throw 'MSVC installation not found' }
+          $dev = Join-Path $install 'Common7\Tools\VsDevCmd.bat'
+          Set-Location $out
+          $src = Join-Path $root 'experiments\update-toast'
+          $cmd = 'call "{0}" -no_logo -arch={1} && cl.exe /nologo /std:c++17 /utf-8 /EHsc /W4 /WX /Fe:toast-test.exe "{2}\WeaselUpdateToastPrototype.cpp" "{2}\TestWeaselUpdateToastPrototype.cpp"' -f $dev, $env:TEST_ARCH, $src
+          cmd.exe /d /c $cmd
+          if ($LASTEXITCODE -ne 0) { throw 'Adapter compilation failed' }
+          & .\toast-test.exe
+          if ($LASTEXITCODE -ne 0) { throw 'Policy test failed' }
+          $release = 'https://github.com/Kulahala/weasel/releases/latest'
+          foreach ($name in @('available', 'latest', 'failed')) {
+            [xml]$xml = Get-Content ($name + '.xml') -Raw -Encoding UTF8
+            $toast = $xml.toast
+            if ($toast.activationType -cne 'protocol' -or $toast.launch -cne $release -or
+                $toast.visual.binding.template -cne 'ToastGeneric') {
+              throw "Unexpected activation or visual contract: $name"
+            }
+            if ($name -eq 'available') {
+              $action = $toast.actions.action
+              if ($action.activationType -cne 'protocol' -or $action.arguments -cne $release -or
+                  $action.content -cne '查看更新') { throw 'Unexpected update action' }
+            } elseif ($null -ne $toast.actions) {
+              throw "Unexpected action on status-only notification: $name"
+            }
+          }
+        env:
+          TEST_ARCH: ${{ matrix.arch }}
