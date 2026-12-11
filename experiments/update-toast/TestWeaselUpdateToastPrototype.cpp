@@ -60,14 +60,26 @@ int main() {
   static_assert(
       !PlanNotice(CheckOrigin::kAutomatic, CheckResult::kFailed).submit);
 
+  for (Delivery delivery : {Delivery::kSkipped, Delivery::kUnavailable,
+                            Delivery::kDisabled, Delivery::kSubmitted}) {
+    Require(!NeedsManualFallback(CheckOrigin::kAutomatic, delivery),
+            "automatic update checks must not open a fallback dialog");
+    Require(NeedsManualFallback(CheckOrigin::kManual, delivery) ==
+                (delivery == Delivery::kUnavailable ||
+                 delivery == Delivery::kDisabled),
+            "manual fallback must be exclusive to notification failures");
+  }
+
   for (CheckResult result : {CheckResult::kUpdateAvailable,
                              CheckResult::kUpToDate, CheckResult::kFailed}) {
     const auto plan = PlanNotice(CheckOrigin::kManual, result);
     Require(plan.submit && plan.retain_manual_status,
             "manual checks must remain discoverable");
-    Require(SubmitUpdateToast(CheckOrigin::kManual, result, false) ==
-                Delivery::kUnavailable,
-            "unregistered adapter must not call the WinRT platform");
+    const char* stage = nullptr;
+    Require(SubmitUpdateToast(CheckOrigin::kManual, result, false, &stage) ==
+                    Delivery::kUnavailable &&
+                stage && std::string(stage) == "identity-not-ready",
+            "unregistered adapter must report why it skipped WinRT");
   }
 
   Require(SubmitUpdateToast(CheckOrigin::kAutomatic, CheckResult::kUpToDate,

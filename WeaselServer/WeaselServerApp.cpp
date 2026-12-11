@@ -1,7 +1,9 @@
 #include "stdafx.h"
 #include "WeaselServerApp.h"
+#include <atomic>
 #include <ctime>
 #include <filesystem>
+#include <thread>
 #include <WeaselGameUpdateDeferral.h>
 #include <WeaselPassiveUpdate.h>
 #include <WeaselUpdateToast.h>
@@ -12,6 +14,40 @@ SRWLOCK g_update_handler_lock = SRWLOCK_INIT;
 const RimeWithWeaselHandler* g_update_handler = nullptr;
 WeaselTrayIcon* g_update_tray = nullptr;
 ULONGLONG g_last_available_notice = 0;
+std::atomic<bool> g_update_fallback_open{false};
+
+// Only explicit checks get a dialog if Windows rejects the toast. The
+// separate thread keeps the input IPC and the update worker responsive.
+void ShowManualUpdateFallback(weasel::update_toast::CheckResult result) noexcept {
+  if (g_update_fallback_open.exchange(true))
+    return;
+  try {
+    std::thread([result] {
+      try {
+        using weasel::update_toast::CheckResult;
+        const bool available = result == CheckResult::kUpdateAvailable;
+        const wchar_t* detail =
+            available
+                ? L"\u6253\u5f00\u53d1\u5e03\u9875\u67e5\u770b\u66f4\u65b0\u5417\uff1f"
+                : weasel::update_toast::TitleFor(result);
+        const int button = ::MessageBoxW(
+            nullptr, detail, weasel::update_toast::TitleFor(result),
+            MB_ICONINFORMATION | MB_SETFOREGROUND |
+                (available ? MB_YESNO | MB_DEFBUTTON2 : MB_OK));
+        if (available && button == IDYES)
+          ::ShellExecuteW(nullptr, L"open",
+                          weasel::update_toast::sender::kReleasePage, nullptr,
+                          nullptr, SW_SHOWNORMAL);
+      } catch (...) {
+        LOG(WARNING) << "Update fallback failed";
+      }
+      g_update_fallback_open.store(false);
+    }).detach();
+  } catch (...) {
+    g_update_fallback_open.store(false);
+    LOG(WARNING) << "Update fallback could not start";
+  }
+}
 
 void __cdecl PublishUpdateResult(weasel_update::PassiveOutcome outcome,
                                  weasel_update::PassiveOrigin origin,
@@ -33,23 +69,30 @@ void __cdecl PublishUpdateResult(weasel_update::PassiveOutcome outcome,
     g_update_tray->SetUpdateResult(result, manual);
   if (result == CheckResult::kUpdateAvailable) {
     const ULONGLONG now = ::GetTickCount64();
-    submit = !g_last_available_notice || now - g_last_available_notice >= 5000;
+    submit = manual || !g_last_available_notice ||
+             now - g_last_available_notice >= 5000;
     if (submit)
       g_last_available_notice = now;
   }
   ::ReleaseSRWLockExclusive(&g_update_handler_lock);
 
-  // WinSparkle invokes this on its worker. Don't touch Shell_NotifyIcon here.
-  // Failure still leaves a result in the menu for a manual check.
+  if (!submit)
+    return;
+  const auto check_origin =
+      manual ? CheckOrigin::kManual : CheckOrigin::kAutomatic;
+  auto delivery = weasel::update_toast::Delivery::kUnavailable;
+  const char* stage = "exception";
   try {
-    if (submit) {
-      weasel::update_toast::SubmitUpdateToast(
-          manual ? CheckOrigin::kManual : CheckOrigin::kAutomatic, result,
-          true);
-    }
+    delivery = weasel::update_toast::SubmitUpdateToast(check_origin, result,
+                                                       true, &stage);
   } catch (...) {
-    // Failure to build or submit a toast must not break the input service.
+    stage = "exception";
   }
+  LOG(INFO) << "Update result: origin=" << static_cast<int>(check_origin)
+            << ", outcome=" << static_cast<int>(result)
+            << ", toast=" << stage;
+  if (weasel::update_toast::NeedsManualFallback(check_origin, delivery))
+    ShowManualUpdateFallback(result);
 }
 
 // WinSparkle invokes the hook off the server thread. Copy the game names
@@ -241,8 +284,12 @@ bool WeaselServerApp::CheckForUpdate() {
   win_sparkle_set_appcast_url(appcast_url_for_channel(is_testing));
   auto start = weasel_update::ResolvePassiveCheckStarter(
       ::GetModuleHandleW(L"WinSparkle.dll"));
-  if (!start || !start())
-    tray_icon.SetUpdateResult(weasel::update_toast::CheckResult::kFailed);
+  if (!start || !start()) {
+    constexpr auto failed = weasel::update_toast::CheckResult::kFailed;
+    tray_icon.SetUpdateResult(failed);
+    LOG(WARNING) << "Manual update check could not start";
+    ShowManualUpdateFallback(failed);
+  }
   return true;
 }
 

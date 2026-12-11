@@ -10,6 +10,10 @@ enum class CheckResult { kUpdateAvailable, kUpToDate, kFailed };
 enum class CheckOrigin { kAutomatic, kManual };
 enum class Delivery { kSkipped, kUnavailable, kDisabled, kSubmitted };
 
+constexpr bool NeedsManualFallback(CheckOrigin origin, Delivery delivery) {
+  return origin == CheckOrigin::kManual &&
+         (delivery == Delivery::kUnavailable || delivery == Delivery::kDisabled);
+}
 struct NoticePlan {
   bool submit;
   // A user-initiated check should retain its result in an existing non-modal
@@ -195,36 +199,43 @@ bool GetFactory(const WinRt& runtime,
 // manual result in an existing non-modal status surface even after success.
 inline Delivery SubmitUpdateToast(CheckOrigin origin,
                                   CheckResult result,
-                                  bool identity_ready) {
+                                  bool identity_ready,
+                                  const char** stage = nullptr) {
+  const auto report = [stage](Delivery delivery, const char* name) {
+    if (stage)
+      *stage = name;
+    return delivery;
+  };
   if (!PlanNotice(origin, result).submit)
-    return Delivery::kSkipped;
+    return report(Delivery::kSkipped, "not-needed");
   if (!identity_ready)
-    return Delivery::kUnavailable;
+    return report(Delivery::kUnavailable, "identity-not-ready");
 
   using namespace detail;
   const WinRt runtime;
-  if (!runtime.ready() ||
-      !sender::IdentityReadyFor(sender::SiblingDeployerPath()))
-    return Delivery::kUnavailable;
+  if (!runtime.ready())
+    return report(Delivery::kUnavailable, "winrt-initialize");
+  if (!sender::IdentityReadyFor(sender::SiblingDeployerPath()))
+    return report(Delivery::kUnavailable, "identity-validation");
 
   ComPtr<IToastNotificationManagerStatics> manager;
   if (!GetFactory(runtime, L"Windows.UI.Notifications.ToastNotificationManager",
                   manager)) {
-    return Delivery::kUnavailable;
+    return report(Delivery::kUnavailable, "manager-factory");
   }
 
   const WinString app_id(runtime, sender::kAppId);
   ComPtr<IToastNotifier> notifier;
   if (!app_id.ok() || FAILED(manager->CreateToastNotifierWithId(
                           app_id.get(), notifier.GetAddressOf()))) {
-    return Delivery::kUnavailable;
+    return report(Delivery::kUnavailable, "create-notifier");
   }
 
   NotificationSetting setting = NotificationSetting_Enabled;
   if (FAILED(notifier->get_Setting(&setting)))
-    return Delivery::kUnavailable;
+    return report(Delivery::kUnavailable, "query-settings");
   if (setting != NotificationSetting_Enabled)
-    return Delivery::kDisabled;
+    return report(Delivery::kDisabled, "windows-notifications-disabled");
 
   const WinString xml_class(runtime, L"Windows.Data.Xml.Dom.XmlDocument");
   ComPtr<IInspectable> object;
@@ -233,25 +244,26 @@ inline Delivery SubmitUpdateToast(CheckOrigin origin,
   if (!xml_class.ok() ||
       FAILED(runtime.activate(xml_class.get(), object.GetAddressOf())) ||
       FAILED(object.As(&document)) || FAILED(object.As(&document_io))) {
-    return Delivery::kUnavailable;
+    return report(Delivery::kUnavailable, "create-xml");
   }
 
   const std::wstring xml = BuildUpdateToastXml(result);
   const WinString payload(runtime, xml.c_str());
   if (!payload.ok() || FAILED(document_io->LoadXml(payload.get())))
-    return Delivery::kUnavailable;
+    return report(Delivery::kUnavailable, "load-xml");
 
   ComPtr<IToastNotificationFactory> factory;
   ComPtr<IToastNotification> toast;
   if (!GetFactory(runtime, L"Windows.UI.Notifications.ToastNotification",
                   factory) ||
       FAILED(factory->CreateToastNotification(document.Get(),
-                                              toast.GetAddressOf())) ||
-      FAILED(notifier->Show(toast.Get()))) {
-    return Delivery::kUnavailable;
+                                              toast.GetAddressOf()))) {
+    return report(Delivery::kUnavailable, "create-toast");
   }
+  if (FAILED(notifier->Show(toast.Get())))
+    return report(Delivery::kUnavailable, "show-toast");
 
-  return Delivery::kSubmitted;
+  return report(Delivery::kSubmitted, "submitted");
 }
 
 }  // namespace weasel::update_toast
