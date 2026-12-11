@@ -12,7 +12,8 @@ enum class Delivery { kSkipped, kUnavailable, kDisabled, kSubmitted };
 
 constexpr bool NeedsManualFallback(CheckOrigin origin, Delivery delivery) {
   return origin == CheckOrigin::kManual &&
-         (delivery == Delivery::kUnavailable || delivery == Delivery::kDisabled);
+         (delivery == Delivery::kUnavailable ||
+          delivery == Delivery::kDisabled);
 }
 struct NoticePlan {
   bool submit;

@@ -18,7 +18,8 @@ std::atomic<bool> g_update_fallback_open{false};
 
 // Only explicit checks get a dialog if Windows rejects the toast. The
 // separate thread keeps the input IPC and the update worker responsive.
-void ShowManualUpdateFallback(weasel::update_toast::CheckResult result) noexcept {
+void ShowManualUpdateFallback(
+    weasel::update_toast::CheckResult result) noexcept {
   if (g_update_fallback_open.exchange(true))
     return;
   try {
@@ -26,10 +27,10 @@ void ShowManualUpdateFallback(weasel::update_toast::CheckResult result) noexcept
       try {
         using weasel::update_toast::CheckResult;
         const bool available = result == CheckResult::kUpdateAvailable;
-        const wchar_t* detail =
-            available
-                ? L"\u6253\u5f00\u53d1\u5e03\u9875\u67e5\u770b\u66f4\u65b0\u5417\uff1f"
-                : weasel::update_toast::TitleFor(result);
+        const wchar_t* detail = available
+                                    ? L"\u6253\u5f00\u53d1\u5e03\u9875\u67e5"
+                                      L"\u770b\u66f4\u65b0\u5417\uff1f"
+                                    : weasel::update_toast::TitleFor(result);
         const int button = ::MessageBoxW(
             nullptr, detail, weasel::update_toast::TitleFor(result),
             MB_ICONINFORMATION | MB_SETFOREGROUND |
@@ -89,8 +90,7 @@ void __cdecl PublishUpdateResult(weasel_update::PassiveOutcome outcome,
     stage = "exception";
   }
   LOG(INFO) << "Update result: origin=" << static_cast<int>(check_origin)
-            << ", outcome=" << static_cast<int>(result)
-            << ", toast=" << stage;
+            << ", outcome=" << static_cast<int>(result) << ", toast=" << stage;
   if (weasel::update_toast::NeedsManualFallback(check_origin, delivery))
     ShowManualUpdateFallback(result);
 }
