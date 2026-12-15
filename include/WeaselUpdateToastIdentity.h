@@ -31,6 +31,7 @@ inline constexpr wchar_t kShortcutName[] =
     L"\u5c0f\u72fc\u6beb\u66f4\u65b0.lnk";
 inline constexpr wchar_t kShortcutCommand[] = L"/view-update-toast";
 inline constexpr wchar_t kActivation[] = L"view-update-v1";
+inline constexpr wchar_t kDownloadActivation[] = L"download-stable-update-v1";
 
 // System.AppUserModel.ID and System.AppUserModel.ToastActivatorCLSID.
 inline constexpr PROPERTYKEY kAppIdKey = {
@@ -167,6 +168,14 @@ inline bool IdentityReadyFor(const std::wstring& deployer) {
       return false;
   }
   return HasOwnedShortcut(SenderShortcutPath(), deployer);
+}
+
+inline bool IsExpectedDownloadActivation(const wchar_t* app_id,
+                                         const wchar_t* args,
+                                         ULONG user_input_count) {
+  return app_id && args && user_input_count == 0 &&
+         std::wstring_view(app_id) == kAppId &&
+         std::wstring_view(args) == kDownloadActivation;
 }
 
 inline bool IsExpectedActivation(const wchar_t* app_id,

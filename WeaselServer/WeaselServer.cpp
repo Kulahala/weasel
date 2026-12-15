@@ -3,6 +3,8 @@
 //	WTL MessageLoop 封装了消息循环. 实现了 getmessage/dispatchmessage....
 
 #include "stdafx.h"
+#include <WeaselManualUpdatePolicy.h>
+#include <WeaselUpdateToastIdentity.h>
 #include "resource.h"
 #include "WeaselService.h"
 #include <WeaselIPC.h>
@@ -83,6 +85,14 @@ int WINAPI _tWinMain(HINSTANCE hInstance,
         client.TrayCommand(ID_WEASELTRAY_DISABLE_ASCII);
     }
     return 0;
+  }
+
+  if (!wcscmp(L"/download-stable-update", lpstrCmdLine)) {
+    weasel::Client client;
+    if (!client.Connect() ||
+        !client.TrayCommand(weasel::manual_update::kDownloadUpdateMenuId))
+      WeaselServerApp::open(weasel::update_toast::sender::kReleasePage);
+    return 0;  // Do not restart or stop the running IME.
   }
 
   const bool check_updates = !wcscmp(L"/update", lpstrCmdLine);

@@ -203,6 +203,17 @@ class Activator final : public RuntimeClass<RuntimeClassFlags<ClassicCom>,
                           LPCWSTR args,
                           const NotificationUserInputData*,
                           ULONG input_count) override {
+    if (IsExpectedDownloadActivation(app_id, args, input_count)) {
+      const auto module = InstalledModulePath();
+      const auto slash = module.find_last_of(L"\\/");
+      if (slash == std::wstring::npos)
+        return E_FAIL;
+      const auto server = module.substr(0, slash + 1) + L"WeaselServer.exe";
+      const HINSTANCE process =
+          ShellExecuteW(nullptr, L"open", server.c_str(),
+                        L"/download-stable-update", nullptr, SW_HIDE);
+      return reinterpret_cast<INT_PTR>(process) > 32 ? S_OK : OpenReleasePage();
+    }
     if (!IsExpectedActivation(app_id, args, input_count))
       return E_INVALIDARG;
     return OpenReleasePage();

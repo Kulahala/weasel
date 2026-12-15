@@ -97,6 +97,13 @@ int main() {
               L"/view-update-toast https://example.com"),
       "only exact helper commands may dispatch");
   using namespace weasel::update_toast::sender;
+  Require(IsExpectedDownloadActivation(kAppId, kDownloadActivation, 0) &&
+              !IsExpectedDownloadActivation(L"Foreign.Application",
+                                            kDownloadActivation, 0) &&
+              !IsExpectedDownloadActivation(kAppId, kReleasePage, 0) &&
+              !IsExpectedDownloadActivation(kAppId, kDownloadActivation, 1) &&
+              !IsExpectedActivation(kAppId, kDownloadActivation, 0),
+          "Only the fixed download action can request a download.");
   Require(IsExpectedActivation(kAppId, kActivation, 0),
           "known typed activation must be accepted");
   Require(!IsExpectedActivation(nullptr, kActivation, 0) &&

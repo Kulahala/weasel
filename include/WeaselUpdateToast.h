@@ -62,6 +62,10 @@ inline std::wstring BuildUpdateToastXml(CheckResult result) {
     xml += kViewUpdate;
     xml += L"\" arguments=\"";
     xml += sender::kActivation;
+    xml +=
+        L"\"/><action activationType=\"foreground\" content=\""
+        L"\u4e0b\u8f7d\u6b63\u5f0f\u7248\u66f4\u65b0\" arguments=\"";
+    xml += sender::kDownloadActivation;
     xml += L"\"/></actions>";
   }
   xml += L"</toast>";
