@@ -42,6 +42,13 @@ class CLangBarItemButton : public ITfLangBarItemButton, public ITfSource {
       BadgeWindowProc(HWND, UINT, WPARAM, LPARAM, UINT_PTR, DWORD_PTR);
   HWND _badgeWindow = nullptr;
   weasel::update_status::Badge _lastBadge = weasel::update_status::Badge::kNone;
+  HICON _cachedBadgeIcon = nullptr;
+  weasel::update_status::Badge _cachedBadge =
+      weasel::update_status::Badge::kNone;
+  std::wstring _cachedBadgePath;
+  bool _cachedBadgeAscii = false;
+  int _cachedBadgeWidth = 0;
+  int _cachedBadgeHeight = 0;
   GUID _guid;
   com_ptr<WeaselTSF> _pTextService;
   com_ptr<ITfLangBarItemSink> _pLangBarItemSink;

@@ -107,10 +107,13 @@ CLangBarItemButton::CLangBarItemButton(com_ptr<WeaselTSF> pTextService,
   _pTextService = pTextService;
   _guid = guid;
   ascii_mode = false;
+  _lastBadge = weasel::update_status::ReadBadge();
 }
 
 CLangBarItemButton::~CLangBarItemButton() {
   StopBadgeTimer();
+  if (_cachedBadgeIcon)
+    DestroyIcon(_cachedBadgeIcon);
   DllRelease();
 }
 
@@ -248,37 +251,42 @@ STDMETHODIMP CLangBarItemButton::OnMenuSelect(UINT wID) {
 }
 
 STDMETHODIMP CLangBarItemButton::GetIcon(HICON* phIcon) {
-  if (ascii_mode) {
-    if (_style.current_ascii_icon.empty())
-      *phIcon = (HICON)LoadImageW(g_hInst, MAKEINTRESOURCEW(IDI_EN), IMAGE_ICON,
-                                  GetSystemMetrics(SM_CXSMICON),
-                                  GetSystemMetrics(SM_CYSMICON), LR_SHARED);
-    else
-      *phIcon =
-          (HICON)LoadImageW(NULL, _style.current_ascii_icon.c_str(), IMAGE_ICON,
-                            GetSystemMetrics(SM_CXSMICON),
-                            GetSystemMetrics(SM_CYSMICON), LR_LOADFROMFILE);
-  } else {
-    if (_style.current_zhung_icon.empty())
-      *phIcon = (HICON)LoadImageW(g_hInst, MAKEINTRESOURCEW(IDI_ZH), IMAGE_ICON,
-                                  GetSystemMetrics(SM_CXSMICON),
-                                  GetSystemMetrics(SM_CYSMICON), LR_SHARED);
-    else
-      *phIcon =
-          (HICON)LoadImageW(NULL, _style.current_zhung_icon.c_str(), IMAGE_ICON,
-                            GetSystemMetrics(SM_CXSMICON),
-                            GetSystemMetrics(SM_CYSMICON), LR_LOADFROMFILE);
+  const auto& path =
+      ascii_mode ? _style.current_ascii_icon : _style.current_zhung_icon;
+  const int width = GetSystemMetrics(SM_CXSMICON);
+  const int height = GetSystemMetrics(SM_CYSMICON);
+  const bool want_badge = _lastBadge != weasel::update_status::Badge::kNone;
+  if (want_badge && _cachedBadgeIcon && _cachedBadge == _lastBadge &&
+      _cachedBadgeAscii == ascii_mode && _cachedBadgePath == path &&
+      _cachedBadgeWidth == width && _cachedBadgeHeight == height) {
+    *phIcon = CopyIcon(_cachedBadgeIcon);
+    if (*phIcon)
+      return S_OK;
   }
+  const bool custom = !path.empty();
+  *phIcon = static_cast<HICON>(LoadImageW(
+      custom ? nullptr : g_hInst,
+      custom ? path.c_str() : MAKEINTRESOURCEW(ascii_mode ? IDI_EN : IDI_ZH),
+      IMAGE_ICON, width, height, custom ? LR_LOADFROMFILE : LR_SHARED));
   if (!*phIcon)
     return E_FAIL;
-  const bool file_icon = ascii_mode ? !_style.current_ascii_icon.empty()
-                                    : !_style.current_zhung_icon.empty();
-  if (const auto icon = weasel::update_status::AddBadge(
-          *phIcon, weasel::update_status::ReadBadge(),
-          GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON))) {
-    if (file_icon)
-      DestroyIcon(*phIcon);
-    *phIcon = icon;
+  if (!want_badge)
+    return S_OK;
+  if (const auto icon =
+          weasel::update_status::AddBadge(*phIcon, _lastBadge, width, height)) {
+    if (_cachedBadgeIcon)
+      DestroyIcon(_cachedBadgeIcon);
+    _cachedBadgeIcon = icon;
+    _cachedBadge = _lastBadge;
+    _cachedBadgeAscii = ascii_mode;
+    _cachedBadgePath = path;
+    _cachedBadgeWidth = width;
+    _cachedBadgeHeight = height;
+    if (const auto copy = CopyIcon(icon)) {
+      if (custom)
+        DestroyIcon(*phIcon);
+      *phIcon = copy;
+    }
   }
   return S_OK;
 }
