@@ -14,6 +14,16 @@ enum class State : unsigned {
 inline constexpr wchar_t kRuntimeKey[] =
     L"Software\\Rime\\Weasel\\UpdateRuntime";
 inline constexpr wchar_t kValue[] = L"LastResultV1";
+inline constexpr wchar_t kDictionaryValue[] = L"DictionaryResultV1";
+enum class Badge { kNone, kProgram, kDictionary };
+
+constexpr Badge SelectBadge(State program, State dictionary) {
+  if (program == State::kAvailable)
+    return Badge::kProgram;
+  if (dictionary == State::kAvailable)
+    return Badge::kDictionary;
+  return Badge::kNone;
+}
 inline constexpr ULONGLONG kCheckingTimeoutMs = 180000;
 inline constexpr ULONGLONG kResultLifetimeMs = 86400000;
 inline constexpr UINT kViewUpdateMenuId = 40019;
@@ -51,13 +61,17 @@ inline void Publish(State state) {
   RegCloseKey(key);
 }
 
-inline State Read() {
+inline State Read(const wchar_t* value_name = kValue) {
   ULONGLONG value = 0;
   DWORD size = sizeof(value);
-  if (RegGetValueW(HKEY_CURRENT_USER, kRuntimeKey, kValue, RRF_RT_REG_QWORD,
+  if (RegGetValueW(HKEY_CURRENT_USER, kRuntimeKey, value_name, RRF_RT_REG_QWORD,
                    nullptr, &value, &size) != ERROR_SUCCESS)
     return State::kNotChecked;
   return Decode(value, GetTickCount64());
+}
+
+inline Badge ReadBadge() {
+  return SelectBadge(Read(), Read(kDictionaryValue));
 }
 
 inline const wchar_t* Label(State state, LANGID language) {

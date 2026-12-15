@@ -1,6 +1,8 @@
 #include "stdafx.h"
 #include "WeaselServerApp.h"
 #include <atomic>
+#include <commctrl.h>
+#pragma comment(lib, "comctl32.lib")
 #include <ctime>
 #include <filesystem>
 #include <thread>
@@ -14,13 +16,10 @@ namespace {
 SRWLOCK g_update_handler_lock = SRWLOCK_INIT;
 const RimeWithWeaselHandler* g_update_handler = nullptr;
 WeaselTrayIcon* g_update_tray = nullptr;
-ULONGLONG g_last_available_notice = 0;
 std::atomic<bool> g_update_fallback_open{false};
 
-// Only explicit checks get a dialog if Windows rejects the toast. The
-// separate thread keeps the input IPC and the update worker responsive.
-void ShowManualUpdateFallback(
-    weasel::update_toast::CheckResult result) noexcept {
+// Explicit checks may show a desktop dialog; background checks never do.
+void ShowManualUpdateResult(weasel::update_toast::CheckResult result) noexcept {
   if (g_update_fallback_open.exchange(true))
     return;
   try {
@@ -28,6 +27,43 @@ void ShowManualUpdateFallback(
       try {
         using weasel::update_toast::CheckResult;
         const bool available = result == CheckResult::kUpdateAvailable;
+        if (available) {
+          const TASKDIALOG_BUTTON actions[] = {
+              {100, L"\u4e0b\u8f7d\u6b63\u5f0f\u7248"},
+              {101, L"\u67e5\u770b\u53d1\u5e03\u9875"},
+              {IDCANCEL, L"\u7a0d\u540e"},
+          };
+          TASKDIALOGCONFIG config{};
+          config.cbSize = sizeof(config);
+          config.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION;
+          config.pszWindowTitle = L"\u5c0f\u72fc\u6beb\u66f4\u65b0";
+          config.pszMainInstruction = weasel::update_toast::TitleFor(result);
+          config.pszContent =
+              L"\u4e0b\u8f7d\u5e76\u6821\u9a8c\u540e\uff0c"
+              L"\u7531\u4f60\u786e\u8ba4\u662f\u5426\u5b89\u88c5\u3002";
+          config.pButtons = actions;
+          config.cButtons = _countof(actions);
+          config.nDefaultButton = IDCANCEL;
+          int choice = IDCANCEL;
+          if (SUCCEEDED(
+                  TaskDialogIndirect(&config, &choice, nullptr, nullptr))) {
+            if (choice == 100) {
+              weasel::Client client;
+              if (!client.Connect() ||
+                  !client.TrayCommand(
+                      weasel::manual_update::kDownloadUpdateMenuId))
+                ::ShellExecuteW(nullptr, L"open",
+                                weasel::update_status::kReleasePage, nullptr,
+                                nullptr, SW_SHOWNORMAL);
+            } else if (choice == 101) {
+              ::ShellExecuteW(nullptr, L"open",
+                              weasel::update_status::kReleasePage, nullptr,
+                              nullptr, SW_SHOWNORMAL);
+            }
+            g_update_fallback_open.store(false);
+            return;
+          }
+        }
         const wchar_t* detail = available
                                     ? L"\u6253\u5f00\u53d1\u5e03\u9875\u67e5"
                                       L"\u770b\u66f4\u65b0\u5417\uff1f"
@@ -54,7 +90,6 @@ void ShowManualUpdateFallback(
 void __cdecl PublishUpdateResult(weasel_update::PassiveOutcome outcome,
                                  weasel_update::PassiveOrigin origin,
                                  const char*) noexcept {
-  using weasel::update_toast::CheckOrigin;
   using weasel::update_toast::CheckResult;
   const bool manual = origin == weasel_update::PassiveOrigin::Manual;
   const auto result = outcome == weasel_update::PassiveOutcome::Available
@@ -62,38 +97,16 @@ void __cdecl PublishUpdateResult(weasel_update::PassiveOutcome outcome,
                       : outcome == weasel_update::PassiveOutcome::Latest
                           ? CheckResult::kUpToDate
                           : CheckResult::kFailed;
-  if (!manual && result != CheckResult::kUpdateAvailable)
+  if (!manual && result == CheckResult::kFailed)
     return;
-
-  bool submit = true;
   ::AcquireSRWLockExclusive(&g_update_handler_lock);
   if (g_update_tray)
     g_update_tray->SetUpdateResult(result, manual);
-  if (result == CheckResult::kUpdateAvailable) {
-    const ULONGLONG now = ::GetTickCount64();
-    submit = manual || !g_last_available_notice ||
-             now - g_last_available_notice >= 5000;
-    if (submit)
-      g_last_available_notice = now;
-  }
   ::ReleaseSRWLockExclusive(&g_update_handler_lock);
-
-  if (!submit)
-    return;
-  const auto check_origin =
-      manual ? CheckOrigin::kManual : CheckOrigin::kAutomatic;
-  auto delivery = weasel::update_toast::Delivery::kUnavailable;
-  const char* stage = "exception";
-  try {
-    delivery = weasel::update_toast::SubmitUpdateToast(check_origin, result,
-                                                       true, &stage);
-  } catch (...) {
-    stage = "exception";
-  }
-  LOG(INFO) << "Update result: origin=" << static_cast<int>(check_origin)
-            << ", outcome=" << static_cast<int>(result) << ", toast=" << stage;
-  if (weasel::update_toast::NeedsManualFallback(check_origin, delivery))
-    ShowManualUpdateFallback(result);
+  LOG(INFO) << "Update result: manual=" << manual
+            << ", outcome=" << static_cast<int>(result);
+  if (manual)
+    ShowManualUpdateResult(result);
 }
 
 // WinSparkle invokes the hook off the server thread. Copy the game names
@@ -291,7 +304,7 @@ bool WeaselServerApp::CheckForUpdate() {
     constexpr auto failed = weasel::update_toast::CheckResult::kFailed;
     tray_icon.SetUpdateResult(failed);
     LOG(WARNING) << "Manual update check could not start";
-    ShowManualUpdateFallback(failed);
+    ShowManualUpdateResult(failed);
   }
   return true;
 }

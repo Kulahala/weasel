@@ -12,6 +12,13 @@ static_assert(Decode(Encode(State::kAvailable, 123), 123 + kResultLifetimeMs) ==
               State::kNotChecked);
 static_assert(Decode(Encode(State::kLatest, 123), 122) == State::kNotChecked);
 static_assert(Decode(250, 123) == State::kNotChecked);
+static_assert(SelectBadge(State::kLatest, State::kLatest) == Badge::kNone);
+static_assert(SelectBadge(State::kAvailable, State::kLatest) ==
+              Badge::kProgram);
+static_assert(SelectBadge(State::kLatest, State::kAvailable) ==
+              Badge::kDictionary);
+static_assert(SelectBadge(State::kAvailable, State::kAvailable) ==
+              Badge::kProgram);
 int main() {
   return Label(State::kChecking,
                MAKELANGID(LANG_ENGLISH, SUBLANG_ENGLISH_US)) &&

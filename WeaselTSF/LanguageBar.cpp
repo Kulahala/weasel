@@ -2,8 +2,11 @@
 #include <resource.h>
 #include <thread>
 #include <shellapi.h>
+#include <commctrl.h>
+#pragma comment(lib, "comctl32.lib")
 #include "WeaselTSF.h"
 #include "LanguageBar.h"
+#include "UpdateBadgeIcon.h"
 #include "CandidateList.h"
 #include <WeaselUtility.h>
 #include <WeaselLanguageBarUpdateStatus.h>
@@ -24,6 +27,13 @@ static void DecorateLangBarUpdateMenu(HMENU menu, LANGID language) {
     text += std::wstring(L" (") + status + L")";
   ModifyMenuW(menu, ID_WEASELTRAY_CHECKUPDATE, MF_BYCOMMAND | MF_STRING,
               ID_WEASELTRAY_CHECKUPDATE, text.c_str());
+  if (Read(kDictionaryValue) == State::kAvailable) {
+    InsertMenuW(menu, ID_WEASELTRAY_CHECKUPDATE,
+                MF_BYCOMMAND | MF_STRING | MF_GRAYED, 0,
+                traditional ? L"\u8a5e\u5eab\u6709\u66f4\u65b0"
+                : chinese   ? L"\u8bcd\u5e93\u6709\u66f4\u65b0"
+                            : L"Dictionary update available");
+  }
   if (state == State::kAvailable) {
     InsertMenuW(menu, ID_WEASELTRAY_CHECKUPDATE, MF_BYCOMMAND | MF_STRING,
                 weasel::manual_update::kDownloadUpdateMenuId,
@@ -55,6 +65,8 @@ static void HMENU2ITfMenu(HMENU hMenu, ITfMenu* pTfMenu) {
                              NULL);
       else if (mii.fType == MFT_STRING) {
         DWORD flags = (mii.fState & MFS_CHECKED) ? TF_LBMENUF_CHECKED : 0;
+        if (mii.fState & MFS_GRAYED)
+          flags |= TF_LBMENUF_GRAYED;
         mii.dwTypeData = (LPWSTR)malloc(sizeof(WCHAR) * (mii.cch + 1));
         mii.cch++;
         if (GetMenuItemInfo(hMenu, i, TRUE, &mii))
@@ -98,6 +110,7 @@ CLangBarItemButton::CLangBarItemButton(com_ptr<WeaselTSF> pTextService,
 }
 
 CLangBarItemButton::~CLangBarItemButton() {
+  StopBadgeTimer();
   DllRelease();
 }
 
@@ -256,7 +269,18 @@ STDMETHODIMP CLangBarItemButton::GetIcon(HICON* phIcon) {
                             GetSystemMetrics(SM_CXSMICON),
                             GetSystemMetrics(SM_CYSMICON), LR_LOADFROMFILE);
   }
-  return (*phIcon == NULL) ? E_FAIL : S_OK;
+  if (!*phIcon)
+    return E_FAIL;
+  const bool file_icon = ascii_mode ? !_style.current_ascii_icon.empty()
+                                    : !_style.current_zhung_icon.empty();
+  if (const auto icon = weasel::update_status::AddBadge(
+          *phIcon, weasel::update_status::ReadBadge(),
+          GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON))) {
+    if (file_icon)
+      DestroyIcon(*phIcon);
+    *phIcon = icon;
+  }
+  return S_OK;
 }
 
 STDMETHODIMP CLangBarItemButton::GetText(BSTR* pbstrText) {
@@ -277,6 +301,13 @@ STDMETHODIMP CLangBarItemButton::AdviseSink(REFIID riid,
     _pLangBarItemSink = NULL;
     return E_NOINTERFACE;
   }
+  _lastBadge = weasel::update_status::ReadBadge();
+  _badgeWindow = CreateWindowExW(0, L"STATIC", nullptr, 0, 0, 0, 0, 0,
+                                 HWND_MESSAGE, nullptr, g_hInst, nullptr);
+  if (_badgeWindow && (!SetWindowSubclass(_badgeWindow, BadgeWindowProc, 1,
+                                          reinterpret_cast<DWORD_PTR>(this)) ||
+                       !SetTimer(_badgeWindow, 1, 3000, nullptr)))
+    StopBadgeTimer();
   *pdwCookie = LANGBARITEMSINK_COOKIE;
   return S_OK;
 }
@@ -284,8 +315,39 @@ STDMETHODIMP CLangBarItemButton::AdviseSink(REFIID riid,
 STDMETHODIMP CLangBarItemButton::UnadviseSink(DWORD dwCookie) {
   if (dwCookie != LANGBARITEMSINK_COOKIE || _pLangBarItemSink == NULL)
     return CONNECT_E_NOCONNECTION;
+  StopBadgeTimer();
   _pLangBarItemSink = NULL;
   return S_OK;
+}
+
+void CLangBarItemButton::StopBadgeTimer() {
+  if (_badgeWindow) {
+    KillTimer(_badgeWindow, 1);
+    RemoveWindowSubclass(_badgeWindow, BadgeWindowProc, 1);
+    DestroyWindow(_badgeWindow);
+    _badgeWindow = nullptr;
+  }
+}
+
+LRESULT CALLBACK CLangBarItemButton::BadgeWindowProc(HWND hwnd,
+                                                     UINT message,
+                                                     WPARAM wparam,
+                                                     LPARAM lparam,
+                                                     UINT_PTR,
+                                                     DWORD_PTR data) {
+  if (message != WM_TIMER || wparam != 1)
+    return DefSubclassProc(hwnd, message, wparam, lparam);
+  auto* item = reinterpret_cast<CLangBarItemButton*>(data);
+  if (!(item->_status & (TF_LBI_STATUS_HIDDEN | TF_LBI_STATUS_DISABLED))) {
+    const auto badge = weasel::update_status::ReadBadge();
+    if (badge != item->_lastBadge) {
+      item->_lastBadge = badge;
+      auto sink = item->_pLangBarItemSink;
+      if (sink)
+        sink->OnUpdate(TF_LBI_ICON);
+    }
+  }
+  return 0;
 }
 
 void CLangBarItemButton::UpdateWeaselStatus(weasel::Status stat) {

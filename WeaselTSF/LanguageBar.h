@@ -1,6 +1,7 @@
 #pragma once
 #include <msctf.h>
 #include <WeaselUI.h>
+#include <WeaselLanguageBarUpdateStatus.h>
 
 class CLangBarItemButton : public ITfLangBarItemButton, public ITfSource {
  public:
@@ -36,6 +37,11 @@ class CLangBarItemButton : public ITfLangBarItemButton, public ITfSource {
   void SetLangbarStatus(DWORD dwStatus, BOOL fSet);
 
  private:
+  void StopBadgeTimer();
+  static LRESULT CALLBACK
+      BadgeWindowProc(HWND, UINT, WPARAM, LPARAM, UINT_PTR, DWORD_PTR);
+  HWND _badgeWindow = nullptr;
+  weasel::update_status::Badge _lastBadge = weasel::update_status::Badge::kNone;
   GUID _guid;
   com_ptr<WeaselTSF> _pTextService;
   com_ptr<ITfLangBarItemSink> _pLangBarItemSink;

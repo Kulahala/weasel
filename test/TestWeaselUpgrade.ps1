@@ -52,14 +52,6 @@ $senderShortcut = Join-Path ([Environment]::GetFolderPath(
   [Environment+SpecialFolder]::CommonPrograms)) '小狼毫更新.lnk'
 $senderLocalServer = 'SOFTWARE\Classes\CLSID\{1E8FE4E6-2E33-40B9-A657-59C99C983FA8}\LocalServer32'
 
-function Assert-UpdateToastSender([string]$Directory) {
-  $registered = (Get-ItemProperty -LiteralPath $registryPath).UpdateToastIdentityVersion
-  if ($registered -ne 1) { throw 'Installer did not mark the native notification sender.' }
-  # The real installed helper verifies the actual .lnk target, its AUMID and
-  # ToastActivatorCLSID properties, and the fixed COM host in both registry views.
-  Invoke-Setup (Join-Path $Directory 'WeaselDeployer.exe') '/verify-update-toast'
-}
-
 function Assert-NoUpdateToastSender {
   if (Test-Path -LiteralPath $senderShortcut) {
     throw 'Uninstall or previous installer left the notification sender shortcut.'
@@ -130,7 +122,7 @@ try {
   }
 
   $installDirectory = (Get-ItemProperty $registryPath).WeaselRoot
-  Assert-UpdateToastSender $installDirectory
+  Assert-NoUpdateToastSender
   $publishedSymbols = Join-Path $installDirectory 'data\arrow_symbols.dict.yaml'
   $sourceSymbols = Join-Path $PSScriptRoot '..\presets\arrow_symbols.dict.yaml'
   if ((Get-FileHash -LiteralPath $publishedSymbols).Hash -ne
@@ -176,7 +168,7 @@ try {
     Invoke-Setup $Installer '/S'
     Assert-UpdatePreference $preference
 
-    Assert-UpdateToastSender $installDirectory
+    Assert-NoUpdateToastSender
 
     if ((Get-LanguageState) -ne $expected) {
       throw ('Upgrade changed input methods. Before: ' + $expected +
@@ -199,7 +191,7 @@ try {
       (Test-Path -LiteralPath (Join-Path $beforeRelocation 'WeaselDeployer.exe'))) {
     throw 'Relocated upgrade retained the old deployment or ignored the new path.'
   }
-  Assert-UpdateToastSender $installDirectory
+  Assert-NoUpdateToastSender
   $setup = Join-Path $installDirectory 'WeaselSetup.exe'
 
   # Shared IMM files must survive upgrades for accounts that have not migrated.
@@ -301,7 +293,7 @@ try {
         $destination, [StringComparison]::OrdinalIgnoreCase)) {
       throw 'The upgrade did not use the alternate install directory.'
     }
-    Assert-UpdateToastSender $movedDirectory
+    Assert-NoUpdateToastSender
     Uninstall-WeaselPackage $movedDirectory
   }
 
