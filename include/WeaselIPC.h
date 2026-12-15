@@ -143,7 +143,7 @@ class Client {
   // 输入窗口失去焦点
   void FocusOut();
   // 托盤菜單
-  void TrayCommand(UINT menuId);
+  bool TrayCommand(UINT menuId);
   // 读取server返回的数据
   bool GetResponseData(ResponseHandler handler);
 

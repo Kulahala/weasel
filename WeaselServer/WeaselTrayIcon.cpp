@@ -18,8 +18,12 @@ WeaselTrayIcon::WeaselTrayIcon(weasel::UI& ui)
       m_disabled(false) {}
 
 bool WeaselTrayIcon::BeginUpdateCheck() {
-  return m_update_status.exchange(UpdateStatus::kChecking) !=
-         UpdateStatus::kChecking;
+  std::lock_guard<std::mutex> lock(m_update_status_mutex);
+  if (m_update_status.load() == UpdateStatus::kChecking)
+    return false;
+  m_update_status.store(UpdateStatus::kChecking);
+  weasel::update_status::Publish(UpdateStatus::kChecking);
+  return true;
 }
 
 void WeaselTrayIcon::SetUpdateResult(weasel::update_toast::CheckResult result,
@@ -29,15 +33,12 @@ void WeaselTrayIcon::SetUpdateResult(weasel::update_toast::CheckResult result,
                           ? UpdateStatus::kAvailable
                       : result == CheckResult::kUpToDate ? UpdateStatus::kLatest
                                                          : UpdateStatus::kError;
-  if (is_manual) {
-    m_update_status.store(status);
-    return;
-  }
+  std::lock_guard<std::mutex> lock(m_update_status_mutex);
   // A simultaneous periodic check must not end a user-requested check.
-  auto old = m_update_status.load();
-  while (old != UpdateStatus::kChecking &&
-         !m_update_status.compare_exchange_weak(old, status)) {
-  }
+  if (!is_manual && m_update_status.load() == UpdateStatus::kChecking)
+    return;
+  m_update_status.store(status);
+  weasel::update_status::Publish(status);
 }
 
 void WeaselTrayIcon::CustomizeMenu(HMENU hMenu) {

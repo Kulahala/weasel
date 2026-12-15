@@ -171,6 +171,7 @@ int WeaselServerApp::Run(bool check_updates) {
     return -1;
   }
   LOG(INFO) << "IPC server window started";
+  weasel::update_status::Publish(weasel::update_status::State::kNotChecked);
 
   std::wstring update_channel{};
   const bool is_testing =
@@ -276,6 +277,7 @@ int WeaselServerApp::Run(bool check_updates) {
 bool WeaselServerApp::CheckForUpdate() {
   if (!tray_icon.BeginUpdateCheck())
     return true;
+  LOG(INFO) << "Manual update check accepted";
   std::wstring channel{};
   const bool is_testing =
       (RegGetStringValue(HKEY_CURRENT_USER, L"Software\\Rime\\Weasel",

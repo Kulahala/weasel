@@ -6,6 +6,31 @@
 #include "LanguageBar.h"
 #include "CandidateList.h"
 #include <WeaselUtility.h>
+#include <WeaselLanguageBarUpdateStatus.h>
+
+static void DecorateLangBarUpdateMenu(HMENU menu, LANGID language) {
+  using namespace weasel::update_status;
+  if (!menu)
+    return;
+  const auto state = Read();
+  const wchar_t* status = Label(state, language);
+  const auto chinese = PRIMARYLANGID(language) == LANG_CHINESE;
+  const auto traditional = language == TEXTSERVICE_LANGID_HANT;
+  std::wstring text = traditional ? L"\u6aa2\u67e5\u7a0b\u5f0f\u66f4\u65b0"
+                      : chinese   ? L"\u68c0\u67e5\u7a0b\u5e8f\u66f4\u65b0"
+                                  : L"Check for program updates";
+  if (status)
+    text += std::wstring(L" (") + status + L")";
+  ModifyMenuW(menu, ID_WEASELTRAY_CHECKUPDATE, MF_BYCOMMAND | MF_STRING,
+              ID_WEASELTRAY_CHECKUPDATE, text.c_str());
+  if (state == State::kAvailable) {
+    InsertMenuW(menu, ID_WEASELTRAY_CHECKUPDATE, MF_BYCOMMAND | MF_STRING,
+                kViewUpdateMenuId,
+                traditional ? L"\u67e5\u770b\u66f4\u65b0"
+                : chinese   ? L"\u67e5\u770b\u66f4\u65b0"
+                            : L"View update");
+  }
+}
 
 static const DWORD LANGBARITEMSINK_COOKIE = 0x42424242;
 
@@ -173,6 +198,7 @@ STDMETHODIMP CLangBarItemButton::OnClick(TfLBIClick click,
         menu = LoadMenuW(g_hInst, MAKEINTRESOURCE(IDR_MENU_POPUP));
       }
       HMENU popupMenu = GetSubMenu(menu, 0);
+      DecorateLangBarUpdateMenu(popupMenu, langid);
       UINT wID = TrackPopupMenuEx(
           popupMenu, TPM_NONOTIFY | TPM_RETURNCMD | TPM_HORPOSANIMATION, pt.x,
           pt.y, hwnd, NULL);
@@ -184,9 +210,15 @@ STDMETHODIMP CLangBarItemButton::OnClick(TfLBIClick click,
 }
 
 STDMETHODIMP CLangBarItemButton::InitMenu(ITfMenu* pMenu) {
-  HMENU menu = LoadMenuW(g_hInst, MAKEINTRESOURCE(IDR_MENU_POPUP));
+  const auto langid = get_language_id();
+  const int resource = langid == TEXTSERVICE_LANGID_HANS   ? IDR_MENU_POPUP_HANS
+                       : langid == TEXTSERVICE_LANGID_HANT ? IDR_MENU_POPUP_HANT
+                                                           : IDR_MENU_POPUP;
+  HMENU menu = LoadMenuW(g_hInst, MAKEINTRESOURCE(resource));
   HMENU popupMenu = GetSubMenu(menu, 0);
-  HMENU2ITfMenu(popupMenu, pMenu);
+  DecorateLangBarUpdateMenu(popupMenu, langid);
+  if (popupMenu)
+    HMENU2ITfMenu(popupMenu, pMenu);
   DestroyMenu(menu);
   return S_OK;
 }
@@ -296,6 +328,29 @@ std::wstring WeaselTSF::_GetRootDir() {
 void WeaselTSF::_HandleLangBarMenuSelect(UINT wID) {
   std::wstring dir{};
   switch (wID) {
+    case 0:
+      break;
+    case weasel::update_status::kViewUpdateMenuId:
+      open(weasel::update_status::kReleasePage);
+      break;
+    case ID_WEASELTRAY_CHECKUPDATE: {
+      ::AllowSetForegroundWindow(ASFW_ANY);
+      if (!m_client.TrayCommand(wID)) {
+        const bool chinese = PRIMARYLANGID(get_language_id()) == LANG_CHINESE;
+        MessageBoxW(_GetFocusedContextWindow(),
+                    chinese
+                        ? L"\u65e0\u6cd5\u5c06\u68c0\u67e5\u8bf7\u6c42"
+                          L"\u53d1\u7ed9\u5c0f\u72fc\u6beb\u670d\u52a1\u3002"
+                          L"\u8bf7\u91cd\u542f\u7b97\u6cd5\u670d\u52a1\u540e"
+                          L"\u91cd\u8bd5\u3002"
+                        : L"Could not request an update check. Restart the "
+                          L"Weasel service and try again.",
+                    chinese ? L"\u68c0\u67e5\u7a0b\u5e8f\u66f4\u65b0"
+                            : L"Check for program updates",
+                    MB_OK | MB_ICONWARNING);
+      }
+      break;
+    }
     case ID_WEASELTRAY_RERUN_SERVICE:
     case ID_WEASELTRAY_INSTALLDIR:
       if (RegGetStringValue(HKEY_LOCAL_MACHINE, GetWeaselRegName(),

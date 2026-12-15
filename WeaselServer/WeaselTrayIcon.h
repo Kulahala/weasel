@@ -6,6 +6,7 @@
 #include <atomic>
 #include <condition_variable>
 #include <WeaselUpdateToast.h>
+#include <WeaselLanguageBarUpdateStatus.h>
 #include <mutex>
 
 #define WM_WEASEL_TRAY_NOTIFY (WEASEL_IPC_LAST_COMMAND + 100)
@@ -62,7 +63,8 @@ class WeaselTrayIcon : public CSystemTray {
     DISABLED,
   };
 
-  static constexpr UINT kViewUpdateMenuId = 40019;
+  static constexpr UINT kViewUpdateMenuId =
+      weasel::update_status::kViewUpdateMenuId;
 
   WeaselTrayIcon(weasel::UI& ui);
 
@@ -91,14 +93,9 @@ class WeaselTrayIcon : public CSystemTray {
   std::wstring m_schema_ascii_icon;
   bool m_disabled;
 
-  enum class UpdateStatus {
-    kNotChecked,
-    kChecking,
-    kAvailable,
-    kLatest,
-    kError
-  };
+  using UpdateStatus = weasel::update_status::State;
   std::atomic<UpdateStatus> m_update_status{UpdateStatus::kNotChecked};
+  std::mutex m_update_status_mutex;
 
   // Guarded by m_state_mutex.
   bool m_refresh_enabled = true;

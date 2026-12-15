@@ -138,8 +138,8 @@ void ClientImpl::FocusOut() {
   _SendMessage(WEASEL_IPC_FOCUS_OUT, 0, session_id);
 }
 
-void ClientImpl::TrayCommand(UINT menuId) {
-  _SendMessage(WEASEL_IPC_TRAY_COMMAND, menuId, session_id);
+bool ClientImpl::TrayCommand(UINT menuId) {
+  return _SendMessage(WEASEL_IPC_TRAY_COMMAND, menuId, session_id) != 0;
 }
 
 void ClientImpl::StartSession() {
@@ -272,8 +272,8 @@ void Client::EndMaintenance() {
   m_pImpl->EndMaintenance();
 }
 
-void Client::TrayCommand(UINT menuId) {
-  m_pImpl->TrayCommand(menuId);
+bool Client::TrayCommand(UINT menuId) {
+  return m_pImpl->TrayCommand(menuId);
 }
 
 bool Client::Echo() {
