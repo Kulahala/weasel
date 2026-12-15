@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <thread>
 #include <WeaselGameUpdateDeferral.h>
+#include <WeaselManualUpdatePolicy.h>
 #include <WeaselPassiveUpdate.h>
 #include <WeaselUpdateToast.h>
 
@@ -325,6 +326,16 @@ void WeaselServerApp::SetupMenuHandlers() {
   m_server.AddMenuHandler(WeaselTrayIcon::kViewUpdateMenuId, [] {
     return open(weasel::update_toast::sender::kReleasePage);
   });
+  m_server.AddMenuHandler(
+      weasel::manual_update::kDownloadUpdateMenuId, [this, dir] {
+        std::wstring args = L"/download-stable-update";
+        for (const auto& game : m_handler->GetUpdateGameNames()) {
+          if (weasel::manual_update::SafeGameExecutable(game))
+            args += L" \"" + game + L"\"";
+        }
+        ::AllowSetForegroundWindow(ASFW_ANY);
+        return execute(dir / L"WeaselDeployer.exe", args);
+      });
   m_server.AddMenuHandler(ID_WEASELTRAY_INSTALLDIR, std::bind(explore, dir));
   m_server.AddMenuHandler(ID_WEASELTRAY_USERCONFIG,
                           std::bind(explore, WeaselUserDataPath()));

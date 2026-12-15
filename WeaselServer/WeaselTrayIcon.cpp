@@ -1,6 +1,7 @@
 ﻿#include "stdafx.h"
 #include "WeaselTrayIcon.h"
 #include <atlstr.h>
+#include <WeaselManualUpdatePolicy.h>
 
 // nasty
 #include <resource.h>
@@ -82,6 +83,11 @@ void WeaselTrayIcon::CustomizeMenu(HMENU hMenu) {
                 MF_BYCOMMAND | MF_STRING, ID_WEASELTRAY_CHECKUPDATE,
                 text.c_str());
     if (update_status == UpdateStatus::kAvailable) {
+      InsertMenuW(update_menu, ID_WEASELTRAY_CHECKUPDATE,
+                  MF_BYCOMMAND | MF_STRING,
+                  weasel::manual_update::kDownloadUpdateMenuId,
+                  chinese ? L"\u4e0b\u8f7d\u6b63\u5f0f\u7248\u66f4\u65b0"
+                          : L"Download stable update");
       InsertMenuW(update_menu, ID_WEASELTRAY_CHECKUPDATE,
                   MF_BYCOMMAND | MF_STRING, kViewUpdateMenuId,
                   chinese ? L"\u67e5\u770b\u66f4\u65b0" : L"View update");

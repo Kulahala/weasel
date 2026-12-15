@@ -7,6 +7,7 @@
 #include "CandidateList.h"
 #include <WeaselUtility.h>
 #include <WeaselLanguageBarUpdateStatus.h>
+#include <WeaselManualUpdatePolicy.h>
 
 static void DecorateLangBarUpdateMenu(HMENU menu, LANGID language) {
   using namespace weasel::update_status;
@@ -24,6 +25,11 @@ static void DecorateLangBarUpdateMenu(HMENU menu, LANGID language) {
   ModifyMenuW(menu, ID_WEASELTRAY_CHECKUPDATE, MF_BYCOMMAND | MF_STRING,
               ID_WEASELTRAY_CHECKUPDATE, text.c_str());
   if (state == State::kAvailable) {
+    InsertMenuW(menu, ID_WEASELTRAY_CHECKUPDATE, MF_BYCOMMAND | MF_STRING,
+                weasel::manual_update::kDownloadUpdateMenuId,
+                traditional ? L"\u4e0b\u8f09\u6b63\u5f0f\u7248\u66f4\u65b0"
+                : chinese   ? L"\u4e0b\u8f7d\u6b63\u5f0f\u7248\u66f4\u65b0"
+                            : L"Download stable update");
     InsertMenuW(menu, ID_WEASELTRAY_CHECKUPDATE, MF_BYCOMMAND | MF_STRING,
                 kViewUpdateMenuId,
                 traditional ? L"\u67e5\u770b\u66f4\u65b0"
@@ -333,6 +339,7 @@ void WeaselTSF::_HandleLangBarMenuSelect(UINT wID) {
     case weasel::update_status::kViewUpdateMenuId:
       open(weasel::update_status::kReleasePage);
       break;
+    case weasel::manual_update::kDownloadUpdateMenuId:
     case ID_WEASELTRAY_CHECKUPDATE: {
       ::AllowSetForegroundWindow(ASFW_ANY);
       if (!m_client.TrayCommand(wID)) {

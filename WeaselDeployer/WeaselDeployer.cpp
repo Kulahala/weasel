@@ -6,6 +6,7 @@
 #include <vector>
 #include "WeaselDeployer.h"
 #include "WeaselUpdateToastIdentityCommand.h"
+#include "WeaselManualUpdate.h"
 #include "Configurator.h"
 #include <ShellScalingApi.h>
 
@@ -116,6 +117,10 @@ static void DetachGuiConsole() {
 }
 
 int wmain(int argc, wchar_t* argv[]) {
+  if (argc >= 2 && IsOption(argv[1], L"/download-stable-update")) {
+    DetachGuiConsole();
+    return weasel::manual_update::Run(argc, argv);
+  }
   if (argc >= 2 && IsUpdateToastIdentityCommand(argv[1])) {
     DetachGuiConsole();
     return argc == 2 ? RunUpdateToastIdentityCommand(argv[1]) : 1;
