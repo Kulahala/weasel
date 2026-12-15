@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Bundle upstream rime-ice (GPLv3) and Weasel presets into output/data."""
 import argparse
+import hashlib
 import os
 import re
 import shutil
@@ -132,6 +133,22 @@ def patch_default_yaml(path):
         f.write(text)
 
 
+def bundle_dictionary_baseline():
+    # Git's Contents API exposes blob IDs. Compute those from the shipped
+    # public tables; normalize the Windows checkout's CRLF to Git's LF.
+    names = ("8105", "base", "ext", "tencent", "others")
+    rows = []
+    for name in names:
+        filename = name + ".dict.yaml"
+        with open(os.path.join(DATA_OUT, "cn_dicts", filename), "rb") as f:
+            content = f.read().replace(b"\r\n", b"\n")
+        blob = f"blob {len(content)}\0".encode("ascii") + content
+        rows.append(f"{filename} {hashlib.sha1(blob).hexdigest()}\n")
+    with open(os.path.join(DATA_OUT, "rime-ice-public-tables.txt"), "w",
+              encoding="ascii", newline="\n") as f:
+        f.writelines(rows)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--src", help="Path to clean iDvel/rime-ice checkout")
@@ -186,6 +203,7 @@ def main():
         )
         patch_default_yaml(os.path.join(DATA_OUT, "default.yaml"))
         bundle_arrow_symbols()
+        bundle_dictionary_baseline()
 
         # Include offline fallback autopair_rules.json in data directory
         rules_src = os.path.join(ROOT, "update", "autopair_rules.json")

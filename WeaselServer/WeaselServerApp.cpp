@@ -160,6 +160,8 @@ class WinSparkleSession {
     ::ReleaseSRWLockExclusive(&g_update_handler_lock);
   }
 
+  bool ready() const { return passive_ != nullptr; }
+
  private:
   weasel_update::SetAutomaticUpdateDeferral defer_ = nullptr;
   weasel_update::SetPassiveResultCallback passive_ = nullptr;
@@ -186,6 +188,8 @@ int WeaselServerApp::Run(bool check_updates) {
   }
   LOG(INFO) << "IPC server window started";
   weasel::update_status::Publish(weasel::update_status::State::kNotChecked);
+  weasel::update_status::Publish(weasel::update_status::State::kNotChecked,
+                                 weasel::update_status::kDictionaryValue);
 
   std::wstring update_channel{};
   const bool is_testing =
@@ -229,13 +233,26 @@ int WeaselServerApp::Run(bool check_updates) {
   const fs::path dir = install_dir();
   const ULONGLONG boot_tick = GetTickCount64();
   m_server.SetPeriodicTimerCallback(
-      60000, [dir, boot_tick, last_webdav_attempt = 0ULL,
+      60000, [dir, boot_tick, ready = update_session->ready(),
+              last_dictionary_attempt = 0ULL, last_webdav_attempt = 0ULL,
               last_rules_attempt = 0ULL]() mutable {
         const ULONGLONG now_tick = GetTickCount64();
         if (now_tick - boot_tick < 30000ULL) {
           return;
         }
         const int64_t now_unix = static_cast<int64_t>(std::time(nullptr));
+        using namespace weasel::update_status;
+        const auto dictionary = Read(kDictionaryValue);
+        if (ready && win_sparkle_get_automatic_check_for_updates() &&
+            dictionary != State::kChecking && dictionary != State::kAvailable &&
+            dictionary != State::kLatest &&
+            (!last_dictionary_attempt ||
+             now_tick - last_dictionary_attempt >= 3600000ULL) &&
+            !DeferAutomaticUpdate()) {
+          last_dictionary_attempt = now_tick;
+          if (!execute(dir / L"WeaselDeployer.exe", L"/check-rime-ice"))
+            Publish(State::kError, kDictionaryValue);
+        }
 
         if (IsWeaselWebDavEnabled()) {
           const int64_t interval_sec =
@@ -336,6 +353,13 @@ void WeaselServerApp::SetupMenuHandlers() {
                           std::bind(open, L"https://rime.im/discuss/"));
   m_server.AddMenuHandler(ID_WEASELTRAY_CHECKUPDATE,
                           [this] { return CheckForUpdate(); });
+  m_server.AddMenuHandler(weasel::update_status::kCheckDictionaryMenuId, [dir] {
+    if (execute(dir / L"WeaselDeployer.exe", L"/check-rime-ice"))
+      return true;
+    weasel::update_status::Publish(weasel::update_status::State::kError,
+                                   weasel::update_status::kDictionaryValue);
+    return false;
+  });
   m_server.AddMenuHandler(WeaselTrayIcon::kViewUpdateMenuId, [] {
     return open(weasel::update_toast::sender::kReleasePage);
   });

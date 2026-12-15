@@ -27,6 +27,7 @@ constexpr Badge SelectBadge(State program, State dictionary) {
 inline constexpr ULONGLONG kCheckingTimeoutMs = 180000;
 inline constexpr ULONGLONG kResultLifetimeMs = 86400000;
 inline constexpr UINT kViewUpdateMenuId = 40019;
+inline constexpr UINT kCheckDictionaryMenuId = 40021;
 inline constexpr wchar_t kReleasePage[] =
     L"https://github.com/Kulahala/weasel/releases/latest";
 
@@ -49,14 +50,14 @@ constexpr State Decode(ULONGLONG value, ULONGLONG now) {
 
 // The server owns this volatile snapshot. The TSF menu can read it without
 // waiting on the server or requiring a separate visible system-tray icon.
-inline void Publish(State state) {
+inline void Publish(State state, const wchar_t* value_name = kValue) {
   HKEY key = nullptr;
   if (RegCreateKeyExW(HKEY_CURRENT_USER, kRuntimeKey, 0, nullptr,
                       REG_OPTION_VOLATILE, KEY_SET_VALUE, nullptr, &key,
                       nullptr) != ERROR_SUCCESS)
     return;
   const ULONGLONG value = Encode(state, GetTickCount64());
-  RegSetValueExW(key, kValue, 0, REG_QWORD,
+  RegSetValueExW(key, value_name, 0, REG_QWORD,
                  reinterpret_cast<const BYTE*>(&value), sizeof(value));
   RegCloseKey(key);
 }

@@ -27,13 +27,15 @@ static void DecorateLangBarUpdateMenu(HMENU menu, LANGID language) {
     text += std::wstring(L" (") + status + L")";
   ModifyMenuW(menu, ID_WEASELTRAY_CHECKUPDATE, MF_BYCOMMAND | MF_STRING,
               ID_WEASELTRAY_CHECKUPDATE, text.c_str());
-  if (Read(kDictionaryValue) == State::kAvailable) {
-    InsertMenuW(menu, ID_WEASELTRAY_CHECKUPDATE,
-                MF_BYCOMMAND | MF_STRING | MF_GRAYED, 0,
-                traditional ? L"\u8a5e\u5eab\u6709\u66f4\u65b0"
-                : chinese   ? L"\u8bcd\u5e93\u6709\u66f4\u65b0"
-                            : L"Dictionary update available");
-  }
+  const auto dictionary_state = Read(kDictionaryValue);
+  std::wstring dictionary_text =
+      traditional ? L"\u6aa2\u67e5\u9727\u51c7\u8a5e\u5eab"
+      : chinese   ? L"\u68c0\u67e5\u96fe\u51c7\u8bcd\u5e93"
+                  : L"Check Rime Ice dictionary";
+  if (const auto* result = Label(dictionary_state, language))
+    dictionary_text += std::wstring(L" (") + result + L")";
+  InsertMenuW(menu, ID_WEASELTRAY_CHECKUPDATE, MF_BYCOMMAND | MF_STRING,
+              kCheckDictionaryMenuId, dictionary_text.c_str());
   if (state == State::kAvailable) {
     InsertMenuW(menu, ID_WEASELTRAY_CHECKUPDATE, MF_BYCOMMAND | MF_STRING,
                 weasel::manual_update::kDownloadUpdateMenuId,
@@ -408,6 +410,11 @@ void WeaselTSF::_HandleLangBarMenuSelect(UINT wID) {
       break;
     case weasel::update_status::kViewUpdateMenuId:
       open(weasel::update_status::kReleasePage);
+      break;
+    case weasel::update_status::kCheckDictionaryMenuId:
+      if (!m_client.TrayCommand(wID))
+        weasel::update_status::Publish(weasel::update_status::State::kError,
+                                       weasel::update_status::kDictionaryValue);
       break;
     case weasel::manual_update::kDownloadUpdateMenuId:
     case ID_WEASELTRAY_CHECKUPDATE: {
