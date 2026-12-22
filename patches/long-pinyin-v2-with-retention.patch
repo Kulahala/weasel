@@ -1,0 +1,180 @@
+--- a/src/rime/algo/long_pinyin_matcher.h
++++ b/src/rime/algo/long_pinyin_matcher.h
+@@ -49,31 +49,38 @@
+     if(raw.size()<10 || raw.size()>64 ||
+        std::any_of(raw.begin(),raw.end(),[](char c){return c<'a'||c>'z';})) return {};
+     const int len=int(raw.size());
+-    std::array<bool,65> head{},tail{};
+-    head[0]=tail[len]=true;
++    constexpr int unreachable = 99;
++    std::array<int,65> head{},tail{};
++    head.fill(unreachable);
++    tail.fill(unreachable);
++    head[0]=tail[len]=0;
+     auto ends=[&](int start,auto fn){
+       for(int p=start,n=0;p<len&&p<start+6;++p) {
+         n=Step(n,raw[p]); if(!n) break;
+         if(nodes_[n].id>=0) fn(p+1);
+       }
+     };
+-    for(int p=0;p<len;++p) if(head[p]) ends(p,[&](int end){head[end]=true;});
+-    if(head[len]) return {}; // don't broaden legal exact paths
+-    for(int p=len-1;p>=0;--p) ends(p,[&](int end){tail[p]=tail[p]||tail[end];});
++    for(int p=0;p<len;++p) if(head[p]<unreachable)
++      ends(p,[&](int end){head[end]=(std::min)(head[end],head[p]+1);});
++    const bool legal = head[len] < unreachable;
++    if(legal && len<16) return {};
++    for(int p=len-1;p>=0;--p)
++      ends(p,[&](int end){tail[p]=(std::min)(tail[p],tail[end]+1);});
+     std::vector<Edge> out;
+-    for(int start=0;start<len;++start) if(head[start]) {
+-      auto follow=[&](int n,int pos,int depth,int cost) {
++    for(int start=0;start<len;++start) if(head[start]<unreachable) {
++      auto follow=[&](int n,int pos,int depth,int cost,bool drop=false) {
+         if(n<0) return;
+         for(;;) {
+-          if(nodes_[n].id>=0 && pos-start>=2 && tail[pos])
+-            out.push_back({start,pos,nodes_[n].id,cost});
++          if(nodes_[n].id>=0 && pos-start>=2 && tail[pos]<unreachable &&
++              (!legal || (drop && depth>=4 && head[start]+1+tail[pos]<head[len])))
++            out.push_back({start,pos,nodes_[n].id,legal?6:cost});
+           if(pos==len||depth==6) break;
+           n=Step(n,raw[pos++]); ++depth; if(!n) break;
+         }
+       };
+       for(int pos=start,n=0,depth=0; depth<=6; ++depth) {
+         if (depth == 6) {
+-          if (pos < len) follow(n,pos+1,depth,3);
++          if (pos < len) follow(n,pos+1,depth,3,true);
+           break;
+         }
+         // Missing raw letter: canonical trie advances, raw doesn't.
+@@ -85,7 +92,7 @@
+         }
+         if(pos==len) break;
+         // Extra raw letter: raw advances, canonical trie doesn't.
+-        follow(n,pos+1,depth,3);
++        follow(n,pos+1,depth,3,true);
+         if(pos+1<len && depth<=4 && raw[pos]!=raw[pos+1]) {
+           const int k=Step(n,raw[pos+1]);
+           if(k) { const int j=Step(k,raw[pos]); if(j) follow(j,pos+2,depth+2,1); }
+@@ -108,7 +115,8 @@
+         return edge.start > pivot || edge.end <= pivot;
+       }),out.end());
+     }
+-    if(out.size()>24) out.resize(24);
++    const size_t max_edges=legal?3:24;
++    if(out.size()>max_edges) out.resize(max_edges);
+     return out;
+   }
+ };
+--- a/src/rime/algo/syllabifier.cc
++++ b/src/rime/algo/syllabifier.cc
+@@ -170,6 +170,7 @@
+             if (lc != long_cost.end()) {
+               props.is_correction = true;
+               props.credibility = kCorrectionCredibility - (lc->second - 1) * 0.25;
++              props.experimental_legal_recovery = lc->second >= 6;
+             } else if (corrector_ && exact_match_syllables.find(m.value) ==
+                                   exact_match_syllables.end()) {
+               props.is_correction = true;
+--- a/src/rime/algo/syllabifier.h
++++ b/src/rime/algo/syllabifier.h
+@@ -26,6 +26,7 @@
+   EdgeProperties() = default;
+   // 切分歧義編碼段的起始位置
+   set<size_t> ambiguous_source_positions;
++  bool experimental_legal_recovery = false;
+ };
+ 
+ using SpellingMap = map<SyllableId, EdgeProperties>;
+--- a/src/rime/gear/script_translator.cc
++++ b/src/rime/gear/script_translator.cc
+@@ -143,7 +143,9 @@
+   void EnrollEntries(map<int, DictEntryList>& entries_by_end_pos,
+                      const an<QueryResult>& query_result);
+   WordGraph PrepareForMakingSentence(Dictionary* dict,
+-                                     UserDictionary* user_dict);
++                                     UserDictionary* user_dict,
++                                     const SyllableGraph* override_graph = nullptr);
++  void ReserveLegalSentence(Dictionary* dict, UserDictionary* user_dict);
+   an<Sentence> MakeSentence(Dictionary* dict, UserDictionary* user_dict);
+   deque<an<Sentence>> MakeSentences(Dictionary* dict,
+                                     UserDictionary* user_dict);
+@@ -555,9 +557,10 @@
+   // make sentences when there is no exact-matching phrase candidate
+   if (has_at_least_two_syllables && !has_reliable_phrase &&
+       !has_reliable_user_phrase) {
+-    if (max_sentences_ > 1)
++    if (max_sentences_ > 1) {
+       sentences_ = MakeSentences(dict, user_dict);
+-    else if (max_sentences_) {
++      ReserveLegalSentence(dict, user_dict);
++    } else if (max_sentences_) {
+       auto sentence = MakeSentence(dict, user_dict);
+       if (sentence)
+         sentences_ = {sentence};
+@@ -757,9 +760,10 @@
+ 
+ WordGraph ScriptTranslation::PrepareForMakingSentence(
+     Dictionary* dict,
+-    UserDictionary* user_dict) {
++    UserDictionary* user_dict,
++    const SyllableGraph* override_graph) {
+   const int kMaxSyllablesForUserPhraseQuery = 5;
+-  const auto& syllable_graph = syllabifier_->syllable_graph();
++  const auto& syllable_graph = override_graph ? *override_graph : syllabifier_->syllable_graph();
+   WordGraph graph;
+   for (const auto& x : syllable_graph.edges) {
+     auto& same_start_pos = graph[x.first];
+@@ -773,6 +777,50 @@
+                                                &translator_->blacklist()));
+   }
+   return graph;
++}
++
++void ScriptTranslation::ReserveLegalSentence(Dictionary* dict,
++                                                UserDictionary* user_dict) {
++  if (sentences_.empty())
++    return;
++  const auto& original = syllabifier_->syllable_graph();
++  bool had_experimental_edge = false;
++  for (const auto& start : original.edges)
++    for (const auto& endpoint : start.second)
++      for (const auto& spelling : endpoint.second)
++        had_experimental_edge |= spelling.second.experimental_legal_recovery;
++  if (!had_experimental_edge)
++    return;
++  // Reuse the existing graph instead of replaying raw input. Give the
++  // canonical path one slot outside the experimental sentence beam.
++  SyllableGraph fallback;
++  fallback.input_length = original.input_length;
++  fallback.interpreted_length = original.interpreted_length;
++  for (const auto& start : original.edges) {
++    for (auto end = start.second.rbegin(); end != start.second.rend(); ++end) {
++      for (const auto& spelling : end->second) {
++        if (!spelling.second.experimental_legal_recovery) {
++          fallback.edges[start.first][end->first].insert(spelling);
++          fallback.indices[start.first][spelling.first].push_back(&spelling.second);
++        }
++      }
++    }
++  }
++  WordGraph graph = PrepareForMakingSentence(dict, user_dict, &fallback);
++  auto sentence = poet_->MakeSentence(graph, fallback.interpreted_length,
++                                       translator_->GetPrecedingText(start_));
++  if (!sentence)
++    return;
++  sentence->Offset(start_);
++  if (sentence->end() != end_of_input_ ||
++      std::any_of(sentences_.begin(), sentences_.end(), [&](const auto& existing) {
++        return existing->text() == sentence->text();
++      }))
++    return;
++  sentence->set_syllabifier(syllabifier_);
++  if (sentences_.size() >= static_cast<size_t>(max_sentences_))
++    sentences_.pop_back();
++  sentences_.insert(std::next(sentences_.begin()), sentence);
+ }
+ 
+ deque<an<Sentence>> ScriptTranslation::MakeSentences(

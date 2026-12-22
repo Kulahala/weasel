@@ -28,6 +28,7 @@ inline constexpr ULONGLONG kCheckingTimeoutMs = 180000;
 inline constexpr ULONGLONG kResultLifetimeMs = 86400000;
 inline constexpr UINT kViewUpdateMenuId = 40019;
 inline constexpr UINT kCheckDictionaryMenuId = 40021;
+inline constexpr UINT kMigrateDictionaryMenuId = 40022;
 inline constexpr wchar_t kReleasePage[] =
     L"https://github.com/Kulahala/weasel/releases/latest";
 

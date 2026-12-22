@@ -1,6 +1,8 @@
 #pragma once
 #include <WeaselLanguageBarUpdateStatus.h>
 #include "WeaselManualUpdate.h"
+#include "WeaselPublicDictionaryNames.h"
+#include "WeaselPublicShadowMigration.h"
 #include <array>
 #include <fstream>
 
@@ -8,18 +10,11 @@ namespace weasel::dictionary_update {
 
 inline constexpr wchar_t kUpstream[] =
     L"https://api.github.com/repos/iDvel/rime-ice/contents/cn_dicts?ref=main";
-inline constexpr std::array<std::string_view, 5> kNames{
-    "8105.dict.yaml", "base.dict.yaml", "ext.dict.yaml", "tencent.dict.yaml",
-    "others.dict.yaml"};
+using public_dictionary::Digests;
+using public_dictionary::IsBlobId;
+using public_dictionary::kNames;
 inline constexpr size_t kMetadataLimit = 65536;
-using Digests = std::array<std::string, kNames.size()>;
 using update_status::State;
-
-inline bool IsBlobId(std::string_view sha) {
-  return sha.size() == 40 && std::all_of(sha.begin(), sha.end(), [](char c) {
-           return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f');
-         });
-}
 
 inline Digests ReadBaseline(std::istream& input) {
   Digests result;
@@ -81,19 +76,31 @@ inline State Check(const std::filesystem::path& manifest) {
   }
 }
 
-inline int Run() {
+inline int Run(const std::filesystem::path& profile) {
   using namespace update_status;
   const manual_update::File check_lock(
       CreateMutexW(nullptr, TRUE, L"Local\\WeaselRimeIceCheckV1"), CloseHandle);
   if (!check_lock || GetLastError() == ERROR_ALREADY_EXISTS)
     return check_lock ? 0 : 1;
   Publish(State::kChecking, kDictionaryValue);
-  wchar_t exe[MAX_PATH]{};
-  const auto length = GetModuleFileNameW(nullptr, exe, _countof(exe));
-  const State result = length && length < _countof(exe)
-                           ? Check(std::filesystem::path(exe).parent_path() /
-                                   L"data" / L"rime-ice-public-tables.txt")
-                           : State::kError;
+  const auto installed = WeaselRimeSharedDataPath();
+  auto result = Check(installed / L"rime-ice-public-tables.txt");
+  // If bundled tables are current, a recognized older profile override can
+  // still make the effective public vocabulary stale. Unknown-origin
+  // profiles produce an error rather than advertising writable updates.
+  if (result == State::kLatest) {
+    try {
+      std::ifstream manifest(installed / L"rime-ice-public-tables.txt");
+      const auto changes = public_dictionary::PlanShadowMigration(
+          installed, profile, ReadBaseline(manifest),
+          public_dictionary::kKnownLegacy);
+      if (std::any_of(changes.begin(), changes.end(),
+                      [](const auto& item) { return item.was_stale; }))
+        result = State::kAvailable;
+    } catch (...) {
+      result = State::kError;
+    }
+  }
   Publish(result, kDictionaryValue);
   return result == State::kError ? 1 : 0;
 }

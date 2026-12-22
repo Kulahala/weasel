@@ -12,6 +12,7 @@ on:
 
 jobs:
   lint:
+    if: github.ref_type == 'tag' || !startsWith(github.event.head_commit.message, 'Release v')
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout last commit
@@ -40,7 +41,7 @@ jobs:
         run: python3 test/TestWeaselReleaseVersion.py
 
   repeat_core:
-    name: Build and test repeat-learning core (${{ matrix.arch }})
+    name: Build and test repeat-learning core (${{ matrix.artifact_arch }})
     needs: lint
     runs-on: windows-2025
     permissions:
@@ -50,9 +51,14 @@ jobs:
       matrix:
         include:
           - arch: x64
+            artifact_arch: x64
             developer_arch: x64
           - arch: x86
+            artifact_arch: x86
             developer_arch: x64_x86
+          - arch: x64
+            artifact_arch: x64-enhanced
+            developer_arch: x64
     steps:
       - name: Checkout trial source
         uses: actions/checkout@v4
@@ -77,24 +83,24 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            ${{ runner.temp }}/repeat-librime-${{ matrix.arch }}/payload
-            ${{ runner.temp }}/repeat-librime-${{ matrix.arch }}/test-inputs
-          key: repeat-librime-v1-${{ runner.os }}-${{ matrix.arch }}-${{ steps.repeat-toolchain.outputs.id }}-${{ hashFiles('.github/scripts/build_repeat_librime.ps1', 'patches/librime-1.18.0-repeat-learning.patch') }}
+            ${{ runner.temp }}/repeat-librime-${{ matrix.artifact_arch }}/payload
+            ${{ runner.temp }}/repeat-librime-${{ matrix.artifact_arch }}/test-inputs
+          key: repeat-librime-v2-${{ runner.os }}-${{ matrix.artifact_arch }}-${{ steps.repeat-toolchain.outputs.id }}-${{ hashFiles('.github/scripts/build_repeat_librime.ps1', '.github/scripts/prepare_ime_ort_assets.ps1', 'patches/*.patch', 'third_party/librime-ime-ort/**', 'third_party/ime-ort-model/**') }}
 
       - name: Build or reuse Rime and execute the real DLL regression
         shell: pwsh
         env:
           RIME_CACHE_HIT: ${{ steps.repeat-core-cache.outputs.cache-hit }}
         run: |
-          .\.github\scripts\build_repeat_librime.ps1 -Arch "${{ matrix.arch }}" -BuildRoot (Join-Path $env:RUNNER_TEMP "repeat-librime-${{ matrix.arch }}") -ReuseArtifacts:($env:RIME_CACHE_HIT -eq 'true')
+          .\.github\scripts\build_repeat_librime.ps1 -Arch "${{ matrix.arch }}" -BuildRoot (Join-Path $env:RUNNER_TEMP "repeat-librime-${{ matrix.artifact_arch }}") -ReuseArtifacts:($env:RIME_CACHE_HIT -eq 'true') -Enhanced:('${{ matrix.artifact_arch }}' -eq 'x64-enhanced')
         # Windows 2025 matches the official 1.18.0 MSVC dependency build.
         timeout-minutes: 35
 
       - name: Upload the verified core to downstream builds
         uses: actions/upload-artifact@v4
         with:
-          name: repeat-librime-${{ matrix.arch }}
-          path: ${{ runner.temp }}/repeat-librime-${{ matrix.arch }}/payload/
+          name: repeat-librime-${{ matrix.artifact_arch }}
+          path: ${{ runner.temp }}/repeat-librime-${{ matrix.artifact_arch }}/payload/
           if-no-files-found: error
 
   build:
@@ -241,6 +247,12 @@ jobs:
           name: repeat-librime-x86
           path: repeat-core-x86
 
+      - name: Download separately tested native AMD64 Rime engine and assets
+        uses: actions/download-artifact@v4
+        with:
+          name: repeat-librime-x64-enhanced
+          path: repeat-core-amd64-enhanced
+
       - name: Install tested Rime files
         shell: pwsh
         run: |
@@ -266,8 +278,36 @@ jobs:
           .\build.bat data opencc
           $iceDir = Join-Path $env:RUNNER_TEMP "rime-ice"
           if (Test-Path $iceDir) { Remove-Item -Recurse -Force $iceDir }
-          git clone --depth 1 https://github.com/iDvel/rime-ice.git $iceDir
+          $iceCommit = 'a324536f15d62f0f46315c4ee93f58d01d294342'
+          git init -q $iceDir
+          git -C $iceDir fetch --depth 1 https://github.com/iDvel/rime-ice.git $iceCommit
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git -C $iceDir checkout -q --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C $iceDir rev-parse HEAD) -ne $iceCommit) { throw 'Unexpected Rime Ice commit' }
           python .\presets\bundle_rime_ice.py --src $iceDir
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python .\presets\stage_ime_ort_amd64.py --schema .\output\data\rime_ice.schema.yaml --assets .\repeat-core-amd64-enhanced\ime-ort-assets --engine .\repeat-core-amd64-enhanced\lib\rime.dll --destination .\output\ime-enhanced
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise the staged AMD64 engine with a pristine user profile
+        if: matrix.variant == 'msbuild'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $probe = Join-Path $env:RUNNER_TEMP 'weasel-enhanced-probe.exe'
+          cl.exe /nologo /std:c++17 /utf-8 /EHsc /DRIME_IMPORTS /Iinclude "/Fe:$probe" .\test\TestWeaselEnhancedEngine.cpp /link /LIBPATH:lib64 rime.lib
+          python .\test\TestWeaselEnhancedEngine.py --probe $probe --data .\output\data --enhanced .\output\ime-enhanced
+
+      - name: Exercise installer profile migration and Emoji learning
+        if: matrix.variant == 'msbuild'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $probe = Join-Path $env:RUNNER_TEMP 'weasel-emoji-probe.exe'
+          cl.exe /nologo /std:c++17 /utf-8 /EHsc /DRIME_IMPORTS /Iinclude "/Fe:$probe" .\test\TestWeaselEmojiLearning.cpp /link /LIBPATH:lib64 rime.lib
+          python .\test\TestWeaselEmojiLearning.py --probe $probe --data .\output\data --enhanced .\output\ime-enhanced
 
       - name: Setup xmake
         if: matrix.variant == 'xmake'
@@ -285,6 +325,17 @@ jobs:
           } else {
             .\xbuild.bat arm64 installer
           }
+
+      - name: Test public dictionary generation transactions
+        if: matrix.variant == 'msbuild'
+        shell: pwsh
+        run: |
+          $fixture = Join-Path $env:RUNNER_TEMP 'public-dictionary-transaction'
+          $exe = "$fixture.exe"
+          cl.exe /nologo /std:c++17 /EHsc /utf-8 /W4 /IWeaselDeployer "/Fe:$exe" test/public-dictionary-core-test.cpp /link bcrypt.lib
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $exe $fixture
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Test emoji and plain arrow candidate rendering
         if: matrix.variant == 'msbuild'
@@ -392,7 +443,7 @@ jobs:
             .\output\archives\debug_symbols.7z
 
       - name: Create Nightly release
-        if: ${{ github.repository == 'Kulahala/weasel' && github.ref == 'refs/heads/master' && matrix.variant == 'msbuild' }}
+        if: ${{ github.repository == 'Kulahala/weasel' && github.ref == 'refs/heads/master' && matrix.variant == 'msbuild' && !startsWith(github.event.head_commit.message, 'Release v') }}
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -450,5 +501,15 @@ jobs:
             echo "Expected stable assets missing for $GITHUB_REF_NAME" >&2
             exit 1
           }
-          gh release create "$GITHUB_REF_NAME" "$installer" "$symbols" \
-            --verify-tag --latest --title "$GITHUB_REF_NAME" --notes-file release-notes.md
+          if gh release view "$GITHUB_REF_NAME" --json tagName,isDraft,isPrerelease >/dev/null 2>&1; then
+            echo "Release already exists; appcast publication will validate its stable installer."
+          else
+            gh release create "$GITHUB_REF_NAME" "$installer" "$symbols" \
+              --verify-tag --latest --title "$GITHUB_REF_NAME" --notes-file release-notes.md
+          fi
+
+      - name: Publish stable update metadata
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/publish_appcast.py --repo "$GITHUB_REPOSITORY" --tag "$GITHUB_REF_NAME"

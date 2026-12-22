@@ -156,14 +156,17 @@ void ClientImpl::EndSession() {
   session_id = 0;
 }
 
-void ClientImpl::StartMaintenance() {
-  _SendMessage(WEASEL_IPC_START_MAINTENANCE, 0, 0);
+bool ClientImpl::StartMaintenance(bool defer_for_game) {
+  const auto result =
+      _SendMessage(WEASEL_IPC_START_MAINTENANCE, defer_for_game ? 1 : 0, 0);
   session_id = 0;
+  return result == 1;
 }
 
-void ClientImpl::EndMaintenance() {
-  _SendMessage(WEASEL_IPC_END_MAINTENANCE, 0, 0);
+bool ClientImpl::EndMaintenance() {
+  const auto result = _SendMessage(WEASEL_IPC_END_MAINTENANCE, 0, 0);
   session_id = 0;
+  return result == 1;
 }
 
 bool ClientImpl::Echo() {
@@ -264,12 +267,12 @@ void Client::EndSession() {
   m_pImpl->EndSession();
 }
 
-void Client::StartMaintenance() {
-  m_pImpl->StartMaintenance();
+bool Client::StartMaintenance(bool defer_for_game) {
+  return m_pImpl->StartMaintenance(defer_for_game);
 }
 
-void Client::EndMaintenance() {
-  m_pImpl->EndMaintenance();
+bool Client::EndMaintenance() {
+  return m_pImpl->EndMaintenance();
 }
 
 bool Client::TrayCommand(UINT menuId) {

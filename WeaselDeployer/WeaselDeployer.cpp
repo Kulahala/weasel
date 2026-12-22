@@ -8,6 +8,7 @@
 #include "WeaselUpdateToastIdentityCommand.h"
 #include "WeaselManualUpdate.h"
 #include "WeaselDictionaryUpdate.h"
+#include "WeaselPublicDictionaryCommand.h"
 #include "Configurator.h"
 #include <ShellScalingApi.h>
 
@@ -118,9 +119,13 @@ static void DetachGuiConsole() {
 }
 
 int wmain(int argc, wchar_t* argv[]) {
+  if (argc == 2 && IsOption(argv[1], L"/migrate-rime-ice")) {
+    DetachGuiConsole();
+    return weasel::dictionary_update::RunPublicDictionaryManual();
+  }
   if (argc == 2 && IsOption(argv[1], L"/check-rime-ice")) {
     DetachGuiConsole();
-    return weasel::dictionary_update::Run();
+    return weasel::dictionary_update::Run(WeaselUserDataPath());
   }
   if (argc >= 2 && IsOption(argv[1], L"/download-stable-update")) {
     DetachGuiConsole();

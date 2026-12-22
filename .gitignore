@@ -63,4 +63,6 @@ test/*/x64/
 build_local.py
 include/afxres.h
 __pycache__/
-*.pyc
+*.pyc/output/ime-enhanced/
+/output/Verify-Install.ps1
+/output/verify-payload-hashes.json

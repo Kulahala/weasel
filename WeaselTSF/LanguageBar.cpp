@@ -36,6 +36,11 @@ static void DecorateLangBarUpdateMenu(HMENU menu, LANGID language) {
     dictionary_text += std::wstring(L" (") + result + L")";
   InsertMenuW(menu, ID_WEASELTRAY_CHECKUPDATE, MF_BYCOMMAND | MF_STRING,
               kCheckDictionaryMenuId, dictionary_text.c_str());
+  InsertMenuW(menu, ID_WEASELTRAY_CHECKUPDATE, MF_BYCOMMAND | MF_STRING,
+              kMigrateDictionaryMenuId,
+              chinese ? L"\u66f4\u65b0\u5df2\u8bc6\u522b\u7684\u65e7\u516c"
+                        L"\u5171\u8bcd\u5e93"
+                      : L"Update Rime Ice public dictionaries");
   if (state == State::kAvailable) {
     InsertMenuW(menu, ID_WEASELTRAY_CHECKUPDATE, MF_BYCOMMAND | MF_STRING,
                 weasel::manual_update::kDownloadUpdateMenuId,
@@ -410,6 +415,9 @@ void WeaselTSF::_HandleLangBarMenuSelect(UINT wID) {
       break;
     case weasel::update_status::kViewUpdateMenuId:
       open(weasel::update_status::kReleasePage);
+      break;
+    case weasel::update_status::kMigrateDictionaryMenuId:
+      m_client.TrayCommand(wID);
       break;
     case weasel::update_status::kCheckDictionaryMenuId:
       if (!m_client.TrayCommand(wID))

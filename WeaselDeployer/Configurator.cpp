@@ -69,11 +69,15 @@ Configurator::Configurator() {
 
 void Configurator::Initialize() {
   RIME_STRUCT(RimeTraits, weasel_traits);
-  std::string shared_dir = wtou8(WeaselSharedDataPath().wstring());
+  std::string shared_dir = wtou8(WeaselRimeSharedDataPath().wstring());
   std::string user_dir = wtou8(WeaselUserDataPath().wstring());
   weasel_traits.shared_data_dir = shared_dir.c_str();
   weasel_traits.user_data_dir = user_dir.c_str();
   weasel_traits.prebuilt_data_dir = weasel_traits.shared_data_dir;
+  const auto active = WeaselRimeSharedDataPath();
+  const auto generation_build = wtou8((active / "profile-build").wstring());
+  if (active != WeaselSharedDataPath())
+    weasel_traits.staging_dir = generation_build.c_str();
   std::string distribution_name = wtou8(get_weasel_ime_name());
   weasel_traits.distribution_name = distribution_name.c_str();
   weasel_traits.distribution_code_name = WEASEL_CODE_NAME;

@@ -81,6 +81,7 @@ struct RequestHandler {
   virtual void FocusIn(DWORD param, DWORD session_id) {}
   virtual void FocusOut(DWORD param, DWORD session_id) {}
   virtual void UpdateInputPosition(RECT const& rc, DWORD session_id) {}
+  virtual bool BlocksUpdateMaintenance() { return false; }
   virtual void StartMaintenance() {}
   virtual void EndMaintenance() {}
   virtual void SetOption(DWORD session_id, const std::string& opt, bool val) {}
@@ -119,9 +120,9 @@ class Client {
   // 結束會話
   void EndSession();
   // 進入維護模式
-  void StartMaintenance();
+  bool StartMaintenance(bool defer_for_game = false);
   // 退出維護模式
-  void EndMaintenance();
+  bool EndMaintenance();
   // 测试连接
   bool Echo();
   // 请求服务处理按键消息

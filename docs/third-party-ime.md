@@ -1,0 +1,9 @@
+# Third-party components and redistribution
+
+- Weasel (Rime Windows frontend): GPLv3, upstream https://github.com/rime/weasel; modifications and build recipes in this repository.
+- librime: BSD 3-Clause, upstream https://github.com/rime/librime, pinned source and patches under .github/scripts and patches. Embedded Lua, octagram and prediction plugins retain their upstream licenses; pins are documented in the core build recipe. ONNX filter is distributed with its source and build scripts.
+- Rime Ice: GPLv3, upstream https://github.com/iDvel/rime-ice, pinned baseline a324536f15d62f0f46315c4ee93f58d01d294342. The Emoji dictionary and exact-code list are derived from the public tables; public source, generator and license reside in presets/emoji-update. The updater verifies the five allowlisted public table blobs and never publishes personal dictionaries.
+- The 25M cached v2 original reranking model: https://github.com/metasequoiaime/chinese-ime-lm/releases/tag/rerank-v2 and https://huggingface.co/msime/pinyin-ime-keystroke-reranker-25M (Apache-2.0). Model weights remain unchanged; original LICENSE, NOTICE, model.json and vocabulary are bundled, including training-data attribution in model metadata. The model runs locally on the CPU and is installed only on native AMD64. The model is a candidate reranker, not a general text generator.
+- Microsoft ONNX Runtime (MIT): https://github.com/microsoft/onnxruntime . Runtime LICENSE and ThirdPartyNotices included alongside the DLL. All binary/model download sources and SHA-256 pins are maintained by the reproducible core build script.
+
+The original notices and copyright attributions remain in the redistributed files. No learned vocabulary, private user data, account tokens, or WebDAV settings are included. See repository LICENSE.txt for the frontend's license and the release build sources for the corresponding modified code. No endorsement by upstream authors is implied.

@@ -7,6 +7,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".github" / "scripts"))
+from publish_appcast import updated_feed  # noqa: E402
 from weasel_release import notes_for_version, version_from_tag  # noqa: E402
 
 
@@ -29,6 +30,19 @@ class WeaselReleaseVersionTest(unittest.TestCase):
         self.assertEqual(notes_for_version(changelog, "0.17.5"), "## New\n")
         self.assertEqual(notes_for_version(changelog, "0.17.4"), "## Old\n")
         self.assertIn("weasel-0.17.6.0-installer.exe", notes_for_version(changelog, "0.17.6"))
+
+    def test_published_appcast_tracks_exact_stable_asset_and_refuses_downgrade(self):
+        source = b'<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle"><channel><title>Fixture</title><item><enclosure sparkle:version="0.17.7"/></item></channel></rss>'
+        rec = {"tagName": "v0.17.8", "isDraft": False, "isPrerelease": False,
+               "publishedAt": "2026-12-22T09:00:00Z",
+               "assets": [{"name": "weasel-0.17.8.0-installer.exe", "size": 53628115}]}
+        new = updated_feed(source, "Kulahala/weasel", "v0.17.8", rec)
+        self.assertIn(b"v0.17.8/weasel-0.17.8.0-installer.exe", new)
+        self.assertIn(b'length="53628115"', new)
+        rec["tagName"] = "v0.17.7"
+        rec["assets"][0]["name"] = "weasel-0.17.7.0-installer.exe"
+        with self.assertRaises(ValueError):
+            updated_feed(new, "Kulahala/weasel", "v0.17.7", rec)
 
     def test_cli_sets_same_version_for_both_builders(self):
         with tempfile.TemporaryDirectory() as directory:

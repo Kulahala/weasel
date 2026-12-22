@@ -204,6 +204,8 @@ def main():
         patch_default_yaml(os.path.join(DATA_OUT, "default.yaml"))
         bundle_arrow_symbols()
         bundle_dictionary_baseline()
+        copy_tree_contents(os.path.join(ROOT, 'presets', 'emoji-update'),
+                           os.path.join(DATA_OUT, 'emoji-update'))
 
         # Include offline fallback autopair_rules.json in data directory
         rules_src = os.path.join(ROOT, "update", "autopair_rules.json")

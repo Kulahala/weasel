@@ -1,0 +1,10 @@
+schema:
+  schema_id: emoji_dynamic
+  name: Emoji Dynamic
+  version: "2026-12-22"
+translator:
+  dictionary: emoji_dynamic
+  prism: emoji_dynamic
+speller:
+  alphabet: abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ
+  delimiter: " '"

@@ -353,6 +353,12 @@ void WeaselServerApp::SetupMenuHandlers() {
                           std::bind(open, L"https://rime.im/discuss/"));
   m_server.AddMenuHandler(ID_WEASELTRAY_CHECKUPDATE,
                           [this] { return CheckForUpdate(); });
+  m_server.AddMenuHandler(
+      weasel::update_status::kMigrateDictionaryMenuId, [dir] {
+        if (DeferAutomaticUpdate())
+          return false;
+        return execute(dir / L"WeaselDeployer.exe", L"/migrate-rime-ice");
+      });
   m_server.AddMenuHandler(weasel::update_status::kCheckDictionaryMenuId, [dir] {
     if (execute(dir / L"WeaselDeployer.exe", L"/check-rime-ice"))
       return true;

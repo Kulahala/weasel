@@ -183,12 +183,12 @@ call_uninstaller:
   Delete  "$R1\data\*.*"
   Delete  "$R1\*.*"
   RMDir   /r "$R1\data"
+  RMDir   /r "$R1\ime-ort-runtime"
   RMDir   "$R1"
   SetShellVarContext all
   Delete  "$SMPROGRAMS\$(DISPLAYNAME)\*.*"
   RMDir  "$SMPROGRAMS\$(DISPLAYNAME)"
-  ; Prompt reboot
-  SetRebootFlag true
+  ; Old renamed TSF files can be cleaned up during a natural reboot.
   Sleep 800
 
 done:
@@ -217,7 +217,7 @@ Section "Weasel"
     ExecWait '"$INSTDIR\WeaselServer.exe" /quit'
   ${EndIf}
 
-  SetOverwrite try
+  SetOverwrite on
   ; Set output path to the installation directory.
   SetOutPath $INSTDIR
 
@@ -259,7 +259,11 @@ program_files:
     ${ElseIf} ${IsNativeAMD64}
       File "WeaselDeployer.exe"
       File "WeaselServer.exe"
-      File "rime.dll"
+      !if /FileExists "ime-enhanced\rime.dll"
+        File /oname=rime.dll "ime-enhanced\rime.dll"
+      !else
+        File "rime.dll"
+      !endif
       File "WinSparkle.dll"
     ${Else}
       File "Win32\WeaselDeployer.exe"
@@ -272,7 +276,11 @@ program_files:
     ${If} ${IsNativeAMD64}
       File "WeaselDeployer.exe"
       File "WeaselServer.exe"
-      File "rime.dll"
+      !if /FileExists "ime-enhanced\rime.dll"
+        File /oname=rime.dll "ime-enhanced\rime.dll"
+      !else
+        File "rime.dll"
+      !endif
       File "WinSparkle.dll"
     ${Else}
       File "Win32\WeaselDeployer.exe"
@@ -286,7 +294,21 @@ program_files:
   File "WeaselLanguageProfile.ps1"
   ; shared data files (including opencc, cn_dicts, en_dicts, lua, presets)
   SetOutPath $INSTDIR\data
-  File /r "data\*.*"
+  !if /FileExists "ime-enhanced\rime.dll"
+    File /r /x rime_ice.schema.yaml "data\*.*"
+    ${If} ${IsNativeAMD64}
+      File /oname=rime_ice.schema.yaml "ime-enhanced\rime_ice.schema.yaml"
+      SetOutPath $INSTDIR\data\ime-ort-model
+      File /r "ime-enhanced\ime-ort-model\*.*"
+      SetOutPath $INSTDIR\ime-ort-runtime
+      File /r "ime-enhanced\ime-ort-runtime\*.*"
+    ${Else}
+      SetOutPath $INSTDIR\data
+      File "data\rime_ice.schema.yaml"
+    ${EndIf}
+  !else
+    File /r "data\*.*"
+  !endif
 
   SetOutPath $INSTDIR
 
@@ -301,7 +323,51 @@ program_files:
   IfErrors +2 0
   StrCpy $R2 "/t"
 
-  ExecWait '"$INSTDIR\WeaselSetup.exe" $R2'
+  ; Validate critical payload bytes before registration; never accept a silently skipped DLL.
+  StrCpy $R6 "x86"
+  ${If} ${IsNativeAMD64}
+    StrCpy $R6 "amd64"
+  ${ElseIf} ${IsNativeARM64}
+    StrCpy $R6 "arm64"
+  ${EndIf}
+  InitPluginsDir
+  SetOutPath $PLUGINSDIR
+  File "Verify-Install.ps1"
+  File "verify-payload-hashes.json"
+  SetOutPath $INSTDIR
+  ClearErrors
+  ExecWait '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$PLUGINSDIR\Verify-Install.ps1" -InstallRoot "$INSTDIR" -Architecture "$R6" -Stage Payload' $R5
+  IfErrors ime_install_failed
+  StrCmp $R5 0 0 ime_install_failed
+  ClearErrors
+  ExecWait '"$INSTDIR\WeaselSetup.exe" $R2' $R5
+  IfErrors ime_install_failed
+  StrCmp $R5 3010 ime_setup_needs_reboot
+  StrCmp $R5 0 0 ime_install_failed
+  ClearErrors
+  ExecWait '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$PLUGINSDIR\Verify-Install.ps1" -InstallRoot "$INSTDIR" -Architecture "$R6" -Stage Registered' $R5
+  IfErrors ime_install_failed
+  StrCmp $R5 0 ime_setup_checked ime_install_failed
+  ime_setup_needs_reboot:
+  SetRebootFlag true
+  GoTo ime_setup_checked
+  ime_install_failed:
+  MessageBox MB_ICONEXCLAMATION|MB_OK "Weasel files or registration could not be verified. Close applications using the IME and run the installer again. If files remain locked, restart Windows before retrying." /SD IDOK
+  SetErrorLevel 1
+  Abort "Weasel upgrade did not complete."
+  ime_setup_checked:
+
+  ; Apply the tested user-profile migration before the normal deployment.
+  DetailPrint "Applying Emoji dynamic learning configuration..."
+  ClearErrors
+  ExecWait '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$INSTDIR\data\emoji-update\Apply.ps1" -InstallRoot "$INSTDIR"' $R3
+  IfErrors emoji_config_failed
+  StrCmp $R3 0 emoji_config_done
+  emoji_config_failed:
+  MessageBox MB_ICONEXCLAMATION|MB_OK "Emoji configuration could not be migrated. The IME was installed. Run data\emoji-update\Apply.cmd or inspect your custom configuration before redeploying." /SD IDOK
+  emoji_config_done:
+
+
 
   ; Write the uninstall keys for Windows
   WriteRegStr HKLM "${REG_UNINST_KEY}" "DisplayName" "$(DISPLAYNAME)"
@@ -332,9 +398,7 @@ program_files:
   ${Endif}
   ; Write autorun key
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Run" "WeaselServer" "$INSTDIR\WeaselServer.exe"
-  ; Prompt reboot
-  StrCmp $0 "Upgrade" 0 +2
-  SetRebootFlag true
+  ; Preserve a genuine reboot flag, rather than requiring reboot for every upgrade.
 
 SectionEnd
 
@@ -404,6 +468,7 @@ Section "Uninstall"
   Delete  "$INSTDIR\data\*.*"
   Delete  "$INSTDIR\*.*"
   RMDir   /r "$INSTDIR\data"
+  RMDir   /r "$INSTDIR\ime-ort-runtime"
   RMDir   "$INSTDIR"
   SetShellVarContext all
   Delete  "$SMPROGRAMS\$(DISPLAYNAME)\*.*"

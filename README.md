@@ -21,11 +21,17 @@
 > - **公共補全規則熱更新（默認關閉）**：同一設置面板支持可選開啓 GitHub 規則清單熱同步（需可訪問 GitHub），免重裝同步新增軟件排除名單與配對規則（個人 `app_options` 永遠優先）。
 > - **獨立檢查更新源**：更新檢查通道指向本倉庫 `Kulahala/weasel`，避免用戶點擊“檢查新版本”時誤下載官方包覆蓋定制功能。
 > - **開箱內置霧凇拼音與單字調頻優化**：安裝包整合了開源 [霧凇拼音（rime-ice）](https://github.com/iDvel/rime-ice) 詞庫與 `single_char_han_first` 單字母中文優先調頻濾鏡，兩者均依 GNU GPLv3 協議集成。
+> - **v0.17.8 输入改进**：原生 x64 本地 25M 缓存模型、长句拼音纠错、Emoji 独立动态调频，并提供可手动更新的雾凇公共词库。模型离线运行；不可用时回退原排序。词库更新保留个人调频和私人词库。
+> - **安装体验**：移除无条件重启提示；实际需要时仍提示。
 
 您可能還需要 RIME 用於其他操作系統的發行版：
 
   * ibus-rime、fcitx5-rime 或 fcitx-rime 用於 Linux
   * 【鼠鬚管】用於 macOS （64位）
+
+
+第三方组件与许可：本分支及其修改遵循 GPLv3。雾凇拼音、动态 Emoji 公共字典来源于 [iDvel/rime-ice](https://github.com/iDvel/rime-ice)（GPLv3）；本地候选重排使用 [chinese-ime-lm](https://github.com/metasequoiaime/chinese-ime-lm) 的原始 25M cached v2 模型（Apache-2.0），其 LICENSE、NOTICE、model.json、训练语料署名与模型元数据随安装包保留。ONNX Runtime 遵循 MIT，包含其 ThirdPartyNotices。librime 使用 BSD-3-Clause；本仓库保留完整修改补丁、固定来源和构建步骤。详见 [公共词库说明](docs/public-dictionary-release.md) 及 [第三方组件与模型说明](docs/third-party-ime.md)。
+
 
 安裝輸入法
 ----------

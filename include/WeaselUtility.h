@@ -35,6 +35,9 @@ inline std::wstring getUsername() {
 
 // data directories
 std::filesystem::path WeaselSharedDataPath();
+std::filesystem::path WeaselRimeSharedDataPath();
+std::filesystem::path WeaselPublicShadowJournalRoot();
+bool WeaselHasPendingPublicShadowTransaction();
 std::filesystem::path WeaselUserDataPath();
 inline fs::path WeaselLogPath() {
   WCHAR _path[MAX_PATH] = {0};

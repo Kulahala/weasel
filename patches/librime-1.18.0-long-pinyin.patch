@@ -1,0 +1,689 @@
+--- a/src/rime/gear/script_translator.h
++++ b/src/rime/gear/script_translator.h
+@@ -29,6 +29,7 @@
+                          public Memory,
+                          public TranslatorOptions {
+  public:
++  bool enable_long_correction() const { return enable_long_correction_; }
+   ScriptTranslator(const Ticket& ticket);
+ 
+   virtual an<Translation> Query(const string& input,
+@@ -68,6 +69,7 @@
+   int core_word_length_ = 0;
+   bool always_show_comments_ = false;
+   bool enable_correction_ = false;
++  bool enable_long_correction_ = false;
+   bool enable_word_completion_ = false;
+   the<Projection> canonicalizer_;
+   the<Corrector> corrector_;
+--- a/src/rime/gear/script_translator.cc
++++ b/src/rime/gear/script_translator.cc
+@@ -91,6 +91,7 @@
+     if (corrector) {
+       syllabifier_.EnableCorrection(corrector);
+     }
++    syllabifier_.EnableLongCorrection(translator->enable_long_correction());
+   }
+ 
+   virtual Spans Syllabify(const Phrase* phrase);
+@@ -127,7 +128,7 @@
+             New<ScriptSyllabifier>(translator, corrector, input, start)),
+         max_sentences_(max_sentences),
+         sentence_cutoff_threshold_(sentence_cutoff_threshold),
+-        enable_correction_(corrector) {
++        enable_correction_(corrector || translator->enable_long_correction()) {
+     set_exhausted(true);
+   }
+   bool Evaluate(Dictionary* dict, UserDictionary* user_dict);
+@@ -191,6 +192,7 @@
+     config->GetBool(name_space_ + "/always_show_comments",
+                     &always_show_comments_);
+     config->GetBool(name_space_ + "/enable_correction", &enable_correction_);
++    config->GetBool(name_space_ + "/enable_long_correction", &enable_long_correction_);
+     if (!config->GetBool(name_space_ + "/enable_word_completion",
+                          &enable_word_completion_)) {
+       enable_word_completion_ = enable_completion_;
+--- a/src/rime/algo/syllabifier.h
++++ b/src/rime/algo/syllabifier.h
+@@ -61,6 +61,7 @@
+                                   Prism& prism,
+                                   SyllableGraph* graph);
+   RIME_DLL void EnableCorrection(Corrector* corrector);
++  void EnableLongCorrection(bool enabled) { enable_long_correction_ = enabled; }
+ 
+  protected:
+   void CheckOverlappedSpellings(SyllableGraph* graph, size_t start, size_t end);
+@@ -71,6 +72,7 @@
+   bool strict_spelling_ = false;
+   Projection* canonicalizer_ = nullptr;
+   Corrector* corrector_ = nullptr;
++  bool enable_long_correction_ = false;
+ };
+ 
+ }  // namespace rime
+--- a/src/rime/algo/syllabifier.cc
++++ b/src/rime/algo/syllabifier.cc
+@@ -13,6 +13,7 @@
+ #include <rime/dict/corrector.h>
+ #include <rime/dict/prism.h>
+ #include "syllabifier.h"
++#include "long_pinyin_matcher.h"
+ 
+ namespace rime {
+ using namespace corrector;
+@@ -33,6 +34,15 @@
+                                     SyllableGraph* graph) {
+   if (input.empty())
+     return 0;
++
++  static const auto matcher = [] {
++    pinyin_trial::Matcher result;
++    for (size_t i = 0; i < std::size(pinyin_trial::kSyllables); ++i)
++      result.Add(pinyin_trial::kSyllables[i], static_cast<int>(i));
++    return result;
++  }();
++  const auto long_corrections = enable_long_correction_ && !canonicalizer_ ?
++      matcher.Search(input) : std::vector<pinyin_trial::Edge>{};
+ 
+   size_t farthest = 0;
+   VertexQueue queue;
+@@ -103,6 +113,23 @@
+           }
+         }
+       }
++    }
++
++    // Keep added edges separate from native ID-only bookkeeping.
++    map<pair<int, size_t>, int> long_cost;
++    for (const auto& edge : long_corrections) {
++      if (static_cast<size_t>(edge.start) != begin_pos)
++        continue;
++      int id = -1;
++      if (!prism.GetValue(pinyin_trial::kSyllables[edge.id], &id))
++        continue;
++      const size_t len = static_cast<size_t>(edge.end - edge.start);
++      if (std::any_of(matches.begin(), matches.end(), [=](const auto& m) {
++            return m.value == id && m.length == len;
++          }))
++        continue;
++      matches.push_back({id, len});
++      long_cost.emplace(std::make_pair(id, len), edge.cost);
+     }
+ 
+     size_t leading_gap = begin_pos - current_pos;
+@@ -127,6 +154,12 @@
+         while (!accessor.exhausted()) {
+           SyllableId syllable_id = accessor.syllable_id();
+           EdgeProperties props(accessor.properties());
++          const auto lc = long_cost.find(std::make_pair(m.value, m.length));
++          if (lc != long_cost.end() &&
++              (props.type != kNormalSpelling || props.is_correction)) {
++            accessor.Next();
++            continue;
++          }
+           if (strict_spelling_ && matches_input &&
+               props.type != kNormalSpelling) {
+             // disqualify fuzzy spelling or abbreviation as single word
+@@ -134,7 +167,10 @@
+             props.end_pos = end_pos;
+             // add a syllable with properties to the edge's
+             // spelling-to-syllable map
+-            if (corrector_ && exact_match_syllables.find(m.value) ==
++            if (lc != long_cost.end()) {
++              props.is_correction = true;
++              props.credibility = kCorrectionCredibility - (lc->second - 1) * 0.25;
++            } else if (corrector_ && exact_match_syllables.find(m.value) ==
+                                   exact_match_syllables.end()) {
+               props.is_correction = true;
+               props.credibility = kCorrectionCredibility;
+@@ -143,7 +179,11 @@
+             if (it == spellings.end()) {
+               spellings.insert({syllable_id, props});
+             } else {
+-              it->second.type = (std::min)(it->second.type, props.type);
++              if (!long_corrections.empty() && it->second.is_correction && !props.is_correction) {
++                it->second = props;
++              } else if (lc == long_cost.end()) {
++                it->second.type = (std::min)(it->second.type, props.type);
++              }
+             }
+             // let end_vertex_type be the best (smaller) type of spelling
+             // that ends at the vertex
+--- /dev/null
++++ b/src/rime/algo/long_pinyin_matcher.h
+@@ -0,0 +1,535 @@
++#pragma once
++#include <algorithm>
++#include <array>
++#include <cstdint>
++#include <string_view>
++#include <tuple>
++#include <vector>
++
++namespace pinyin_trial {
++struct Edge {
++  int start, end, id, cost;
++  // end is a raw offset, never the length of the recovered spelling.
++  bool operator<(const Edge& b) const {
++    return std::tie(cost,start,end,id)<std::tie(b.cost,b.start,b.end,b.id);
++  }
++  bool operator==(const Edge& b) const {
++    return std::tie(cost,start,end,id)==std::tie(b.cost,b.start,b.end,b.id);
++  }
++};
++class Matcher {
++  struct Node { std::array<int,26> next{}; int id=-1; };
++  std::vector<Node> nodes_{1};
++  int Step(int n,char c) const { return nodes_[n].next[c-'a']; }
++  static bool Near(char a,char b) {
++    constexpr std::array<std::string_view,3> rows={"qwertyuiop","asdfghjkl","zxcvbnm"};
++    constexpr std::array<int,3> offset={0,1,3};
++    for(int i=0;i<3;++i) for(int j=0;j<3;++j) {
++      auto p=rows[i].find(a), q=rows[j].find(b);
++      if(p==rows[i].npos||q==rows[j].npos) continue;
++      int dx=(int(p)*4+offset[i])-(int(q)*4+offset[j]);
++      return (i==j && (dx==4||dx==-4)) ||
++             ((i-j==1||j-i==1)&&dx>=-3&&dx<=3);
++    }
++    return false;
++  }
++public:
++  void Add(std::string_view syllable,int id) {
++    if (syllable.empty()||syllable.size()>6||
++        std::any_of(syllable.begin(),syllable.end(),[](char c){return c<'a'||c>'z';})) return;
++    int n=0;
++    for(char c: syllable) {
++      int k=Step(n,c);
++      if(!k) {k=int(nodes_.size()); nodes_[n].next[c-'a']=k; nodes_.emplace_back();}
++      n=k;
++    }
++    nodes_[n].id=id;
++  }
++  std::vector<Edge> Search(std::string_view raw) const {
++    if(raw.size()<10 || raw.size()>64 ||
++       std::any_of(raw.begin(),raw.end(),[](char c){return c<'a'||c>'z';})) return {};
++    const int len=int(raw.size());
++    std::array<bool,65> head{},tail{};
++    head[0]=tail[len]=true;
++    auto ends=[&](int start,auto fn){
++      for(int p=start,n=0;p<len&&p<start+6;++p) {
++        n=Step(n,raw[p]); if(!n) break;
++        if(nodes_[n].id>=0) fn(p+1);
++      }
++    };
++    for(int p=0;p<len;++p) if(head[p]) ends(p,[&](int end){head[end]=true;});
++    if(head[len]) return {}; // don't broaden legal exact paths
++    for(int p=len-1;p>=0;--p) ends(p,[&](int end){tail[p]=tail[p]||tail[end];});
++    std::vector<Edge> out;
++    for(int start=0;start<len;++start) if(head[start]) {
++      auto follow=[&](int n,int pos,int depth,int cost) {
++        if(n<0) return;
++        for(;;) {
++          if(nodes_[n].id>=0 && pos-start>=2 && tail[pos])
++            out.push_back({start,pos,nodes_[n].id,cost});
++          if(pos==len||depth==6) break;
++          n=Step(n,raw[pos++]); ++depth; if(!n) break;
++        }
++      };
++      for(int pos=start,n=0,depth=0; depth<=6; ++depth) {
++        if (depth == 6) {
++          if (pos < len) follow(n,pos+1,depth,3);
++          break;
++        }
++        // Missing raw letter: canonical trie advances, raw doesn't.
++        for(char c='a';c<='z';++c) {
++          const int k=Step(n,c);
++          if(!k) continue;
++          follow(k,pos,depth+1,3);
++          if(pos<len && Near(c,raw[pos])) follow(k,pos+1,depth+1,2);
++        }
++        if(pos==len) break;
++        // Extra raw letter: raw advances, canonical trie doesn't.
++        follow(n,pos+1,depth,3);
++        if(pos+1<len && depth<=4 && raw[pos]!=raw[pos+1]) {
++          const int k=Step(n,raw[pos+1]);
++          if(k) { const int j=Step(k,raw[pos]); if(j) follow(j,pos+2,depth+2,1); }
++        }
++        n=Step(n,raw[pos++]); if(!n) break;
++      }
++    }
++    std::sort(out.begin(),out.end(),[](const Edge& a,const Edge& b) {
++      return std::tie(a.start,a.end,a.id,a.cost)<std::tie(b.start,b.end,b.id,b.cost);
++    });
++    out.erase(std::unique(out.begin(),out.end(),[](const Edge& a,const Edge& b) {
++      return std::tie(a.start,a.end,a.id)==std::tie(b.start,b.end,b.id);
++    }),out.end());
++    std::sort(out.begin(),out.end());
++    // All new edges cover one raw byte. No path can consume two
++    // of these experimental edges, even after merging graph vertices.
++    if (!out.empty()) {
++      const int pivot = out.front().end - 1;
++      out.erase(std::remove_if(out.begin(),out.end(),[&](const Edge& edge) {
++        return edge.start > pivot || edge.end <= pivot;
++      }),out.end());
++    }
++    if(out.size()>24) out.resize(24);
++    return out;
++  }
++};
++}
++
++
++namespace pinyin_trial {
++inline constexpr std::string_view kSyllables[] = {
++    "a",
++    "ai",
++    "an",
++    "ang",
++    "ao",
++    "ba",
++    "bai",
++    "ban",
++    "bang",
++    "bao",
++    "bei",
++    "ben",
++    "beng",
++    "bi",
++    "bian",
++    "biang",
++    "biao",
++    "bie",
++    "bin",
++    "bing",
++    "bo",
++    "bu",
++    "ca",
++    "cai",
++    "can",
++    "cang",
++    "cao",
++    "ce",
++    "cei",
++    "cen",
++    "ceng",
++    "cha",
++    "chai",
++    "chan",
++    "chang",
++    "chao",
++    "che",
++    "chen",
++    "cheng",
++    "chi",
++    "chong",
++    "chou",
++    "chu",
++    "chua",
++    "chuai",
++    "chuan",
++    "chuang",
++    "chui",
++    "chun",
++    "chuo",
++    "ci",
++    "cong",
++    "cou",
++    "cu",
++    "cuan",
++    "cui",
++    "cun",
++    "cuo",
++    "da",
++    "dai",
++    "dan",
++    "dang",
++    "dao",
++    "de",
++    "dei",
++    "den",
++    "deng",
++    "di",
++    "dia",
++    "dian",
++    "diao",
++    "die",
++    "ding",
++    "diu",
++    "dong",
++    "dou",
++    "du",
++    "duan",
++    "dui",
++    "dun",
++    "duo",
++    "e",
++    "ei",
++    "en",
++    "eng",
++    "er",
++    "fa",
++    "fan",
++    "fang",
++    "fei",
++    "fen",
++    "feng",
++    "fiao",
++    "fo",
++    "fou",
++    "fu",
++    "ga",
++    "gai",
++    "gan",
++    "gang",
++    "gao",
++    "ge",
++    "gei",
++    "gen",
++    "geng",
++    "gong",
++    "gou",
++    "gu",
++    "gua",
++    "guai",
++    "guan",
++    "guang",
++    "gui",
++    "gun",
++    "guo",
++    "ha",
++    "hai",
++    "han",
++    "hang",
++    "hao",
++    "he",
++    "hei",
++    "hen",
++    "heng",
++    "hong",
++    "hou",
++    "hu",
++    "hua",
++    "huai",
++    "huan",
++    "huang",
++    "hui",
++    "hun",
++    "huo",
++    "ji",
++    "jia",
++    "jian",
++    "jiang",
++    "jiao",
++    "jie",
++    "jin",
++    "jing",
++    "jiong",
++    "jiu",
++    "ju",
++    "juan",
++    "jue",
++    "jun",
++    "ka",
++    "kai",
++    "kan",
++    "kang",
++    "kao",
++    "ke",
++    "kei",
++    "ken",
++    "keng",
++    "kong",
++    "kou",
++    "ku",
++    "kua",
++    "kuai",
++    "kuan",
++    "kuang",
++    "kui",
++    "kun",
++    "kuo",
++    "la",
++    "lai",
++    "lan",
++    "lang",
++    "lao",
++    "le",
++    "lei",
++    "leng",
++    "li",
++    "lia",
++    "lian",
++    "liang",
++    "liao",
++    "lie",
++    "lin",
++    "ling",
++    "liu",
++    "lo",
++    "long",
++    "lou",
++    "lu",
++    "luan",
++    "lun",
++    "luo",
++    "lv",
++    "lve",
++    "ma",
++    "mai",
++    "man",
++    "mang",
++    "mao",
++    "me",
++    "mei",
++    "men",
++    "meng",
++    "mi",
++    "mian",
++    "miao",
++    "mie",
++    "min",
++    "ming",
++    "miu",
++    "mo",
++    "mou",
++    "mu",
++    "na",
++    "nai",
++    "nan",
++    "nang",
++    "nao",
++    "ne",
++    "nei",
++    "nen",
++    "neng",
++    "ni",
++    "nian",
++    "niang",
++    "niao",
++    "nie",
++    "nin",
++    "ning",
++    "niu",
++    "nong",
++    "nou",
++    "nu",
++    "nuan",
++    "nuo",
++    "nv",
++    "nve",
++    "o",
++    "ou",
++    "pa",
++    "pai",
++    "pan",
++    "pang",
++    "pao",
++    "pei",
++    "pen",
++    "peng",
++    "pi",
++    "pian",
++    "piao",
++    "pie",
++    "pin",
++    "ping",
++    "po",
++    "pou",
++    "pu",
++    "qi",
++    "qia",
++    "qian",
++    "qiang",
++    "qiao",
++    "qie",
++    "qin",
++    "qing",
++    "qiong",
++    "qiu",
++    "qu",
++    "quan",
++    "que",
++    "qun",
++    "ran",
++    "rang",
++    "rao",
++    "re",
++    "ren",
++    "reng",
++    "ri",
++    "rong",
++    "rou",
++    "ru",
++    "rua",
++    "ruan",
++    "rui",
++    "run",
++    "ruo",
++    "sa",
++    "sai",
++    "san",
++    "sang",
++    "sao",
++    "se",
++    "sen",
++    "seng",
++    "sha",
++    "shai",
++    "shan",
++    "shang",
++    "shao",
++    "she",
++    "shei",
++    "shen",
++    "sheng",
++    "shi",
++    "shou",
++    "shu",
++    "shua",
++    "shuai",
++    "shuan",
++    "shuang",
++    "shui",
++    "shun",
++    "shuo",
++    "si",
++    "song",
++    "sou",
++    "su",
++    "suan",
++    "sui",
++    "sun",
++    "suo",
++    "ta",
++    "tai",
++    "tan",
++    "tang",
++    "tao",
++    "te",
++    "tei",
++    "teng",
++    "ti",
++    "tian",
++    "tiao",
++    "tie",
++    "ting",
++    "tong",
++    "tou",
++    "tu",
++    "tuan",
++    "tui",
++    "tun",
++    "tuo",
++    "wa",
++    "wai",
++    "wan",
++    "wang",
++    "wei",
++    "wen",
++    "weng",
++    "wo",
++    "wu",
++    "xi",
++    "xia",
++    "xian",
++    "xiang",
++    "xiao",
++    "xie",
++    "xin",
++    "xing",
++    "xiong",
++    "xiu",
++    "xu",
++    "xuan",
++    "xue",
++    "xun",
++    "ya",
++    "yan",
++    "yang",
++    "yao",
++    "ye",
++    "yi",
++    "yin",
++    "ying",
++    "yo",
++    "yong",
++    "you",
++    "yu",
++    "yuan",
++    "yue",
++    "yun",
++    "za",
++    "zai",
++    "zan",
++    "zang",
++    "zao",
++    "ze",
++    "zei",
++    "zen",
++    "zeng",
++    "zha",
++    "zhai",
++    "zhan",
++    "zhang",
++    "zhao",
++    "zhe",
++    "zhei",
++    "zhen",
++    "zheng",
++    "zhi",
++    "zhong",
++    "zhou",
++    "zhu",
++    "zhua",
++    "zhuai",
++    "zhuan",
++    "zhuang",
++    "zhui",
++    "zhun",
++    "zhuo",
++    "zi",
++    "zong",
++    "zou",
++    "zu",
++    "zuan",
++    "zui",
++    "zun",
++    "zuo",
++};
++}

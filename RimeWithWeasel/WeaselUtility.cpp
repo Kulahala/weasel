@@ -2,6 +2,10 @@
 #include <filesystem>
 #include <string>
 #include <WeaselUtility.h>
+#include <WeaselConstants.h>
+#include "../WeaselDeployer/WeaselPublicDictionaryCore.h"
+#include "../WeaselDeployer/WeaselPublicShadowMigration.h"
+#pragma comment(lib, "bcrypt.lib")
 
 fs::path WeaselUserDataPath() {
   WCHAR _path[MAX_PATH] = {0};
@@ -28,6 +32,40 @@ fs::path WeaselSharedDataPath() {
   wchar_t _path[MAX_PATH] = {0};
   GetModuleFileNameW(NULL, _path, _countof(_path));
   return fs::path(_path).remove_filename().append("data");
+}
+
+fs::path WeaselRimeSharedDataPath() {
+  const auto installed = WeaselSharedDataPath();
+  wchar_t local[MAX_PATH]{};
+  const auto size =
+      ExpandEnvironmentStringsW(L"%LOCALAPPDATA%", local, _countof(local));
+  if (!size || size > _countof(local) || !fs::path(local).is_absolute())
+    return installed;
+  const auto state =
+      fs::path(local) / L"Rime" / L"Weasel" / L"PublicDictionary";
+  return weasel::public_dictionary::ResolveGeneration(
+      installed, WeaselUserDataPath(), state, WEASEL_PRODUCT_VERSION);
+}
+
+fs::path WeaselPublicShadowJournalRoot() {
+  wchar_t local[MAX_PATH]{};
+  const auto size =
+      ExpandEnvironmentStringsW(L"%LOCALAPPDATA%", local, _countof(local));
+  if (!size || size > _countof(local) || !fs::path(local).is_absolute())
+    return {};
+  return fs::path(local) / L"Rime" / L"Weasel" / L"PublicShadowTransactions";
+}
+
+bool WeaselHasPendingPublicShadowTransaction() {
+  try {
+    const auto root = WeaselPublicShadowJournalRoot();
+    return !root.empty() &&
+           !weasel::public_dictionary::PendingShadowTransactions(
+                root, WeaselUserDataPath())
+                .empty();
+  } catch (...) {
+    return true;
+  }
 }
 
 std::string GetCustomResource(const char* name, const char* type) {

@@ -92,11 +92,15 @@ void _RefreshTrayIcon(const RimeSessionId session_id,
 
 void RimeWithWeaselHandler::_Setup() {
   RIME_STRUCT(RimeTraits, weasel_traits);
-  std::string shared_dir = wtou8(WeaselSharedDataPath().wstring());
+  std::string shared_dir = wtou8(WeaselRimeSharedDataPath().wstring());
   std::string user_dir = wtou8(WeaselUserDataPath().wstring());
   weasel_traits.shared_data_dir = shared_dir.c_str();
   weasel_traits.user_data_dir = user_dir.c_str();
   weasel_traits.prebuilt_data_dir = weasel_traits.shared_data_dir;
+  const auto active = WeaselRimeSharedDataPath();
+  const auto generation_build = wtou8((active / "profile-build").wstring());
+  if (active != WeaselSharedDataPath())
+    weasel_traits.staging_dir = generation_build.c_str();
   std::string distribution_name = wtou8(get_weasel_ime_name());
   weasel_traits.distribution_name = distribution_name.c_str();
   weasel_traits.distribution_code_name = WEASEL_CODE_NAME;
@@ -109,12 +113,14 @@ void RimeWithWeaselHandler::_Setup() {
 }
 
 void RimeWithWeaselHandler::Initialize() {
-  m_disabled = _IsDeployerRunning();
+  m_disabled =
+      _IsDeployerRunning() || WeaselHasPendingPublicShadowTransaction();
   if (m_disabled) {
     return;
   }
 
   LOG(INFO) << "Initializing la rime.";
+  _Setup();
   LOG(INFO) << "calling rime_api->initialize";
   rime_api->initialize(NULL);
   LOG(INFO) << "starting Rime maintenance";
@@ -679,6 +685,14 @@ void RimeWithWeaselHandler::_GetCandidateInfo(CandidateInfo& cinfo,
   cinfo.highlighted = ctx.menu.highlighted_candidate_index;
   cinfo.currentPage = ctx.menu.page_no;
   cinfo.is_last_page = ctx.menu.is_last_page;
+}
+
+bool RimeWithWeaselHandler::BlocksUpdateMaintenance() {
+  try {
+    return weasel_update::IsGameProcessRunning(GetUpdateGameNames());
+  } catch (...) {
+    return true;
+  }
 }
 
 void RimeWithWeaselHandler::StartMaintenance() {

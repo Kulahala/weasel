@@ -1,0 +1,61 @@
+name: Public dictionary transaction
+on:
+  push:
+    paths:
+      - 'WeaselDeployer/**'
+      - 'test/public-dictionary-*.cpp'
+      - '.github/workflows/public-dictionary.yml'
+  pull_request:
+    paths:
+      - 'WeaselDeployer/**'
+      - 'test/public-dictionary-*.cpp'
+      - '.github/workflows/public-dictionary.yml'
+  workflow_dispatch:
+    inputs:
+      smoke_upstream:
+        description: "Also fetch and verify five current official public tables"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  transaction:
+    runs-on: windows-2025
+    strategy:
+      matrix:
+        arch: [x64, x64_x86]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: ${{ matrix.arch }}
+      - name: Test public table transactions with a disposable profile
+        shell: pwsh
+        run: |
+          $build = Join-Path $env:RUNNER_TEMP ('weasel-public-dict-' + [guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory $build | Out-Null
+          $exe = Join-Path $build 'core.exe'
+          $obj = Join-Path $build 'core.obj'
+          cl.exe /nologo /std:c++17 /EHsc /utf-8 /W4 /IWeaselDeployer "/Fo$obj" "/Fe$exe" test/public-dictionary-core-test.cpp /link bcrypt.lib
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $exe (Join-Path $build 'fixture')
+          exit $LASTEXITCODE
+      - name: Verify pinned public downloads from the official upstream
+        if: github.event_name == 'workflow_dispatch' && inputs.smoke_upstream && matrix.arch == 'x64'
+        shell: pwsh
+        run: |
+          $build = Join-Path $env:RUNNER_TEMP ('weasel-upstream-' + [guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory $build | Out-Null
+          $archive = Join-Path $build 'boost_1_84_0.7z'
+          Invoke-WebRequest https://archives.boost.io/release/1.84.0/source/boost_1_84_0.7z -OutFile $archive
+          7z x $archive "-o$build" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $boost = Join-Path $build 'boost_1_84_0'
+          $exe = Join-Path $build 'upstream.exe'
+          $obj = Join-Path $build 'upstream.obj'
+          cl.exe /nologo /std:c++17 /EHsc /utf-8 /W4 /IWeaselDeployer "/Fo$obj" "/Fe$exe" "/I$boost" test/public-dictionary-upstream-test.cpp /link bcrypt.lib winhttp.lib
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $exe (Join-Path $build 'fixture')
+          exit $LASTEXITCODE

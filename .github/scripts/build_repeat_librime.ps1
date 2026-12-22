@@ -1,13 +1,16 @@
 param(
   [Parameter(Mandatory)][ValidateSet('x86', 'x64')][string] $Arch,
   [Parameter(Mandatory)][string] $BuildRoot,
-  [switch] $ReuseArtifacts
+  [switch] $ReuseArtifacts,
+  [switch] $Enhanced,
+  [switch] $ReuseVerifiedDownloads
 )
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 New-Item -ItemType Directory -Path $BuildRoot -Force | Out-Null
 $buildDir = (Resolve-Path $BuildRoot).Path
+if ($Enhanced -and $Arch -ne 'x64') { throw 'Enhanced Rime is native AMD64 only' }
 $source = Join-Path $buildDir 'source'
 $out = Join-Path $buildDir 'payload'
 
@@ -16,7 +19,9 @@ $policyHeaderDir = Join-Path $testInputs 'rime\algo'
 
 if (-not $ReuseArtifacts) {
   function Get-VerifiedArchive($Uri, $Path, $Sha256) {
-    Invoke-WebRequest -Uri $Uri -OutFile $Path
+    if (-not ($ReuseVerifiedDownloads -and (Test-Path -LiteralPath $Path))) {
+      Invoke-WebRequest -Uri $Uri -OutFile $Path
+    }
     if ((Get-FileHash $Path -Algorithm SHA256).Hash -ine $Sha256) {
       throw "Checksum mismatch: $Uri"
     }
@@ -37,6 +42,13 @@ if (-not $ReuseArtifacts) {
   $patch = Join-Path $repo 'patches\librime-1.18.0-repeat-learning.patch'
   git -C $source apply --check $patch
   git -C $source apply $patch
+  if ($Enhanced) {
+    foreach ($name in @('librime-1.18.0-long-pinyin.patch', 'long-pinyin-v2-with-retention.patch')) {
+      $enginePatch = Join-Path $repo "patches\$name"
+      git -C $source apply --check $enginePatch
+      git -C $source apply $enginePatch
+    }
+  }
 
   $plugins = @(
     @{ name = 'lua'; repository = 'hchunhui/librime-lua'; commit = '6da5d6cedb853380ed1b5b9b6979cb1a9c028353' },
@@ -74,6 +86,11 @@ if (-not $ReuseArtifacts) {
   $env:deps_install_prefix = $depsDir
   $env:rime_install_prefix = Join-Path $buildDir 'dist'
   $env:RIME_PLUGINS = ($plugins | ForEach-Object { $_.repository }) -join ' '
+  if ($Enhanced) {
+    Copy-Item -Recurse -LiteralPath (Join-Path $repo 'third_party\librime-ime-ort') -Destination (Join-Path $source 'plugins\ime-ort-trial')
+    $env:WEASEL_ORT_SDK = & (Join-Path $repo '.github\scripts\prepare_ime_ort_assets.ps1') -BuildRoot $buildDir -ReuseVerifiedDownloads:$ReuseVerifiedDownloads
+    $env:RIME_PLUGINS += ' ime-ort-trial'
+  }
   # Keep upstream build.bat's static runtime and CMake flags.
   Set-Content -LiteralPath (Join-Path $source 'env.bat') -Value '@rem environment supplied by CI' -Encoding ascii
   Push-Location $source
@@ -91,6 +108,12 @@ if (-not $ReuseArtifacts) {
   Copy-Item (Join-Path $dist 'include\rime_*.h') (Join-Path $out 'include')
   Copy-Item (Join-Path $dist 'lib\rime.dll') (Join-Path $out 'lib')
   Copy-Item (Join-Path $dist 'lib\rime.lib') (Join-Path $out 'lib')
+  if ($Enhanced) {
+    $enhancedAssets = Join-Path $buildDir 'ime-ort-assets'
+    $hash = (Get-FileHash -LiteralPath (Join-Path $out 'lib\rime.dll') -Algorithm SHA256).Hash.ToLowerInvariant()
+    Set-Content -LiteralPath (Join-Path $enhancedAssets 'engine.sha256') -Value $hash -Encoding ascii
+    Copy-Item -Recurse -LiteralPath $enhancedAssets -Destination (Join-Path $out 'ime-ort-assets')
+  }
   if (Test-Path (Join-Path $dist 'lib\rime.pdb')) {
     Copy-Item (Join-Path $dist 'lib\rime.pdb') (Join-Path $out 'lib')
   }

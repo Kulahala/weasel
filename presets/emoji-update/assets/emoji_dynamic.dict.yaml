@@ -1,0 +1,5604 @@
+# Derived from rime-ice public emoji.txt and public dictionaries; retain upstream license.
+---
+name: emoji_dynamic
+version: "2026-12-22.1"
+sort: by_weight
+use_preset_vocabulary: false
+...
+# no comment
+#️⃣	jing hao	1
+#️⃣	jing hao jian	1
+$	mei dao	1
+$	mei yuan	1
+*️⃣	xing hao	1
+*️⃣	xing hao jian	1
+0️⃣	ling	1
+1️⃣	yi	1
+2️⃣	er	1
+3️⃣	san	1
+4️⃣	si	1
+5️⃣	wu	1
+6️⃣	liu	1
+7️⃣	qi	1
+8️⃣	ba	1
+9️⃣	jiu	1
+HK$	gang bi	1
+HK$	gang yuan	1
+MOP$	ao men bi	1
+MOP$	ao men yuan	1
+MOP$	pu bi	1
+S$	xin jia po bi	1
+S$	xin jia po yuan	1
+¢	mei fen	1
+£	bang	1
+£	ying bang	1
+¥	ren min bi	1
+¥	ri bi	1
+¥	ri yuan	1
+©	ban quan	1
+©	ban quan fu hao	1
+©	copyright	1
+®	registered	1
+®	zhu ce	1
+®	zhu ce biao ji	1
+®	zhu ce shang biao	1
+®	zhu ce shang biao fu hao	1
+฿	tai zhu	1
+฿	zhu	1
+‼️	lia tan hao	1
+‼️	shuang gan tan hao	1
+‼️	shuang jing tan hao	1
+‼️	shuang tan hao	1
+⁉️	gan tan hao wen hao	1
+⁉️	jing wen	1
+⁉️	tan hao wen hao	1
+⁉️	tan wen hao	1
+⁉️	yi wen jing tan	1
+⁉️	yi wen jing tan hao	1
+₨	lu bi	1
+€	ou yuan	1
+₹	yin du lu bi	1
+₿	bi te bi	1
+™	TM	1
+™	shang biao	1
+™	shang biao fu hao	1
+™	tm	1
+ℹ️	info	1
+ℹ️	information	1
+ℹ️	zi xun	1
+↔️	zuo you	1
+↔️	zuo you jian tou	1
+↕️	shang xia	1
+↕️	shang xia jian tou	1
+↖️	zuo shang	1
+↖️	zuo shang jian tou	1
+↗️	you shang	1
+↗️	you shang jian tou	1
+↘️	you xia	1
+↘️	you xia jian tou	1
+↙️	zuo xia	1
+↙️	zuo xia jian tou	1
+↩️	hui che	1
+⌚	biao	1
+⌚	shi jian	1
+⌚	shou biao	1
+⌛	sha lou	1
+⌨️	dian nao jian pan	1
+⌨️	jian pan	1
+⏏️	tan chu	1
+⏏️	tan chu an niu	1
+⏏️	tui chu	1
+⏏️	tui chu an niu	1
+⏩	kuai jin	1
+⏩	kuai jin fu hao	1
+⏪	kuai tui	1
+⏪	kuai tui fu hao	1
+⏫	kuai shang	1
+⏬	kuai xia	1
+⏭️	xia yi shou	1
+⏮️	shang yi shou	1
+⏯️	bo fang zan ting	1
+⏰	nao biao	1
+⏰	nao zhong	1
+⏱️	ji shi qi	1
+⏱️	miao biao	1
+⏲️	ding shi qi	1
+⏳	sha lou	1
+⏸️	zan ting	1
+⏹️	ting zhi	1
+⏹️	ting zhi bo fang	1
+⏺️	kai shi lu xiang	1
+⏺️	kai shi lu yin	1
+⏺️	lu xiang	1
+⏺️	lu xiang an niu	1
+⏺️	lu yin	1
+⏺️	lu yin an niu	1
+Ⓜ️	di tie	1
+▪	bai se xiao fang kuai	1
+▪	xiao fang kuai	1
+▪	xiao zheng fang xing	1
+▫	hei se xiao fang kuai	1
+▫	xiao fang kuai	1
+▫	xiao zheng fang xing	1
+▶️	bo fang	1
+▶️	kai shi	1
+▶️	kai shi bo fang	1
+◀️	dao tui	1
+◀️	dao tui an niu	1
+◻	hei se zhong deng fang kuai	1
+◻	hei se zhong fang kuai	1
+◻	zhong deng fang kuai	1
+◻	zhong deng zheng fang xing	1
+◻	zhong fang kuai	1
+◻	zhong zheng fang xing	1
+◼	bai se zhong deng fang kuai	1
+◼	bai se zhong fang kuai	1
+◼	zhong deng fang kuai	1
+◼	zhong deng zheng fang xing	1
+◼	zhong fang kuai	1
+◼	zhong zheng fang xing	1
+◽	da fang kuai	1
+◽	da zheng fang xing	1
+◽	hei se da fang kuai	1
+◾	bai se da fang kuai	1
+◾	da fang kuai	1
+◾	da zheng fang xing	1
+☀️	qing tian	1
+☀️	ri	1
+☀️	tai yang	1
+☁️	cloud	1
+☁️	tian qi	1
+☁️	yun	1
+☁️	yun cai	1
+☁️	yun duo	1
+☂️	cheng san	1
+☂️	da san	1
+☂️	san zhuang	1
+☂️	yu san	1
+☄️	ha lei	1
+☄️	ha lei hui xing	1
+☄️	hui xing	1
+☎️	dian hua	1
+☎️	gu ding dian hua	1
+☎️	gu hua	1
+☎️	zuo ji	1
+☑️	an niu	1
+☑️	da dui gou	1
+☑️	da gou	1
+☑️	fu xuan	1
+☑️	fu xuan an niu	1
+☑️	fu xuan kuang	1
+☑️	gou xuan	1
+☔	cheng san	1
+☔	da san	1
+☔	yu san	1
+☕	he ka fei	1
+☕	ka fei	1
+☕	ka fei bei	1
+☘	san ye cao	1
+☝️	di yi	1
+☝️	shi zhi	1
+☝️	yi ge	1
+☠️	ku lou	1
+☠️	ku lou tou	1
+☠️	si wang	1
+☠️	tou gu	1
+☢️	dian li fu she	1
+☢️	fang she xing	1
+☢️	he fu she	1
+☣️	sheng hua wei ji	1
+☣️	sheng wu wei hai	1
+☣️	sheng wu xing wei hai	1
+☣️	wen yi gong si	1
+☦️	dong zheng jiao	1
+☦️	dong zheng jiao shi zi jia	1
+☪️	xing yue	1
+☮️	he ping	1
+☮️	he ping biao zhi	1
+☮️	he ping fu hao	1
+☮️	peace	1
+☮️	shi jie he ping	1
+☯️	tai ji	1
+☯️	yin yang	1
+☸️	fa lun	1
+♀	ci xing	1
+♀	nv	1
+♀	nv xing	1
+♂	nan	1
+♂	nan xing	1
+♂	xiong xing	1
+♈	bai yang zuo	1
+♉	jin niu zuo	1
+♊	shuang zi zuo	1
+♋	ju xie zuo	1
+♌	shi zi zuo	1
+♍	chu nv zuo	1
+♎	tian cheng zuo	1
+♏	tian xie zuo	1
+♐	she shou zuo	1
+♑	mo jie zuo	1
+♒	shui ping zuo	1
+♓	shuang yu zuo	1
+♟	guo ji xiang qi	1
+♟	guo ji xiang qi bing	1
+♠️	hei tao	1
+♠️	pu ke	1
+♣️	cao hua	1
+♣️	mei hua	1
+♣️	pu ke	1
+♥️	hong tao	1
+♥️	pu ke	1
+♦️	fang ban	1
+♦️	fang kuai	1
+♦️	fang pian	1
+♦️	pu ke	1
+♨️	wen quan	1
+♻️	huan bao	1
+♻️	hui shou	1
+♻️	xun huan	1
+♻️	xun huan li yong	1
+♻️	xun huan zai sheng	1
+♿	lun yi	1
+♿	lun yi biao zhi	1
+♿	wu zhang ai she shi	1
+⚒️	chui zi he gao	1
+⚒️	chui zi yu gao	1
+⚓	chuan mao	1
+⚓	mao	1
+⚔️	fight	1
+⚔️	jian	1
+⚔️	jian ren	1
+⚔️	kai shi zhan dou	1
+⚔️	kai zhan	1
+⚔️	shuang jian	1
+⚔️	shuang jian jiao cha	1
+⚔️	wu qi	1
+⚔️	zhan dou	1
+⚕	a si ke le bi e si zhi zhang	1
+⚕	dan she zhang	1
+⚕	dan she zhi zhang	1
+⚕	she zhang	1
+⚕	yi liao biao zhi	1
+⚕	yi liao fu hao	1
+⚖️	tian ping	1
+⚗️	zheng liu qi	1
+⚙️	chi lun	1
+⚛️	atom	1
+⚛️	yuan zi	1
+⚛️	yuan zi fu hao	1
+⚜️	bai he hua	1
+⚜️	bai he hua shi	1
+⚜️	yuan wei hua	1
+⚠️	jing gao	1
+⚠️	wei xian	1
+⚠️	yu jing	1
+⚠️	zhu yi	1
+⚡	gao ya dian	1
+⚡	shan dian	1
+⚧	bian xing	1
+⚧	kua xing bie	1
+⚧	kua xing bie fu hao	1
+⚪	bai dian	1
+⚪	bai qi	1
+⚪	bai se	1
+⚪	bai zi	1
+⚪	hei bai qi	1
+⚪	tang yuan	1
+⚪	wei qi	1
+⚪	xiao bai dian	1
+⚪	xiao bai dian er	1
+⚪	xiao yuan dian	1
+⚪	xiao yuan dian er	1
+⚪	xue qiu	1
+⚪	yuan xiao	1
+⚪	yuan xing	1
+⚫	hei bai qi	1
+⚫	hei dian	1
+⚫	hei qi	1
+⚫	hei se	1
+⚫	hei zi	1
+⚫	wei qi	1
+⚫	xiao hei dian	1
+⚫	xiao hei dian er	1
+⚫	yuan xing	1
+⚰️	guan cai	1
+⚰️	ling jiu	1
+⚱️	feng jin weng	1
+⚱️	gu hui gang	1
+⚱️	gu hui he	1
+⚱️	gu tan	1
+⚱️	gu weng	1
+⚱️	huang jin weng	1
+⚱️	jin ta	1
+⚱️	jin weng	1
+⚽	ying shi zu qiu	1
+⚽	zu qiu	1
+⚾	bang qiu	1
+⛄	dui xue ren	1
+⛄	xue ren	1
+⛅	duo yun	1
+⛅	wu yun bi ri	1
+⛅	yin tian	1
+⛈️	da yu	1
+⛈️	lei zhen yu	1
+⛈️	xia da yu	1
+⛎	she fu zuo	1
+⛏️	chu tou	1
+⛏️	he zui chu	1
+⛏️	tie gao	1
+⛑️	an quan mao	1
+⛑️	bai shi zi an quan mao	1
+⛑️	bai shi zi tou kui	1
+⛑️	shi zi an quan mao	1
+⛑️	shi zi tou kui	1
+⛓️	lian tiao	1
+⛓️	lian zi	1
+⛓️	suo lian	1
+⛓️	tie lian	1
+⛓️	tie lian zi	1
+⛓️‍💥	duan lian	1
+⛔	jin zhi shi ru	1
+⛔	jin zhi tong xing	1
+⛔	qing wu ru nei	1
+⛔	qing wu shi ru	1
+⛩️	ri ben shen she	1
+⛩️	shen she	1
+⛪	jiao tang	1
+⛪	sheng tang	1
+⛰️	shan	1
+⛰️	shan ding	1
+⛰️	shan feng	1
+⛰️	shan mai	1
+⛱️	sha tan san	1
+⛱️	zhe yang san	1
+⛲	gong yuan	1
+⛲	pen quan	1
+⛳	gao er fu	1
+⛳	gao er fu qiu dong	1
+⛴	du chuan	1
+⛴	du lun	1
+⛴	lun du	1
+⛵	fan chuan	1
+⛷️	hua xue	1
+⛷️	hua xue de ren	1
+⛸	hua bing	1
+⛸	liu bing	1
+⛸	liu bing xie	1
+⛹️‍♀️	da lan qiu	1
+⛹️‍♀️	lan qiu yun dong yuan	1
+⛹️‍♀️	wan lan qiu	1
+⛹️‍♂️	da lan qiu	1
+⛹️‍♂️	lan qiu yun dong yuan	1
+⛹️‍♂️	wan lan qiu	1
+⛺	zhang peng	1
+⛽	jia you	1
+⛽	jia you zhan	1
+⛽	shi you	1
+✂️	jian dao	1
+✂️	jian zi	1
+✅	da dui	1
+✅	da dui le	1
+✅	dui	1
+✅	dui gou	1
+✅	dui hao	1
+✅	zheng que	1
+✈️	fei ji	1
+✈️	lv xing	1
+✉️	xie xin	1
+✉️	xin feng	1
+✉️	xin jian	1
+✊	ju qi de quan tou	1
+✊	ju qi quan tou	1
+✊	wo quan	1
+✋	ji zhang	1
+✋	ju qi de shou	1
+✋	shou	1
+✋	shou zhang	1
+✌️	cheng gong	1
+✌️	di er	1
+✌️	he ping shou shi	1
+✌️	jian dao shou	1
+✌️	liang ge	1
+✌️	o ye	1
+✌️	sheng li	1
+✌️	ye	1
+✌️	ying la	1
+✌️	ying le	1
+✌️	ying lo	1
+✍️	shou xie	1
+✍️	xie zi	1
+✏️	qian bi	1
+✒️	gang bi	1
+✔	dui	1
+✔	dui gou	1
+✔	dui hao	1
+✔	gou xuan	1
+✔	zheng que	1
+✖️	cheng	1
+✖️	cu cheng hao	1
+✖️	cu ti cheng hao	1
+✖️	sheng	1
+✝️	ji du	1
+✝️	ji du jiao	1
+✝️	shi zi jia	1
+✡️	da wei zhi xing	1
+✨	jin guang shan shan	1
+✨	jin shan shan	1
+✨	shan guang	1
+✨	shan liang	1
+✨	shan yao	1
+✨	xing xing	1
+✳️	ba lun fu xing hao	1
+✴️	ba jiao xing	1
+❄️	xia xue	1
+❄️	xue	1
+❄️	xue hua	1
+❌	cha	1
+❌	cha cha	1
+❌	cuo	1
+❌	cuo hao	1
+❌	cuo wu	1
+❌	da cuo	1
+❌	da cuo le	1
+❌	hua cha	1
+❎	cha	1
+❎	cha cha	1
+❎	cuo	1
+❎	cuo hao	1
+❎	cuo wu	1
+❎	da cuo	1
+❎	da cuo le	1
+❎	hua cha	1
+❓	wen hao	1
+❔	bai se wen hao	1
+❔	bai wen hao	1
+❔	wen hao	1
+❕	bai gan tan hao	1
+❕	bai jing tan hao	1
+❕	bai se gan tan hao	1
+❕	bai se jing tan hao	1
+❕	bai se tan hao	1
+❕	bai tan hao	1
+❕	gan tan hao	1
+❕	jing tan hao	1
+❕	tan hao	1
+❗	gan tan hao	1
+❗	jing tan hao	1
+❗	tan hao	1
+❣️	xin tan hao	1
+❤️	ai	1
+❤️	ai xin	1
+❤️	hong xin	1
+❤️	love	1
+❤️	xi huan	1
+❤️	xin	1
+❤️	xin xing	1
+❤️‍🔥	ai huo	1
+❤️‍🔥	huo shang zhi xin	1
+❤️‍🔥	ran shao de xin	1
+❤️‍🔥	xin huo	1
+❤️‍🔥	xin zai ran shao	1
+❤️‍🔥	xin zai zhao huo	1
+❤️‍🩹	shou shang	1
+❤️‍🩹	shou shang de xin	1
+❤️‍🩹	shou shang de xin ling	1
+❤️‍🩹	xin shang	1
+❤️‍🩹	xiu fu shou shang de xin ling	1
+❤️‍🩹	zhi yu de xin	1
+➕	cu jia hao	1
+➕	cu ti jia hao	1
+➕	jia	1
+➖	cu jian hao	1
+➖	cu ti jian hao	1
+➖	jian	1
+➗	chu	1
+➗	cu chu hao	1
+➗	cu ti chu hao	1
+➡️	xiang you jian tou	1
+➡️	you	1
+➡️	you jian tou	1
+➰	juan qu huan	1
+➿	shuang juan qu huan	1
+⬅️	xiang zuo jian tou	1
+⬅️	zuo	1
+⬅️	zuo jian tou	1
+⬆️	shang	1
+⬆️	shang jian tou	1
+⬆️	xiang shang jian tou	1
+⬇️	xia	1
+⬇️	xia jian tou	1
+⬇️	xiang xia jian tou	1
+⬛	fang kuai	1
+⬛	fang xing	1
+⬛	hei kuang	1
+⬛	hei se	1
+⬛	ju xing	1
+⬛	xiao hei kuang	1
+⬛	zheng fang xing	1
+⬜	bai kuang	1
+⬜	bai se	1
+⬜	fang kuai	1
+⬜	fang xing	1
+⬜	ju xing	1
+⬜	xiao bai kuang	1
+⬜	zheng fang xing	1
+⭐	wu jiao xing	1
+⭐	xing xing	1
+⭕	da dui	1
+⭕	da dui le	1
+⭕	dui	1
+⭕	yuan quan	1
+⭕	zheng que	1
+〰️	bo lang xian	1
+〰️	bo lang xing po zhe hao	1
+〽️	ge ji hao	1
+㊗️	zhu	1
+㊗️	zhu fu	1
+㊙️	bi	1
+㊙️	mi	1
+㊙️	mi mi	1
+🀄	hong zhong	1
+🀄	ma jiang	1
+🀄	zhong	1
+🃏	da wang	1
+🃏	da xiao wang	1
+🃏	dai wang	1
+🃏	gui pai	1
+🃏	joker	1
+🃏	pu ke	1
+🃏	xiao chou pai	1
+🃏	xiao wang	1
+🅰️	A	1
+🅰️	A xie xing	1
+🅰️	A xing	1
+🅰️	A xing xie	1
+🅰️	A xing xue	1
+🅰️	A xue xing	1
+🅰️	a xie xing	1
+🅰️	a xing	1
+🅰️	a xing xie	1
+🅰️	a xing xue	1
+🅰️	a xue xing	1
+🅰️	xie xing	1
+🅰️	xue xing	1
+🅱️	B	1
+🅱️	B xie xing	1
+🅱️	B xing	1
+🅱️	B xing xie	1
+🅱️	B xing xue	1
+🅱️	B xue xing	1
+🅱️	b xie xing	1
+🅱️	b xing	1
+🅱️	b xing xie	1
+🅱️	b xing xue	1
+🅱️	b xue xing	1
+🅱️	xie xing	1
+🅱️	xue xing	1
+🅾️	O	1
+🅾️	O xie xing	1
+🅾️	O xing	1
+🅾️	O xing xie	1
+🅾️	O xing xue	1
+🅾️	O xue xing	1
+🅾️	o xie xing	1
+🅾️	o xing	1
+🅾️	o xing xie	1
+🅾️	o xing xue	1
+🅾️	o xue xing	1
+🅾️	xie xing	1
+🅾️	xue xing	1
+🅿️	P	1
+🅿️	bo che	1
+🅿️	parking	1
+🅿️	ting che an niu	1
+🅿️	ting che chang	1
+🆎	AB	1
+🆎	AB xie xing	1
+🆎	AB xing	1
+🆎	AB xing xie	1
+🆎	AB xing xue	1
+🆎	AB xue xing	1
+🆎	ab	1
+🆎	ab xie xing	1
+🆎	ab xing	1
+🆎	ab xing xie	1
+🆎	ab xing xue	1
+🆎	ab xue xing	1
+🆎	xie xing	1
+🆎	xue xing	1
+🆑	clear	1
+🆑	qing chu	1
+🆑	qing li	1
+🆒	chao ku	1
+🆒	cool	1
+🆒	hen ku	1
+🆒	ku	1
+🆒	te bie ku	1
+🆓	free	1
+🆓	mian fei	1
+🆓	zi you	1
+🆔	ID	1
+🆔	id	1
+🆔	shen fen	1
+🆔	shen fen zheng	1
+🆕	new	1
+🆕	quan xin	1
+🆕	xin	1
+🆕	xin de	1
+🆕	xin jian	1
+🆖	NG	1
+🆖	chong pai	1
+🆖	ng	1
+🆗	OK	1
+🆗	ok	1
+🆘	SOS	1
+🆘	jiu jiu wo	1
+🆘	jiu ming	1
+🆘	jiu wo	1
+🆘	qiu jiu	1
+🆘	qiu jiu xin hao	1
+🆘	qiu jiu xun hao	1
+🆘	sos	1
+🆙	ding	1
+🆙	sheng ji	1
+🆙	up	1
+🆚	Vs	1
+🆚	bi	1
+🆚	bi sai	1
+🆚	dui jue	1
+🆚	dui kang	1
+🆚	dui zhan	1
+🆚	vs	1
+🇦🇨	a sen song	1
+🇦🇨	a sen song dao	1
+🇦🇩	an dao er	1
+🇦🇩	an dao er gong guo	1
+🇦🇪	a la bo	1
+🇦🇪	a la bo lian he qiu zhang guo	1
+🇦🇫	a fu han	1
+🇦🇬	an ba	1
+🇦🇬	an ti gua he ba bu da	1
+🇦🇮	an gui la	1
+🇦🇱	a er ba ni ya	1
+🇦🇱	a er ba ni ya gong he guo	1
+🇦🇲	ya mei ni ya	1
+🇦🇲	ya mei ni ya gong he guo	1
+🇦🇴	an ge la	1
+🇦🇴	an ge la gong he guo	1
+🇦🇶	nan ji zhou	1
+🇦🇷	a gen ting	1
+🇦🇷	a gen ting gong he guo	1
+🇦🇸	dong sa mo ya	1
+🇦🇸	mei shu sa mo ya	1
+🇦🇹	ao di li	1
+🇦🇹	ao di li gong he guo	1
+🇦🇺	ao da li ya	1
+🇦🇺	ao da li ya lian bang	1
+🇦🇺	ao zhou	1
+🇦🇼	a lu ba	1
+🇦🇽	a he wei nan ma	1
+🇦🇽	ao lan	1
+🇦🇽	ao lan qun dao	1
+🇦🇿	a sai bai jiang	1
+🇦🇿	a sai bai jiang gong he guo	1
+🇧🇦	bo hei	1
+🇧🇦	bo si ni ya he hei sai ge wei na	1
+🇧🇧	ba ba duo si	1
+🇧🇩	meng jia la	1
+🇧🇩	meng jia la guo	1
+🇧🇪	bi li shi	1
+🇧🇪	bi li shi wang guo	1
+🇧🇫	bu ji na fa suo	1
+🇧🇬	bao jia li ya	1
+🇧🇬	bao jia li ya gong he guo	1
+🇧🇭	ba lin	1
+🇧🇭	ba lin wang guo	1
+🇧🇮	bu long di	1
+🇧🇮	bu long di gong he guo	1
+🇧🇯	bei ning	1
+🇧🇯	bei ning gong he guo	1
+🇧🇱	sheng ba tai le mi	1
+🇧🇲	bai mu da	1
+🇧🇳	wen lai	1
+🇧🇳	wen lai da lu sa lan guo	1
+🇧🇴	bo li wei ya	1
+🇧🇴	bo li wei ya guo	1
+🇧🇴	duo min zu bo li wei ya guo	1
+🇧🇶	he shu jia le bi qu	1
+🇧🇷	ba xi	1
+🇧🇷	ba xi lian bang	1
+🇧🇷	ba xi lian bang gong he guo	1
+🇧🇸	ba ha ma	1
+🇧🇸	ba ha ma guo	1
+🇧🇹	bu dan	1
+🇧🇹	bu dan wang guo	1
+🇧🇻	bu wei dao	1
+🇧🇼	bo ci wa na	1
+🇧🇼	bo ci wa na gong he guo	1
+🇧🇾	bai e	1
+🇧🇾	bai e luo si	1
+🇧🇿	bo li zi	1
+🇨🇦	jia na da	1
+🇨🇨	ke ke si	1
+🇨🇨	ke ke si ji lin qun dao	1
+🇨🇩	gang guo	1
+🇨🇩	gang guo jin	1
+🇨🇫	zhong fei	1
+🇨🇫	zhong fei gong he guo	1
+🇨🇬	gang guo	1
+🇨🇬	gang guo bu	1
+🇨🇭	rui shi	1
+🇨🇭	rui shi lian bang	1
+🇨🇮	ke te di wa	1
+🇨🇮	ke te di wa gong he guo	1
+🇨🇰	ku ke qun dao	1
+🇨🇱	zhi li	1
+🇨🇱	zhi li gong he guo	1
+🇨🇲	ka mai long	1
+🇨🇲	ka mai long gong he guo	1
+🇨🇳	hong qi	1
+🇨🇳	wu xing hong qi	1
+🇨🇳	zhong guo	1
+🇨🇳	zhong hua ren min gong he guo	1
+🇨🇴	ge lun bi ya	1
+🇨🇴	ge lun bi ya gong he guo	1
+🇨🇵	ke li po dun dao	1
+🇨🇶	sa ke dao	1
+🇨🇷	ge si da li jia	1
+🇨🇷	ge si da li jia gong he guo	1
+🇨🇺	gu ba	1
+🇨🇺	gu ba gong he guo	1
+🇨🇻	fo de jiao	1
+🇨🇻	fo de jiao gong he guo	1
+🇨🇼	ku la suo	1
+🇨🇽	sheng dan dao	1
+🇨🇾	sai pu lu si	1
+🇨🇾	sai pu lu si gong he guo	1
+🇨🇿	jie ke	1
+🇨🇿	jie ke gong he guo	1
+🇩🇪	de guo	1
+🇩🇪	de yi zhi	1
+🇩🇪	de yi zhi lian bang	1
+🇩🇪	de yi zhi lian bang gong he guo	1
+🇩🇬	di ge jia xi ya dao	1
+🇩🇯	ji bu ti	1
+🇩🇯	ji bu ti gong he guo	1
+🇩🇰	dan mai	1
+🇩🇲	duo mi ni ke	1
+🇩🇲	duo mi ni ke guo	1
+🇩🇴	duo mi ni jia gong he guo	1
+🇩🇿	a er ji li ya	1
+🇩🇿	a er ji li ya min zhu ren min gong he guo	1
+🇪🇦	mei li li ya	1
+🇪🇦	xiu da	1
+🇪🇦	xiu da he mei li li ya	1
+🇪🇦	xiu da ji mei li li ya	1
+🇪🇨	e gua duo er	1
+🇪🇨	e gua duo er gong he guo	1
+🇪🇪	ai sha ni ya	1
+🇪🇪	ai sha ni ya gong he guo	1
+🇪🇬	ai ji	1
+🇪🇭	xi sa ha la	1
+🇪🇷	e li te li ya	1
+🇪🇷	e li te li ya guo	1
+🇪🇸	xi ban ya	1
+🇪🇸	xi ban ya wang guo	1
+🇪🇹	ai sai e bi ya	1
+🇪🇹	ai sai e bi ya lian bang min zhu gong he guo	1
+🇪🇺	ou meng	1
+🇪🇺	ou zhou lian meng	1
+🇫🇮	fen lan	1
+🇫🇮	fen lan gong he guo	1
+🇫🇯	fei ji	1
+🇫🇯	fei ji gong he guo	1
+🇫🇰	fu ke lan qun dao	1
+🇫🇰	ma er wei na si qun dao	1
+🇫🇲	mi ke luo ni xi ya	1
+🇫🇴	fa luo qun dao	1
+🇫🇷	fa guo	1
+🇫🇷	fa lan xi	1
+🇫🇷	fa lan xi gong he guo	1
+🇬🇦	jia peng	1
+🇬🇧	da bu lie dian ji bei ai er lan lian he wang guo	1
+🇬🇧	ying guo	1
+🇬🇧	ying lun	1
+🇬🇩	ge lin na da	1
+🇬🇪	ge lu ji ya	1
+🇬🇫	fa shu gui ya na	1
+🇬🇬	gen xi dao	1
+🇬🇭	jia na	1
+🇬🇭	jia na gong he guo	1
+🇬🇮	zhi bu luo tuo	1
+🇬🇱	ge ling lan	1
+🇬🇲	gang bi ya	1
+🇬🇲	gang bi ya gong he guo	1
+🇬🇳	ji nei ya	1
+🇬🇳	ji nei ya gong he guo	1
+🇬🇵	gua de luo pu	1
+🇬🇶	chi dao ji nei ya	1
+🇬🇷	xi la	1
+🇬🇷	xi la gong he guo	1
+🇬🇸	nan qiao zhi ya he nan sang wei qi qun dao	1
+🇬🇹	wei di ma la	1
+🇬🇺	guan dao	1
+🇬🇼	ji nei ya bi shao	1
+🇬🇼	ji nei ya bi shao gong he guo	1
+🇬🇾	gui ya na	1
+🇬🇾	gui ya na he zuo gong he guo	1
+🇭🇰	xiang gang	1
+🇭🇰	xiang gang te bie xing zheng qu	1
+🇭🇰	zhong guo xiang gang	1
+🇭🇰	zhong guo xiang gang te bie xing zheng qu	1
+🇭🇲	he de dao he mai ke tang na qun dao	1
+🇭🇳	hong du la si	1
+🇭🇳	hong du la si gong he guo	1
+🇭🇷	ke luo di ya	1
+🇭🇷	ke luo di ya gong he guo	1
+🇭🇹	hai di	1
+🇭🇹	hai di gong he guo	1
+🇭🇺	xiong ya li	1
+🇮🇨	jia na li qun dao	1
+🇮🇩	yin du ni xi ya	1
+🇮🇩	yin du ni xi ya gong he guo	1
+🇮🇪	ai er lan	1
+🇮🇪	ai er lan gong he guo	1
+🇮🇱	yi se lie	1
+🇮🇱	yi se lie guo	1
+🇮🇲	ma en dao	1
+🇮🇳	yin du	1
+🇮🇳	yin du gong he guo	1
+🇮🇴	ying shu yin du yang ling di	1
+🇮🇶	yi la ke	1
+🇮🇶	yi la ke gong he guo	1
+🇮🇷	yi lang	1
+🇮🇷	yi lang yi si lan gong he guo	1
+🇮🇸	bing dao	1
+🇮🇹	yi da li	1
+🇮🇹	yi da li gong he guo	1
+🇯🇪	ze xi	1
+🇯🇪	ze xi dao	1
+🇯🇲	ya mai jia	1
+🇯🇴	yue dan	1
+🇯🇴	yue dan ha xi mu wang guo	1
+🇯🇵	ri ben	1
+🇯🇵	ri ben guo	1
+🇰🇪	ken ni ya	1
+🇰🇪	ken ni ya gong he guo	1
+🇰🇬	ji er ji si gong he guo	1
+🇰🇬	ji er ji si si tan	1
+🇰🇭	jian pu zhai	1
+🇰🇭	jian pu zhai wang guo	1
+🇰🇮	ji li ba si	1
+🇰🇮	ji li ba si gong he guo	1
+🇰🇲	ke mo luo	1
+🇰🇲	ke mo luo lian meng	1
+🇰🇳	sheng ji ci he ni wei si	1
+🇰🇵	bei chao xian	1
+🇰🇵	bei han	1
+🇰🇵	chao xian	1
+🇰🇷	han guo	1
+🇰🇷	nan chao xian	1
+🇰🇷	nan han	1
+🇰🇼	ke wei te	1
+🇰🇼	ke wei te guo	1
+🇰🇾	kai man qun dao	1
+🇰🇿	ha sa ke si tan	1
+🇰🇿	ha sa ke si tan gong he guo	1
+🇱🇦	lao wo	1
+🇱🇦	lao wo ren min min zhu gong he guo	1
+🇱🇧	li ba nen	1
+🇱🇧	li ba nen gong he guo	1
+🇱🇨	sheng lu xi ya	1
+🇱🇮	lie zhi dun shi deng	1
+🇱🇮	lie zhi dun shi deng gong guo	1
+🇱🇰	si li lan ka	1
+🇱🇰	si li lan ka min zhu she hui zhu yi gong he guo	1
+🇱🇷	li bi li ya	1
+🇱🇷	li bi li ya gong he guo	1
+🇱🇸	lai suo tuo	1
+🇱🇸	lai suo tuo wang guo	1
+🇱🇹	li tao wan	1
+🇱🇹	li tao wan gong he guo	1
+🇱🇺	lu sen bao	1
+🇱🇺	lu sen bao da gong guo	1
+🇱🇻	la tuo wei ya	1
+🇱🇻	la tuo wei ya gong he guo	1
+🇱🇾	li bi ya	1
+🇱🇾	li bi ya guo	1
+🇲🇦	mo luo ge	1
+🇲🇦	mo luo ge wang guo	1
+🇲🇨	mo na ge	1
+🇲🇨	mo na ge gong guo	1
+🇲🇩	mo er duo wa	1
+🇲🇩	mo er duo wa gong he guo	1
+🇲🇪	hei shan	1
+🇲🇫	fa shu sheng ma ding	1
+🇲🇬	ma da jia si jia	1
+🇲🇬	ma da jia si jia gong he guo	1
+🇲🇭	ma shao er qun dao	1
+🇲🇰	bei ma qi dun	1
+🇲🇰	bei ma qi dun gong he guo	1
+🇲🇱	ma li	1
+🇲🇱	ma li gong he guo	1
+🇲🇲	mian dian	1
+🇲🇲	mian dian lian bang	1
+🇲🇲	mian dian lian bang gong he guo	1
+🇲🇳	meng gu	1
+🇲🇳	meng gu guo	1
+🇲🇴	ao men	1
+🇲🇴	ao men te bie xing zheng qu	1
+🇲🇴	zhong guo ao men	1
+🇲🇴	zhong guo ao men te bie xing zheng qu	1
+🇲🇵	bei ma li ya na qun dao	1
+🇲🇶	ma ti ni ke	1
+🇲🇷	mao li ta ni ya	1
+🇲🇷	mao li ta ni ya yi si lan gong he guo	1
+🇲🇸	meng te sai la te	1
+🇲🇹	ma er ta	1
+🇲🇹	ma er ta gong he guo	1
+🇲🇺	mao li qiu si	1
+🇲🇺	mao li qiu si gong he guo	1
+🇲🇻	ma er dai fu	1
+🇲🇻	ma er dai fu gong he guo	1
+🇲🇼	ma la wei	1
+🇲🇼	ma la wei gong he guo	1
+🇲🇽	mo xi ge	1
+🇲🇽	mo xi ge he zhong guo	1
+🇲🇾	ma lai xi ya	1
+🇲🇿	mo sang bi ke	1
+🇲🇿	mo sang bi ke gong he guo	1
+🇳🇦	na mi bi ya	1
+🇳🇦	na mi bi ya gong he guo	1
+🇳🇨	xin ka li duo ni ya	1
+🇳🇪	ni ri er	1
+🇳🇪	ni ri er gong he guo	1
+🇳🇫	nuo fu ke dao	1
+🇳🇬	ni ri li ya	1
+🇳🇬	ni ri li ya lian bang	1
+🇳🇬	ni ri li ya lian bang gong he guo	1
+🇳🇮	ni jia la gua	1
+🇳🇮	ni jia la gua gong he guo	1
+🇳🇱	he lan	1
+🇳🇱	ni de lan	1
+🇳🇴	nuo wei	1
+🇳🇴	nuo wei wang guo	1
+🇳🇵	ni bo er	1
+🇳🇷	nao lu	1
+🇳🇷	nao lu gong he guo	1
+🇳🇺	niu ai	1
+🇳🇿	xin xi lan	1
+🇴🇲	a man	1
+🇴🇲	a man su dan guo	1
+🇵🇦	ba na ma	1
+🇵🇦	ba na ma gong he guo	1
+🇵🇪	bi lu	1
+🇵🇪	bi lu gong he guo	1
+🇵🇪	mi lu	1
+🇵🇫	fa shu bo li ni xi ya	1
+🇵🇬	ba bu ya xin ji nei ya	1
+🇵🇬	ba bu ya xin ji nei ya du li guo	1
+🇵🇭	fei lv bin	1
+🇵🇭	fei lv bin gong he guo	1
+🇵🇰	ba ji si tan	1
+🇵🇰	ba ji si tan yi si lan gong he guo	1
+🇵🇱	bo lan	1
+🇵🇱	bo lan gong he guo	1
+🇵🇲	sheng pi ai er he mi ke long qun dao	1
+🇵🇳	pi te kai en qun dao	1
+🇵🇷	bo duo li ge	1
+🇵🇸	ba le si tan ling tu	1
+🇵🇹	pu tao ya	1
+🇵🇹	pu tao ya gong he guo	1
+🇵🇼	pa lao	1
+🇵🇼	pa lao gong he guo	1
+🇵🇾	ba la gui	1
+🇵🇾	ba la gui gong he guo	1
+🇶🇦	ka ta er	1
+🇶🇦	ka ta er guo	1
+🇷🇪	liu ni wang	1
+🇷🇴	luo ma ni ya	1
+🇷🇸	sai er wei ya	1
+🇷🇸	sai er wei ya gong he guo	1
+🇷🇺	e guo	1
+🇷🇺	e luo si	1
+🇷🇺	e luo si lian bang	1
+🇷🇼	lu wang da	1
+🇷🇼	lu wang da gong he guo	1
+🇸🇦	sha te	1
+🇸🇦	sha te a la bo	1
+🇸🇦	sha te a la bo wang guo	1
+🇸🇧	suo luo men qun dao	1
+🇸🇨	sai she er	1
+🇸🇨	sai she er gong he guo	1
+🇸🇩	su dan	1
+🇸🇩	su dan gong he guo	1
+🇸🇪	rui dian	1
+🇸🇪	rui dian wang guo	1
+🇸🇬	xin jia po	1
+🇸🇬	xin jia po gong he guo	1
+🇸🇭	sheng he le na	1
+🇸🇮	si luo wen ni ya	1
+🇸🇮	si luo wen ni ya gong he guo	1
+🇸🇯	si wa er ba he yang ma yan	1
+🇸🇰	si luo fa ke	1
+🇸🇰	si luo fa ke gong he guo	1
+🇸🇱	sai la li ang	1
+🇸🇱	sai la li ang gong he guo	1
+🇸🇲	sheng ma li nuo	1
+🇸🇲	sheng ma li nuo gong he guo	1
+🇸🇳	sai nei jia er	1
+🇸🇳	sai nei jia er gong he guo	1
+🇸🇴	suo ma li	1
+🇸🇴	suo ma li lian bang	1
+🇸🇴	suo ma li lian bang gong he guo	1
+🇸🇷	su li nan	1
+🇸🇷	su li nan gong he guo	1
+🇸🇸	nan su dan	1
+🇸🇸	nan su dan gong he guo	1
+🇸🇹	sheng duo mei he pu lin xi bi	1
+🇸🇹	sheng duo mei he pu lin xi bi min zhu gong he guo	1
+🇸🇻	sa er wa duo	1
+🇸🇻	sa er wa duo gong he guo	1
+🇸🇽	he shu sheng ma ding	1
+🇸🇽	sheng ma ding	1
+🇸🇾	a la bo xu li ya gong he guo	1
+🇸🇾	xu li ya	1
+🇸🇾	xu li ya gong he guo	1
+🇸🇿	si wei shi lan	1
+🇸🇿	si wei shi lan wang guo	1
+🇹🇦	te li si tan da ku ni ya	1
+🇹🇦	te li si tan da ku ni ya qun dao	1
+🇹🇨	te ke si he kai ke si qun dao	1
+🇹🇩	zha de	1
+🇹🇩	zha de gong he guo	1
+🇹🇫	fa shu nan bu ling di	1
+🇹🇬	duo ge	1
+🇹🇬	duo ge gong he guo	1
+🇹🇭	tai guo	1
+🇹🇭	tai wang guo	1
+🇹🇭	xian luo	1
+🇹🇯	ta ji ke si tan	1
+🇹🇯	ta ji ke si tan gong he guo	1
+🇹🇰	tuo ke lao	1
+🇹🇱	dong di wen	1
+🇹🇱	dong di wen min zhu gong he guo	1
+🇹🇲	tu ku man si tan	1
+🇹🇳	tu ni si	1
+🇹🇳	tu ni si gong he guo	1
+🇹🇴	tang jia	1
+🇹🇴	tang jia wang guo	1
+🇹🇷	tu er qi	1
+🇹🇷	tu er qi gong he guo	1
+🇹🇹	te li ni da he duo ba ge	1
+🇹🇹	te li ni da he duo ba ge gong he guo	1
+🇹🇻	tu wa lu	1
+🇹🇿	tan sang ni ya	1
+🇹🇿	tan sang ni ya lian he gong he guo	1
+🇺🇦	wu ke lan	1
+🇺🇬	wu gan da	1
+🇺🇬	wu gan da gong he guo	1
+🇺🇲	mei guo ben tu wai xiao dao yu	1
+🇺🇳	lian he guo	1
+🇺🇸	mei guo	1
+🇺🇸	mei li jian	1
+🇺🇸	mei li jian he zhong guo	1
+🇺🇸	xing tiao qi	1
+🇺🇾	wu la gui	1
+🇺🇾	wu la gui dong an gong he guo	1
+🇺🇿	wu zi bie ke si tan	1
+🇺🇿	wu zi bie ke si tan gong he guo	1
+🇻🇦	fan di gang	1
+🇻🇦	fan di gang cheng guo	1
+🇻🇨	sheng wen sen te he ge lin na ding si	1
+🇻🇪	wei nei rui la	1
+🇻🇪	wei nei rui la bo li wa er gong he guo	1
+🇻🇬	ying shu wei er jing qun dao	1
+🇻🇮	mei shu wei er jing qun dao	1
+🇻🇳	yue nan	1
+🇻🇳	yue nan she hui zhu yi gong he guo	1
+🇻🇺	wa nu a tu	1
+🇻🇺	wa nu a tu gong he guo	1
+🇼🇫	wa li si he fu tu na	1
+🇼🇸	sa mo ya	1
+🇼🇸	sa mo ya du li guo	1
+🇽🇰	ke suo wo	1
+🇽🇰	ke suo wo gong he guo	1
+🇾🇪	ye men	1
+🇾🇪	ye men gong he guo	1
+🇾🇹	ma yue te	1
+🇿🇦	nan fei	1
+🇿🇦	nan fei gong he guo	1
+🇿🇲	zan bi ya	1
+🇿🇲	zan bi ya gong he guo	1
+🇿🇼	jin ba bu wei	1
+🇿🇼	jin ba bu wei gong he guo	1
+🈁	zhe li	1
+🈂️	fu wu fei	1
+🈚️	mei you	1
+🈚️	mo	1
+🈚️	wu	1
+🈯	zhi	1
+🈲	jin	1
+🈲	jin zhi	1
+🈲	yan jin	1
+🈳	kong	1
+🈳	kong wei	1
+🈴	ge	1
+🈴	he	1
+🈴	he ge	1
+🈵	man	1
+🈵	man le	1
+🈵	man zuo	1
+🈵	mei you kong wei	1
+🈶	shou fei	1
+🈶	you	1
+🈶	you liao	1
+🈷️	yue	1
+🈸	shen	1
+🈸	shen qing	1
+🈹	da zhe	1
+🈹	ge	1
+🈺	kai men ying ye	1
+🈺	ying	1
+🈺	ying ye	1
+🉐	de	1
+🉐	dei	1
+🉐	tao jia huan jia	1
+🉑	ke	1
+🉑	ke yi	1
+🌀	ju feng	1
+🌀	qi xuan	1
+🌀	tai feng	1
+🌀	xuan feng	1
+🌀	xuan wo	1
+🌁	wu du	1
+🌁	wu meng meng	1
+🌁	wu qi	1
+🌁	wu qi long zhao de qiao	1
+🌂	shou qi de san	1
+🌂	shou qi de yu san	1
+🌂	yu san	1
+🌃	ban ye	1
+🌃	shen ye	1
+🌃	wan shang	1
+🌃	xing guang shan shan de ye wan	1
+🌃	ye wan	1
+🌄	da shan ri chu	1
+🌄	ri chu	1
+🌄	shan ding ri chu	1
+🌄	shan zhong ri chu	1
+🌄	xu ri	1
+🌄	xu ri dong sheng	1
+🌅	ri chu	1
+🌅	xu ri	1
+🌅	xu ri dong sheng	1
+🌆	bang wan	1
+🌆	huang hun	1
+🌆	mu se	1
+🌆	mu se zhong de cheng shi	1
+🌇	da sha xi yang	1
+🌇	luo ri	1
+🌇	ri luo	1
+🌇	xi yang	1
+🌈	cai hong	1
+🌉	da qiao	1
+🌉	qiao	1
+🌉	ye jian da qiao	1
+🌉	ye jian de da qiao	1
+🌉	ye mu xia de qiao	1
+🌊	bo lang	1
+🌊	da lang	1
+🌊	hai lang	1
+🌊	lang	1
+🌊	lang hua	1
+🌋	huo shan	1
+🌋	huo shan bao fa	1
+🌋	huo shan pen fa	1
+🌌	xing kong	1
+🌌	yin he	1
+🌌	yin he xi	1
+🌍	di qiu	1
+🌍	di qiu yi	1
+🌍	fei zhou	1
+🌍	fei zhou di qiu yi	1
+🌍	fei zhou ou zhou	1
+🌍	ou fei di qiu yi	1
+🌍	ou zhou	1
+🌍	ou zhou di qiu yi	1
+🌍	ou zhou fei zhou	1
+🌍	ou zhou fei zhou di qiu yi	1
+🌎	di qiu	1
+🌎	di qiu yi	1
+🌎	mei zhou	1
+🌎	mei zhou di qiu yi	1
+🌏	ao ya di qiu yi	1
+🌏	ao zhou	1
+🌏	ao zhou di qiu yi	1
+🌏	ao zhou ya zhou	1
+🌏	di qiu	1
+🌏	di qiu yi	1
+🌏	ya ao di qiu yi	1
+🌏	ya zhou	1
+🌏	ya zhou ao zhou	1
+🌏	ya zhou di qiu yi	1
+🌐	di qiu	1
+🌐	jing wei xian	1
+🌐	zi wu xian	1
+🌑	shuo yue	1
+🌑	xin yue	1
+🌒	can yue	1
+🌒	e mei yue	1
+🌒	mei yue	1
+🌒	yue shi	1
+🌓	shang xian yue	1
+🌔	ying tu yue	1
+🌕	man yue	1
+🌕	yuan yue	1
+🌕	yue qiu	1
+🌖	kui tu yue	1
+🌗	xia xian yue	1
+🌘	can yue	1
+🌘	e mei yue	1
+🌘	mei yue	1
+🌘	yue shi	1
+🌙	wan yue	1
+🌙	yue liang	1
+🌙	yue ya	1
+🌚	shuo yue	1
+🌚	wei xiao de shuo yue	1
+🌚	wei xiao de xin yue	1
+🌚	xin yue	1
+🌛	shang xian yue	1
+🌛	wei xiao de shang xian yue	1
+🌜	wei xiao de xia xian yue	1
+🌜	xia xian yue	1
+🌝	man yue	1
+🌝	wei xiao de man yue	1
+🌝	wei xiao de yue liang	1
+🌝	yuan yue	1
+🌞	tai yang	1
+🌞	wei xiao de tai yang	1
+🌟	shan liang de xing xing	1
+🌟	shan yao de xing xing	1
+🌟	xing xing	1
+🌠	liu xing	1
+🌠	xu yuan	1
+🌡	wen du ji	1
+🌤	bai ri xiao yun	1
+🌤	qing ou you yun	1
+🌤	shao yun	1
+🌧	xia yu	1
+🌧	yu	1
+🌧	yu yun	1
+🌨	xia xue	1
+🌨	xue yun	1
+🌩	da lei	1
+🌩	lei yun	1
+🌪	long juan feng	1
+🌫	mai	1
+🌫	wu	1
+🌫	wu mai	1
+🌬	chui feng	1
+🌬	chui fu	1
+🌬	chui kou qi	1
+🌬	chui qi	1
+🌬	feng chui fu	1
+🌬	feng chui fu de lian	1
+🌭	re gou	1
+🌮	juan bing	1
+🌮	mo xi ge bao bing juan	1
+🌮	mo xi ge bo bing juan	1
+🌮	mo xi ge juan bing	1
+🌯	jian bing	1
+🌯	jian bing guo zi	1
+🌯	juan bing	1
+🌯	mo xi ge juan bing	1
+🌰	ban li	1
+🌰	li zi	1
+🌰	zhen zi	1
+🌱	fa ya	1
+🌱	nen miao	1
+🌱	you miao	1
+🌲	chang qing shu	1
+🌲	song shu	1
+🌳	da shu	1
+🌳	luo ye shu	1
+🌳	shu	1
+🌳	shu mu	1
+🌴	zong lv	1
+🌴	zong lv shu	1
+🌵	xian ren zhang	1
+🌶	hong la jiao	1
+🌶	la jiao	1
+🌷	hua	1
+🌷	yu jin xiang	1
+🌸	ying hua	1
+🌹	hong mei gui	1
+🌹	mei gui	1
+🌹	mei gui hua	1
+🌺	fu rong	1
+🌺	fu rong hua	1
+🌺	mu jin	1
+🌺	mu jin hua	1
+🌻	tai yang hua	1
+🌻	xiang ri kui	1
+🌻	xiang yang hua	1
+🌻	zhu ri hua	1
+🌻	zhui ri hua	1
+🌼	bo si ju	1
+🌼	chu ju	1
+🌼	hua duo	1
+🌼	kai hua	1
+🌼	kai hua le	1
+🌽	bao mi	1
+🌽	yu mi	1
+🌾	dao sui	1
+🌾	shui dao	1
+🌿	cao ben zhi wu	1
+🌿	cao yao	1
+🌿	xiang cao	1
+🌿	yao cao	1
+🌿	zhong yao	1
+🍀	si ye cao	1
+🍀	xing yun cao	1
+🍁	feng shu ye	1
+🍁	feng ye	1
+🍂	luo ye	1
+🍃	shu ye	1
+🍃	ye zi	1
+🍄	mo gu	1
+🍄	xiao mo gu	1
+🍄‍🟫	zong mo gu	1
+🍅	fan qie	1
+🍅	xi hong shi	1
+🍆	qie zi	1
+🍇	pu tao	1
+🍇	ti zi	1
+🍈	ha mi gua	1
+🍈	mi gua	1
+🍈	tian gua	1
+🍈	xin jiang gua	1
+🍉	chi gua	1
+🍉	xi gua	1
+🍊	gan ju	1
+🍊	ju zi	1
+🍊	mi ju	1
+🍋	ning meng	1
+🍋‍🟩	qing ning	1
+🍌	xiang jiao	1
+🍍	bo luo	1
+🍍	feng li	1
+🍎	hong ping guo	1
+🍎	ping guo	1
+🍎	xiao ping guo	1
+🍏	lv ping guo	1
+🍏	ping guo	1
+🍏	qing ping guo	1
+🍏	xiao ping guo	1
+🍐	li	1
+🍐	li zi	1
+🍐	xiang li	1
+🍐	xue li	1
+🍑	tao	1
+🍑	tao zi	1
+🍑	xian tao	1
+🍒	ying tao	1
+🍓	cao mei	1
+🍔	han bao	1
+🍔	han bao bao	1
+🍕	bi sa	1
+🍕	bi sa bing	1
+🍕	chi bi sa	1
+🍕	chi bi sa bing	1
+🍕	chi pi sa	1
+🍕	pi sa bing	1
+🍖	chi rou	1
+🍖	dai gu rou	1
+🍖	pai gu	1
+🍖	rou	1
+🍖	rou rou	1
+🍗	ji tui	1
+🍗	ji tui er	1
+🍗	jia qin de tui	1
+🍗	jia qin tui	1
+🍘	mi bing	1
+🍘	mi guo	1
+🍙	fan tuan	1
+🍚	da mi	1
+🍚	da mi fan	1
+🍚	mi fan	1
+🍚	zhu shou de fan	1
+🍚	zhu shu de fan	1
+🍛	ga li	1
+🍛	ga li fan	1
+🍜	chi mian	1
+🍜	la mian	1
+🍜	mao re qi de wan	1
+🍜	mian tiao	1
+🍜	wan mian	1
+🍜	yi wan mian	1
+🍝	yi da li mian	1
+🍝	yi da li mian tiao	1
+🍝	yi fen	1
+🍝	yi mian	1
+🍞	mian bao	1
+🍟	shu tiao	1
+🍠	di gua	1
+🍠	fan shu	1
+🍠	gan shu	1
+🍠	hong shu	1
+🍠	kao di gua	1
+🍠	kao fan shu	1
+🍠	kao gan shu	1
+🍠	kao hong shu	1
+🍡	nuo mi tuan	1
+🍡	tuan zi	1
+🍢	chuan chuan	1
+🍢	guan dong zhu	1
+🍣	shou si	1
+🍤	tian fu luo	1
+🍤	zha xia	1
+🍥	pan rao shi zha yu bing	1
+🍥	yu ban	1
+🍥	yu bing	1
+🍦	bing ji ling	1
+🍦	bing qi lin	1
+🍦	ruan bing ji ling	1
+🍦	ruan bing qi lin	1
+🍦	tian tong	1
+🍦	yuan tong bing ji ling	1
+🍦	yuan tong bing qi lin	1
+🍧	bao bing	1
+🍧	bing sha	1
+🍨	bing ji ling	1
+🍨	bing qi lin	1
+🍩	tian tian quan	1
+🍩	you zha mian quan	1
+🍪	bing gan	1
+🍪	cookie	1
+🍪	cookies	1
+🍪	qu qi	1
+🍪	qu qi bing gan	1
+🍫	qiao ke li	1
+🍫	qiao ke li bang	1
+🍫	zhu gu li	1
+🍫	zhu gu li bang	1
+🍬	chi tang	1
+🍬	tang	1
+🍬	tang guo	1
+🍭	bang bang tang	1
+🍮	bu ding	1
+🍮	dan nai gao	1
+🍮	tian dian	1
+🍮	tian pin	1
+🍯	feng mi	1
+🍯	mi guan	1
+🍰	dan gao	1
+🍰	shui guo dan gao	1
+🍱	bian dang	1
+🍱	bian dang he	1
+🍱	he fan	1
+🍱	kuai can	1
+🍱	kuai can he	1
+🍱	wai mai	1
+🍲	huo guo	1
+🍲	shi wu	1
+🍲	yi guo shi wu	1
+🍳	jian dan	1
+🍳	peng ren	1
+🍳	ping di guo	1
+🍴	dao cha	1
+🍵	cha	1
+🍵	cha bei	1
+🍵	cha shui	1
+🍵	he cha	1
+🍵	pao cha	1
+🍶	qing jiu	1
+🍷	hong jiu bei	1
+🍷	jiu	1
+🍷	jiu bei	1
+🍷	pu tao jiu	1
+🍸	ji wei jiu	1
+🍹	guo yin	1
+🍹	leng yin	1
+🍹	re dai shui guo yin liao	1
+🍹	re dai yin liao	1
+🍹	shui guo yin liao	1
+🍺	pi jiu	1
+🍻	gan bei	1
+🍻	peng bei	1
+🍼	he nai	1
+🍼	nai ping	1
+🍽	can ju	1
+🍾	kai xiang bin	1
+🍾	xiang bin	1
+🍿	bao mi hua	1
+🎀	hu die jie	1
+🎁	bao zhuang	1
+🎁	bao zhuang he	1
+🎁	li pin	1
+🎁	li pin he	1
+🎁	li wu	1
+🎁	li wu he	1
+🎂	dan gao	1
+🎂	sheng ri dan gao	1
+🎃	nan gua deng	1
+🎃	nan gua tou	1
+🎃	wan sheng jie	1
+🎄	sheng dan shu	1
+🎅	sheng dan lao ren	1
+🎆	li hua	1
+🎆	yan hua	1
+🎆	yan huo	1
+🎇	li hua	1
+🎇	yan hua	1
+🎇	yan huo	1
+🎈	qi qiu	1
+🎈	qing dian	1
+🎉	gong xi	1
+🎉	li bin hua	1
+🎉	pai dui	1
+🎉	pai dui li bin hua	1
+🎉	qing zhu	1
+🎉	zhu he	1
+🎊	cai se sui zhi	1
+🎊	sui hua cai qiu	1
+🎊	tang guo qiu	1
+🎊	wu cai zhi xie qiu	1
+🎋	qi xi	1
+🎋	qi xi jie	1
+🎋	qi xi shu	1
+🎌	jiao cha qi	1
+🎍	men song	1
+🎎	ri ben ren ou	1
+🎎	ri ben ren xing	1
+🎎	ri ben wa wa	1
+🎏	li yu qi	1
+🎐	feng ling	1
+🎑	guan yue	1
+🎑	shang yue	1
+🎑	zhong qiu	1
+🎑	zhong qiu jia jie	1
+🎑	zhong qiu jie	1
+🎒	bei bao	1
+🎒	bei nang	1
+🎒	shu bao	1
+🎒	shuang jian bao	1
+🎓	bi ye mao	1
+🎓	si fang mao	1
+🎓	xue shi mao	1
+🎖	jun gong xun zhang	1
+🎖	jun gong zhang	1
+🎖	xun zhang	1
+🎗	huang si dai	1
+🎗	si dai	1
+🎙	lu yin mai ke feng	1
+🎙	lu yin shi mai ke feng	1
+🎙	mai ke feng	1
+🎚	dian ping hua kuai	1
+🎚	hua kuai	1
+🎛	kong zhi xuan niu	1
+🎛	xuan niu	1
+🎞	dian ying	1
+🎞	dian ying jiao pian	1
+🎞	fei lin	1
+🎞	jiao juan	1
+🎞	jiao pian	1
+🎟	ru chang quan	1
+🎠	xuan zhuan mu ma	1
+🎠	you le yuan	1
+🎡	mo tian lun	1
+🎢	guo shan che	1
+🎣	diao gan	1
+🎣	diao yu	1
+🎣	diao yu gan	1
+🎣	yu gan	1
+🎤	hua tong	1
+🎤	mai ke feng	1
+🎥	dian ying she ying ji	1
+🎥	she lu ji	1
+🎥	she xiang ji	1
+🎥	she ying ji	1
+🎦	dian ying yuan	1
+🎧	er ji	1
+🎧	tou dai shi er ji	1
+🎨	hua hua	1
+🎨	mei shu	1
+🎨	tiao se ban	1
+🎨	tiao se pan	1
+🎨	yan liao	1
+🎨	yi shu	1
+🎩	gao mao	1
+🎩	li mao	1
+🎩	mao zi	1
+🎪	ma xi	1
+🎪	ma xi tuan	1
+🎪	ma xi tuan zhang peng	1
+🎫	men piao	1
+🎬	action	1
+🎬	chang ji	1
+🎬	chang ji ban	1
+🎬	da ban	1
+🎬	pai dian ying	1
+🎭	biao yan yi shu	1
+🎭	mian ju	1
+🎮	dian zi you xi shou bing	1
+🎮	shi pin you xi shou bing	1
+🎮	shou bing	1
+🎮	you xi	1
+🎮	you xi shou bing	1
+🎯	ba xin	1
+🎯	fei biao	1
+🎯	ming zhong	1
+🎯	zheng zhong ba xin de fei biao	1
+🎰	du bo	1
+🎰	du chang	1
+🎰	lao hu ji	1
+🎱	hei ba	1
+🎱	tai qiu	1
+🎲	du bo	1
+🎲	jiu zhuo you xi	1
+🎲	shai zi	1
+🎲	tou zi	1
+🎳	bao ling qiu	1
+🎳	bao ling qiu ping	1
+🎴	hua pu ke pai	1
+🎴	pu ke pai	1
+🎵	yin fu	1
+🎵	yin yue	1
+🎶	yin fu	1
+🎶	yin yue	1
+🎷	guan xian yue qi	1
+🎷	sa ke si	1
+🎷	sa ke si feng	1
+🎷	sa ke si guan	1
+🎸	dian ji ta	1
+🎸	ji ta	1
+🎹	gang qin	1
+🎹	gang qin an jian	1
+🎹	gang qin jian	1
+🎹	qin jian	1
+🎹	yin yue jian pan	1
+🎺	xiao hao	1
+🎻	ti qin	1
+🎻	xiao ti qin	1
+🎼	wu xian pu	1
+🎼	yue pu	1
+🎽	yun dong bei xin	1
+🎾	wang qiu	1
+🎿	hua xue qiao	1
+🎿	hua xue zhuang bei	1
+🏀	lan qiu	1
+🏁	ge zi qi	1
+🏁	zhong dian	1
+🏁	zhong dian qi	1
+🏂	dan ban hua xue	1
+🏂	hua xue ban	1
+🏃‍♀️	ma la song	1
+🏃‍♀️	pao bu	1
+🏃‍♀️	pao bu zhe	1
+🏃‍♀️	wang zuo pao	1
+🏃‍♀️	xiang zuo pao	1
+🏃‍♀️‍➡️	wang you pao	1
+🏃‍♀️‍➡️	xiang you pao	1
+🏃‍♂️	ma la song	1
+🏃‍♂️	pao bu	1
+🏃‍♂️	pao bu zhe	1
+🏃‍♂️	wang zuo pao	1
+🏃‍♂️	xiang zuo pao	1
+🏃‍♂️‍➡️	wang you pao	1
+🏃‍♂️‍➡️	xiang you pao	1
+🏄‍♀️	chong lang	1
+🏄‍♀️	chong lang zhe	1
+🏄‍♀️	nv sheng chong lang	1
+🏄‍♂️	chong lang	1
+🏄‍♂️	chong lang zhe	1
+🏄‍♂️	nan sheng chong lang	1
+🏅	jiang pai	1
+🏅	yun dong hui jiang pai	1
+🏆	guan jun	1
+🏆	jiang bei	1
+🏇	qi ma	1
+🏇	sai ma	1
+🏇	sai ma qi shi	1
+🏈	gan lan qiu	1
+🏈	mei shi gan lan qiu	1
+🏈	mei shi zu qiu	1
+🏉	gan lan qiu	1
+🏉	ying shi gan lan qiu	1
+🏊‍♀️	nv sheng you yong	1
+🏊‍♀️	yong ke	1
+🏊‍♀️	you yong	1
+🏊‍♀️	you yong zhe	1
+🏊‍♂️	nan sheng you yong	1
+🏊‍♂️	yong ke	1
+🏊‍♂️	you yong	1
+🏊‍♂️	you yong zhe	1
+🏋️‍♀️	ju zhong	1
+🏋️‍♀️	ju zhong yun dong yuan	1
+🏋️‍♀️	nv ju zhong yun dong yuan	1
+🏋️‍♀️	nv sheng ju zhong	1
+🏋️‍♂️	duan lian	1
+🏋️‍♂️	ju zhong	1
+🏋️‍♂️	ju zhong yun dong yuan	1
+🏋️‍♂️	nan ju zhong yun dong yuan	1
+🏋️‍♂️	nan sheng ju zhong	1
+🏌️‍♀️	da gao er fu	1
+🏌️‍♀️	da gao er fu de ren	1
+🏌️‍♀️	gao er fu	1
+🏌️‍♀️	gao er fu qiu shou	1
+🏌️‍♂️	da gao er fu	1
+🏌️‍♂️	da gao er fu de ren	1
+🏌️‍♂️	gao er fu	1
+🏌️‍♂️	gao er fu qiu shou	1
+🏍	mo tuo	1
+🏍	mo tuo che	1
+🏎	fang cheng shi sai che	1
+🏎	sai che	1
+🏏	ban qiu	1
+🏏	ban qiu pai	1
+🏐	pai qiu	1
+🏑	qu gun qiu	1
+🏒	bing qiu	1
+🏓	ping pang qiu	1
+🏓	ping pang qiu pai	1
+🏔	gao shan	1
+🏔	xue shan	1
+🏕	lu ying	1
+🏕	ye ying	1
+🏕	ying di	1
+🏖	du jia	1
+🏖	sha tan san	1
+🏖	tai yang san	1
+🏗	jian zhu shi gong	1
+🏗	qi zhong ji	1
+🏗	shi gong	1
+🏘	fang wu qun	1
+🏘	ju min qu	1
+🏙	cheng shi	1
+🏙	cheng shi feng guang	1
+🏙	cheng shi jing guan	1
+🏙	du shi	1
+🏙	du shi feng guang	1
+🏙	du shi jing guan	1
+🏚	fei qi de fang wu	1
+🏚	huang zhai	1
+🏚	wei lou	1
+🏛	bo wu guan	1
+🏛	gu dian jian zhu	1
+🏛	gu jian zhu	1
+🏜	huang mo	1
+🏜	sha mo	1
+🏝	huang dao	1
+🏝	wu ren dao	1
+🏝	wu ren huang dao	1
+🏞	guo jia gong yuan	1
+🏟	ti yu chang	1
+🏟	ti yu guan	1
+🏟	zu qiu chang	1
+🏠	fang wu	1
+🏠	fang zi	1
+🏠	jia	1
+🏠	jie	1
+🏠	zhu zhai lou	1
+🏡	bie shu	1
+🏡	dai hua yuan de lou fang	1
+🏢	ban gong lou	1
+🏢	xie zi lou	1
+🏣	ri ben you ju	1
+🏣	you ju	1
+🏤	ou zhou you ju	1
+🏤	you ju	1
+🏥	yi yuan	1
+🏦	yin hang	1
+🏧	ATM	1
+🏧	atm	1
+🏧	qu kuan ji	1
+🏧	ti kuan ji	1
+🏨	bin guan	1
+🏨	jiu dian	1
+🏨	lv dian	1
+🏨	lv guan	1
+🏩	ai qing bin guan	1
+🏩	ai qing jiu dian	1
+🏩	ai qing lv dian	1
+🏩	ai qing lv guan	1
+🏩	qing lv bin guan	1
+🏩	qing lv jiu dian	1
+🏩	qing lv lv dian	1
+🏩	qing lv lv guan	1
+🏩	qing ren bin guan	1
+🏩	qing ren jiu dian	1
+🏩	qing ren lv dian	1
+🏩	qing ren lv guan	1
+🏪	bian li dian	1
+🏪	bian li shang dian	1
+🏪	shang dian	1
+🏪	xiao shang dian	1
+🏫	jiao xue lou	1
+🏫	xue xiao	1
+🏬	bai huo shang dian	1
+🏬	chao shi	1
+🏬	shang chang	1
+🏬	shang chao	1
+🏭	gong chang	1
+🏮	da hong deng long	1
+🏮	da hong deng long gao gao gua	1
+🏮	deng long	1
+🏮	hong deng long	1
+🏮	ju jiu wu	1
+🏮	ju jiu wu deng long	1
+🏯	cheng bao	1
+🏯	ri ben cheng bao	1
+🏯	ri shi cheng bao	1
+🏰	cheng bao	1
+🏰	ou shi cheng bao	1
+🏰	ou zhou cheng bao	1
+🏳	bai qi	1
+🏳	bai se qi zhi	1
+🏳	bai se qi zi	1
+🏳	ju bai qi	1
+🏳	ren shu	1
+🏳	ren shu le	1
+🏳	tou xiang	1
+🏳️‍⚧️	kua xing bie	1
+🏳️‍⚧️	kua xing bie qi	1
+🏳️‍🌈	cai hong qi	1
+🏳️‍🌈	tong xing qi	1
+🏴	hei qi	1
+🏴	hei se qi	1
+🏴	hei se qi zhi	1
+🏴	hei se qi zi	1
+🏴	ju hei qi	1
+🏴‍☠️	hai dao	1
+🏴‍☠️	hai dao qi	1
+🏴‍☠️	hai zei	1
+🏴‍☠️	hai zei qi	1
+🏴󠁧󠁢󠁥󠁮󠁧󠁿	ying ge lan	1
+🏴󠁧󠁢󠁳󠁣󠁴󠁿	su ge lan	1
+🏴󠁧󠁢󠁷󠁬󠁳󠁿	wei er shi	1
+🏵	hua jie	1
+🏵	hua shi	1
+🏵	mei gui hua jie	1
+🏷	biao qian	1
+🏷	diao pai	1
+🏸	qiu pai	1
+🏸	yu mao qiu	1
+🏸	yu mao qiu pai	1
+🏹	gong he jian	1
+🏹	gong jian	1
+🏺	shuang er ping	1
+🏻	fu se	1
+🏻	qian fu se	1
+🏼	fu se	1
+🏼	jiao qian fu se	1
+🏼	zhong deng qian fu se	1
+🏽	fu se	1
+🏽	zhong deng fu se	1
+🏾	fu se	1
+🏾	jiao shen fu se	1
+🏾	zhong deng shen fu se	1
+🏿	fu se	1
+🏿	shen fu se	1
+🐀	da shu	1
+🐀	hao zi	1
+🐀	lao shu	1
+🐁	bai shu	1
+🐁	xiao bai shu	1
+🐁	xiao lao shu	1
+🐁	xiao shu	1
+🐂	gong niu	1
+🐂	huang niu	1
+🐃	shui niu	1
+🐄	nai niu	1
+🐅	lao hu	1
+🐆	bao	1
+🐆	bao zi	1
+🐆	hua bao	1
+🐆	jin qian bao	1
+🐆	lie bao	1
+🐇	da bai tu	1
+🐇	tu zi	1
+🐇	xiao bai tu	1
+🐇	xiao tu zi	1
+🐈	ju mao	1
+🐈	mao mi	1
+🐈	xiao mao	1
+🐈	xiao mao mi	1
+🐈‍⬛	hei mao	1
+🐈‍⬛	xiao hei mao	1
+🐉	ju long	1
+🐉	long	1
+🐉	shen long	1
+🐉	yi tiao long	1
+🐊	e yu	1
+🐋	jing yu	1
+🐌	wo niu	1
+🐍	Python	1
+🐍	python	1
+🐍	she	1
+🐍	she she	1
+🐍	xiao she	1
+🐍	yi	1
+🐍	yi tiao she	1
+🐎	jun ma	1
+🐎	ma	1
+🐎	ma er	1
+🐎	xiao ma	1
+🐏	gong yang	1
+🐐	shan yang	1
+🐑	mian yang	1
+🐑	mu yang	1
+🐑	xiao yang	1
+🐑	yang	1
+🐑	yang yang	1
+🐒	hou	1
+🐒	hou zi	1
+🐒	ma liu	1
+🐓	da gong ji	1
+🐓	gong ji	1
+🐓	xiong ji	1
+🐔	ji	1
+🐔	ji ba	1
+🐔	ji tou	1
+🐕	gou	1
+🐕	gou gou	1
+🐕	gou zi	1
+🐕	quan	1
+🐕	xiao gou	1
+🐕‍🦺	fu wu quan	1
+🐕‍🦺	gong zuo quan	1
+🐖	zhu	1
+🐖	zhu zhu	1
+🐗	shan zhu	1
+🐗	ye zhu	1
+🐘	da xiang	1
+🐙	ba zhao yu	1
+🐙	ba zhua yu	1
+🐙	zhang yu	1
+🐚	bei ke	1
+🐚	hai luo	1
+🐛	bug	1
+🐛	chong zi	1
+🐛	mao chong	1
+🐛	mao mao chong	1
+🐜	ma yi	1
+🐝	mi feng	1
+🐝	xiao mi feng	1
+🐞	piao chong	1
+🐞	qi xing piao chong	1
+🐟	xiao yu	1
+🐟	xiao yu er	1
+🐟	yu	1
+🐟	yu er	1
+🐠	re dai yu	1
+🐡	he tun	1
+🐡	tun	1
+🐢	gui	1
+🐢	hai gui	1
+🐢	jun	1
+🐢	qiu	1
+🐢	wu gui	1
+🐣	chu sheng	1
+🐣	fu hua xiao ji	1
+🐣	po ke	1
+🐣	xiao ji	1
+🐣	xiao ji po ke	1
+🐤	xiao ji	1
+🐤	xiao ji tou	1
+🐥	xiao ji	1
+🐥	xiao ji ji	1
+🐦	niao	1
+🐦	niao tou	1
+🐦	xiao niao	1
+🐦‍⬛	hei niao	1
+🐦‍⬛	hei se xiao niao	1
+🐦‍⬛	wu ya	1
+🐦‍🔥	bu si niao	1
+🐦‍🔥	feng huang	1
+🐦‍🔥	hong feng huang	1
+🐦‍🔥	huo feng huang	1
+🐧	qi e	1
+🐨	kao la	1
+🐨	shu dai xiong	1
+🐨	wu wei xiong	1
+🐩	gui bin quan	1
+🐩	juan mao gou	1
+🐪	dan feng luo tuo	1
+🐪	dan feng tuo	1
+🐪	luo tuo	1
+🐫	luo tuo	1
+🐫	shuang feng luo tuo	1
+🐫	shuang feng tuo	1
+🐬	hai tun	1
+🐭	hao zi	1
+🐭	lao shu	1
+🐭	lao shu lian	1
+🐭	lao shu tou	1
+🐭	shu	1
+🐭	shu lian	1
+🐭	shu tou	1
+🐮	niu	1
+🐮	niu lian	1
+🐮	niu niu	1
+🐮	niu tou	1
+🐮	xiao niu	1
+🐯	hu	1
+🐯	hu lian	1
+🐯	hu tou	1
+🐯	lao hu	1
+🐯	lao hu lian	1
+🐯	lao hu tou	1
+🐰	tu	1
+🐰	tu lian	1
+🐰	tu tou	1
+🐰	tu zi	1
+🐰	tu zi lian	1
+🐰	tu zi tou	1
+🐱	mao	1
+🐱	mao lian	1
+🐱	mao mi	1
+🐱	mao tou	1
+🐱	miao	1
+🐱	miao miao	1
+🐱	miao miao jiao	1
+🐱	miao miao miao	1
+🐱	xiao mao	1
+🐱	xiao mao mi	1
+🐲	long	1
+🐲	long tou	1
+🐲	long wang	1
+🐲	zhong guo long	1
+🐳	jing yu	1
+🐳	pen shui	1
+🐳	pen shui de jing	1
+🐳	pen shui de jing yu	1
+🐴	ma	1
+🐴	ma er	1
+🐴	ma lian	1
+🐴	ma tou	1
+🐵	hou	1
+🐵	hou lian	1
+🐵	hou tou	1
+🐶	Doge	1
+🐶	doge	1
+🐶	gou	1
+🐶	gou lian	1
+🐶	gou tou	1
+🐶	gou zai	1
+🐶	wang cai	1
+🐶	wang chai	1
+🐶	xiao gou	1
+🐷	lan zhu	1
+🐷	xiao zhu	1
+🐷	zhu	1
+🐷	zhu lian	1
+🐷	zhu tou	1
+🐷	zhu zhu	1
+🐸	ge	1
+🐸	ha	1
+🐸	ha ha	1
+🐸	ha ma	1
+🐸	qing wa	1
+🐸	qing wa lian	1
+🐸	qing wa tou	1
+🐹	cang shu	1
+🐹	cang shu lian	1
+🐹	cang shu tou	1
+🐺	lang	1
+🐺	lang lian	1
+🐺	lang tou	1
+🐻	xiao xiong	1
+🐻	xiong	1
+🐻	xiong lian	1
+🐻	xiong tou	1
+🐻‍❄️	bei ji xiong	1
+🐻‍❄️	bei ji xiong lian	1
+🐻‍❄️	bei ji xiong tou	1
+🐼	da xiong mao	1
+🐼	guo bao	1
+🐼	mao xiong	1
+🐼	panda	1
+🐼	pang da	1
+🐼	xiong mao	1
+🐼	xiong mao lian	1
+🐼	xiong mao ren	1
+🐼	xiong mao tou	1
+🐽	zhu bi	1
+🐽	zhu bi zi	1
+🐾	dong wu jiao yin	1
+🐾	zhang yin	1
+🐾	zhao yin	1
+🐾	zhua yin	1
+🐿	hua li shu	1
+🐿	hua shu	1
+🐿	song shu	1
+👀	guan cha	1
+👀	kan	1
+👀	kan kan	1
+👀	yan	1
+👀	yan jing	1
+👀	zhu shi	1
+👁	dan yan	1
+👁	tong kong	1
+👁	yan	1
+👁	yan jing	1
+👁	yi zhi yan	1
+👁	yi zhi yan jing	1
+👁️‍🗨️	wo shi zheng ren	1
+👁️‍🗨️	zheng ren	1
+👂	er	1
+👂	er duo	1
+👂	ting	1
+👃	bi	1
+👃	bi zi	1
+👃	hu xi	1
+👃	wen	1
+👃	xiu	1
+👄	chun	1
+👄	hong chun	1
+👄	kou	1
+👄	zui	1
+👄	zui ba	1
+👄	zui chun	1
+👅	she	1
+👅	she tou	1
+👆	fan shou shi zhi xiang shang zhi	1
+👆	shang bian	1
+👆	shang mian	1
+👆	wang shang	1
+👆	wang shang zhi	1
+👆	xiang shang	1
+👆	xiang shang zhi	1
+👇	fan shou shi zhi xiang xia zhi	1
+👇	wang xia	1
+👇	wang xia zhi	1
+👇	xia bian	1
+👇	xia mian	1
+👇	xiang xia	1
+👇	xiang xia zhi	1
+👈	fan shou shi zhi xiang zuo zhi	1
+👈	wang zuo	1
+👈	wang zuo zhi	1
+👈	xiang zuo	1
+👈	xiang zuo zhi	1
+👈	zuo bian	1
+👈	zuo mian	1
+👉	fan shou shi zhi xiang you zhi	1
+👉	wang you	1
+👉	wang you zhi	1
+👉	xiang you	1
+👉	xiang you zhi	1
+👉	you bian	1
+👉	you mian	1
+👊	chu quan	1
+👊	da ji	1
+👊	da ni	1
+👊	gan ni	1
+👊	quan tou	1
+👊	wo jin de quan tou	1
+👊	zhong quan chu ji	1
+👊	zou ni	1
+👋	bai bai	1
+👋	bai shou	1
+👋	hui shou	1
+👋	ni hao	1
+👋	zai jian	1
+👌	OK	1
+👌	hao	1
+👌	hao da	1
+👌	hao de	1
+👌	mei wen ti	1
+👌	ok	1
+👍	bang	1
+👍	bang a	1
+👍	bang bang	1
+👍	bang bang da	1
+👍	bang bang de	1
+👍	biao yang	1
+👍	bu cuo	1
+👍	da mu zhi	1
+👍	da mu zhi chao shang	1
+👍	da mu zhi xiang shang	1
+👍	dian zan	1
+👍	fei chang bang	1
+👍	gan de hao	1
+👍	hao bang	1
+👍	hao qiang	1
+👍	hen bang	1
+👍	hen hao	1
+👍	jiang	1
+👍	jue le	1
+👍	li hai	1
+👍	mu zhi	1
+👍	mu zhi chao shang	1
+👍	mu zhi xiang shang	1
+👍	niu bi	1
+👍	qiang	1
+👍	tai bang	1
+👍	tai bang la	1
+👍	tai bang le	1
+👍	te bang	1
+👍	zan	1
+👍	zhen bang	1
+👎	bu bang	1
+👎	bu hao	1
+👎	bu qiang	1
+👎	cha jin	1
+👎	da mu zhi	1
+👎	da mu zhi chao xia	1
+👎	da mu zhi xiang xia	1
+👎	hen cha	1
+👎	mu zhi	1
+👎	mu zhi chao xia	1
+👎	mu zhi xiang shang	1
+👎	tai cha	1
+👎	tai cha la	1
+👎	tai cha le	1
+👏	gu zhang	1
+👏	pa pa pa	1
+👏	pai shou	1
+👏	pai zhang	1
+👐	shuang shou zhang kai	1
+👐	zhang kai shuang shou	1
+👑	huang guan	1
+👑	huang zu	1
+👑	wang guan	1
+👒	dai hu die jie de mao zi	1
+👒	kuan yan mao	1
+👒	nv mao	1
+👓	jin shi	1
+👓	jin shi yan	1
+👓	yan jing	1
+👔	chen shan ling dai	1
+👔	ling dai	1
+👔	yi fu	1
+👕	T xu	1
+👕	T xu shan	1
+👕	chen shan	1
+👕	duan xiu	1
+👕	han shan	1
+👕	nan chen shan	1
+👕	nan shi chen shan	1
+👕	shang yi	1
+👕	t xu	1
+👕	t xu shan	1
+👕	xu shan	1
+👖	ku zi	1
+👖	niu zai ku	1
+👗	chang qun	1
+👗	lian yi qun	1
+👗	qun zi	1
+👘	he fu	1
+👘	yu yi	1
+👙	bi ji ni	1
+👙	nei yi	1
+👙	san dian shi	1
+👙	yong zhuang	1
+👚	nv chen shan	1
+👚	nv shi chen shan	1
+👚	nv zhuang	1
+👛	ling qian bao	1
+👛	nv shi qian bao	1
+👛	qian bao	1
+👜	bao bao	1
+👜	kua bao	1
+👜	nv bao	1
+👜	shou ti bao	1
+👜	ti bao	1
+👝	he bao	1
+👝	pi bao	1
+👝	shou na bao	1
+👞	nan xie	1
+👞	pi xie	1
+👟	ban er xie	1
+👟	ban xie	1
+👟	pao bu xie	1
+👟	pao xie	1
+👟	wang qiu xie	1
+👟	xie zi	1
+👟	xiu xian xie	1
+👟	yun dong xie	1
+👠	gao gen er	1
+👠	gao gen er xie	1
+👠	gao gen xie	1
+👠	nv xie	1
+👡	gao gen er liang xie	1
+👡	gao gen liang xie	1
+👡	liang xie	1
+👡	nv shi liang xie	1
+👢	chang xue	1
+👢	gao gen er xue	1
+👢	gao gen xue	1
+👢	nv xue	1
+👢	xue zi	1
+👣	jiao yin	1
+👣	zu ji	1
+👤	ban shen xiang	1
+👤	jian ying	1
+👤	ren wu jian ying	1
+👤	tou xiang	1
+👥	ban shen xiang	1
+👥	jian ying	1
+👥	shuang ren	1
+👥	shuang ren xiang	1
+👦	er zi	1
+👦	nan hai	1
+👦	xiao nan hai	1
+👧	nv er	1
+👧	nv hai	1
+👧	xiao nv hai	1
+👨	ba ba	1
+👨	cheng nian nan ren	1
+👨	cheng nian nan xing	1
+👨	fu qin	1
+👨	lao die	1
+👨	nan ren	1
+👨‍⚕️	da fu	1
+👨‍⚕️	dai fu	1
+👨‍⚕️	nan dai fu	1
+👨‍⚕️	nan yi hu ren yuan	1
+👨‍⚕️	nan yi sheng	1
+👨‍⚕️	yi hu ren yuan	1
+👨‍⚕️	yi sheng	1
+👨‍⚖️	fa guan	1
+👨‍⚖️	nan fa guan	1
+👨‍✈️	fei xing yuan	1
+👨‍✈️	nan fei xing yuan	1
+👨‍❤️‍👨	bo li	1
+👨‍❤️‍👨	nan tong	1
+👨‍❤️‍👨	nan tong xing lian	1
+👨‍❤️‍👨	tong xing lian	1
+👨‍🌾	nong fu	1
+👨‍🌾	nong min	1
+👨‍🍳	chu shi	1
+👨‍🍳	da chu	1
+👨‍🍳	nan chu shi	1
+👨‍🍳	xia chu	1
+👨‍🍳	zuo fan	1
+👨‍🍼	bu ru de nan ren	1
+👨‍🍼	nai ba	1
+👨‍🎓	ben ke sheng	1
+👨‍🎓	bi ye	1
+👨‍🎓	da xue sheng	1
+👨‍🎓	nan xue sheng	1
+👨‍🎓	xue sheng	1
+👨‍🎤	ge shou	1
+👨‍🎤	nan ge shou	1
+👨‍🎤	nan yao gun ge shou	1
+👨‍🎤	peng ke	1
+👨‍🎤	yao gun ge shou	1
+👨‍🎤	yao gun nan ge shou	1
+👨‍🎤	zhong jin shu	1
+👨‍🎨	hua jia	1
+👨‍🎨	man hua jia	1
+👨‍🎨	nan hua jia	1
+👨‍🎨	nan man hua jia	1
+👨‍🎨	nan yi shu jia	1
+👨‍🎨	yi shu jia	1
+👨‍🏫	jiao shi	1
+👨‍🏫	lao shi	1
+👨‍🏫	nan jiao shi	1
+👨‍🏫	nan lao shi	1
+👨‍🏭	gong chang gong ren	1
+👨‍🏭	nan gong chang gong ren	1
+👨‍👦	fu zi	1
+👨‍👧	fu nv	1
+👨‍👩‍👦	san kou zhi jia	1
+👨‍👩‍👦	yi jia ren	1
+👨‍👩‍👦	yi jia san kou	1
+👨‍👩‍👦‍👦	si kou zhi jia	1
+👨‍👩‍👦‍👦	yi jia ren	1
+👨‍👩‍👦‍👦	yi jia si kou	1
+👨‍👩‍👧	san kou zhi jia	1
+👨‍👩‍👧	yi jia ren	1
+👨‍👩‍👧	yi jia san kou	1
+👨‍👩‍👧‍👦	si kou zhi jia	1
+👨‍👩‍👧‍👦	yi jia ren	1
+👨‍👩‍👧‍👦	yi jia si kou	1
+👨‍👩‍👧‍👧	si kou zhi jia	1
+👨‍👩‍👧‍👧	yi jia ren	1
+👨‍👩‍👧‍👧	yi jia si kou	1
+👨‍💻	cheng xu yuan	1
+👨‍💻	ji shu yuan	1
+👨‍💻	kai fa ren yuan	1
+👨‍💻	ma chu	1
+👨‍💻	ma nong	1
+👨‍💻	nan cheng xu yuan	1
+👨‍💻	nan ji shu yuan	1
+👨‍💻	nan kai fa ren yuan	1
+👨‍💻	nan ma chu	1
+👨‍💻	nan ma nong	1
+👨‍💼	bai ling	1
+👨‍💼	ban gong shi zhi yuan	1
+👨‍💼	nan bai ling	1
+👨‍💼	nan ban gong shi zhi yuan	1
+👨‍💼	nan zhi yuan	1
+👨‍💼	zhi yuan	1
+👨‍🔧	dian gong	1
+👨‍🔧	ji gong	1
+👨‍🔧	nan dian gong	1
+👨‍🔧	nan ji gong	1
+👨‍🔧	nan shui guan gong	1
+👨‍🔧	nan xiu li gong	1
+👨‍🔧	shui guan gong	1
+👨‍🔧	xiu li gong	1
+👨‍🔬	hua xue jia	1
+👨‍🔬	ke xue jia	1
+👨‍🔬	nan hua xue jia	1
+👨‍🔬	nan ke xue jia	1
+👨‍🚀	nan yu hang yuan	1
+👨‍🚀	yu hang yuan	1
+👨‍🚒	nan xiao fang yuan	1
+👨‍🚒	xiao fang yuan	1
+👨‍🦯	na zhe bai shou zhang de ren	1
+👨‍🦯	zhu mang zhang de ren	1
+👨‍🦰	hong fa	1
+👨‍🦰	hong fa nan	1
+👨‍🦰	hong fa nan ren	1
+👨‍🦰	hong fa nan zi	1
+👨‍🦰	hong se tou fa	1
+👨‍🦱	hong fa nan	1
+👨‍🦱	hong fa nan ren	1
+👨‍🦱	hong fa nan zi	1
+👨‍🦱	juan fa	1
+👨‍🦲	guang tou	1
+👨‍🦲	guang tou nan	1
+👨‍🦲	guang tou nan ren	1
+👨‍🦲	guang tou nan zi	1
+👨‍🦲	he shang	1
+👨‍🦲	tou tu	1
+👨‍🦲	tu ding	1
+👨‍🦲	tu tou	1
+👨‍🦲	tuo fa	1
+👨‍🦳	bai fa	1
+👨‍🦳	bai fa nan	1
+👨‍🦳	bai fa nan ren	1
+👨‍🦳	bai fa nan zi	1
+👨‍🦳	bai se tou fa	1
+👨‍🦼	dian dong lun yi	1
+👨‍🦼	zuo dian dong lun yi de nan ren	1
+👨‍🦼	zuo dian dong lun yi de ren	1
+👨‍🦽	shou dong lun yi	1
+👨‍🦽	zuo shou dong lun yi de nan ren	1
+👨‍🦽	zuo shou dong lun yi de ren	1
+👩	cheng nian nv ren	1
+👩	cheng nian nv xing	1
+👩	lao ma	1
+👩	ma ma	1
+👩	mu qin	1
+👩	nv ren	1
+👩‍⚕️	da fu	1
+👩‍⚕️	dai fu	1
+👩‍⚕️	nv dai fu	1
+👩‍⚕️	nv yi hu ren yuan	1
+👩‍⚕️	nv yi sheng	1
+👩‍⚕️	yi hu ren yuan	1
+👩‍⚕️	yi sheng	1
+👩‍⚖️	fa guan	1
+👩‍⚖️	nv fa guan	1
+👩‍✈️	fei xing yuan	1
+👩‍✈️	nv fei xing yuan	1
+👩‍❤️‍👨	ai qing	1
+👩‍❤️‍👨	lian ai	1
+👩‍❤️‍👨	love	1
+👩‍❤️‍👨	tan lian ai	1
+👩‍❤️‍👨	xiang ai	1
+👩‍❤️‍👩	la la	1
+👩‍❤️‍👩	nv tong	1
+👩‍❤️‍👩	nv tong xing lian	1
+👩‍❤️‍👩	tong xing lian	1
+👩‍🌾	nong fu	1
+👩‍🌾	nong min	1
+👩‍🍳	chu shi	1
+👩‍🍳	da chu	1
+👩‍🍳	nv chu shi	1
+👩‍🍳	xia chu	1
+👩‍🍳	zuo fan	1
+👩‍🍼	bu ru	1
+👩‍🍼	bu ru de nv ren	1
+👩‍🍼	nai ma	1
+👩‍🍼	pu ru	1
+👩‍🎓	ben ke sheng	1
+👩‍🎓	bi ye	1
+👩‍🎓	da xue sheng	1
+👩‍🎓	nv xue sheng	1
+👩‍🎓	xue sheng	1
+👩‍🎤	ge shou	1
+👩‍🎤	nv ge shou	1
+👩‍🎤	nv yao gun ge shou	1
+👩‍🎤	peng ke	1
+👩‍🎤	yao gun ge shou	1
+👩‍🎤	yao gun nv ge shou	1
+👩‍🎤	zhong jin shu	1
+👩‍🎨	hua jia	1
+👩‍🎨	man hua jia	1
+👩‍🎨	nv hua jia	1
+👩‍🎨	nv man hua jia	1
+👩‍🎨	nv yi shu jia	1
+👩‍🎨	yi shu jia	1
+👩‍🏫	jiao shi	1
+👩‍🏫	lao shi	1
+👩‍🏫	nv jiao shi	1
+👩‍🏫	nv lao shi	1
+👩‍🏭	gong chang gong ren	1
+👩‍🏭	nv gong chang gong ren	1
+👩‍👦	mu zi	1
+👩‍👧	mu nv	1
+👩‍💻	cheng xu yuan	1
+👩‍💻	ji shu yuan	1
+👩‍💻	kai fa ren yuan	1
+👩‍💻	ma chu	1
+👩‍💻	ma nong	1
+👩‍💻	nv cheng xu yuan	1
+👩‍💻	nv ji shu yuan	1
+👩‍💻	nv kai fa ren yuan	1
+👩‍💻	nv ma chu	1
+👩‍💻	nv ma nong	1
+👩‍💼	bai ling	1
+👩‍💼	ban gong shi zhi yuan	1
+👩‍💼	nv bai ling	1
+👩‍💼	nv ban gong shi zhi yuan	1
+👩‍💼	nv zhi yuan	1
+👩‍💼	zhi yuan	1
+👩‍🔧	dian gong	1
+👩‍🔧	ji gong	1
+👩‍🔧	nv dian gong	1
+👩‍🔧	nv ji gong	1
+👩‍🔧	nv shui guan gong	1
+👩‍🔧	nv xiu li gong	1
+👩‍🔧	shui guan gong	1
+👩‍🔧	xiu li gong	1
+👩‍🔬	hua xue jia	1
+👩‍🔬	ke xue jia	1
+👩‍🔬	nv hua xue jia	1
+👩‍🔬	nv ke xue jia	1
+👩‍🚀	nv yu hang yuan	1
+👩‍🚀	yu hang yuan	1
+👩‍🚒	nv xiao fang yuan	1
+👩‍🚒	xiao fang yuan	1
+👩‍🦯	na zhe bai shou zhang de ren	1
+👩‍🦯	zhu mang zhang de ren	1
+👩‍🦰	hong fa	1
+👩‍🦰	hong fa nv	1
+👩‍🦰	hong fa nv ren	1
+👩‍🦰	hong fa nv zi	1
+👩‍🦰	hong se tou fa	1
+👩‍🦰	hong tou fa	1
+👩‍🦱	juan fa	1
+👩‍🦱	juan fa nv	1
+👩‍🦱	juan fa nv ren	1
+👩‍🦱	juan fa nv zi	1
+👩‍🦲	guang tou	1
+👩‍🦲	guang tou nv	1
+👩‍🦲	guang tou nv ren	1
+👩‍🦲	guang tou nv zi	1
+👩‍🦲	ni gu	1
+👩‍🦲	tou tu	1
+👩‍🦲	tu ding	1
+👩‍🦲	tu tou	1
+👩‍🦲	tuo fa	1
+👩‍🦳	bai fa	1
+👩‍🦳	bai fa nv	1
+👩‍🦳	bai fa nv ren	1
+👩‍🦳	bai fa nv zi	1
+👩‍🦳	bai se tou fa	1
+👩‍🦼	dian dong lun yi	1
+👩‍🦼	zuo dian dong lun yi de nv ren	1
+👩‍🦼	zuo dian dong lun yi de ren	1
+👩‍🦽	shou dong lun yi	1
+👩‍🦽	zuo shou dong lun yi de nv ren	1
+👩‍🦽	zuo shou dong lun yi de ren	1
+👫	qian shou de qing lv	1
+👫	qing lv	1
+👫	shou la shou de qing lv	1
+👬	hao ji you	1
+👬	hao xiong di	1
+👬	ji you	1
+👬	liang ge nan ren	1
+👬	liang ge qian shou de nan ren	1
+👬	xiong di	1
+👭	gui mi	1
+👭	liang ge nv ren	1
+👭	liang ge qian shou de nv ren	1
+👮‍♀️	jing cha	1
+👮‍♀️	jing guan	1
+👮‍♀️	nv jing cha	1
+👮‍♀️	nv jing guan	1
+👮‍♂️	jing cha	1
+👮‍♂️	jing guan	1
+👮‍♂️	nan jing cha	1
+👮‍♂️	nan jing guan	1
+👯‍♀️	tu er duo	1
+👯‍♀️	tu nv lang	1
+👯‍♂️	tu er duo	1
+👯‍♂️	tu xian sheng	1
+👰‍♀️	dai tou sha de ren	1
+👰‍♀️	hun sha	1
+👰‍♀️	tou sha	1
+👰‍♀️	xin niang	1
+👰‍♀️	xin niang zi	1
+👰‍♂️	nan xin niang	1
+👱	jin fa	1
+👱	jin fa nv	1
+👱	jin fa nv ren	1
+👱	jin fa nv zi	1
+👱	jin se tou fa	1
+👱‍♀️	jin fa	1
+👱‍♀️	jin fa nv	1
+👱‍♀️	jin fa nv ren	1
+👱‍♀️	jin fa nv zi	1
+👱‍♀️	jin se tou fa	1
+👱‍♂️	jin fa	1
+👱‍♂️	jin fa nan	1
+👱‍♂️	jin fa nan ren	1
+👱‍♂️	jin fa nan zi	1
+👱‍♂️	jin se tou fa	1
+👲	di zhu	1
+👲	gua pi mao	1
+👲	zhong guo mao	1
+👳‍♀️	dai tou jin	1
+👳‍♀️	dai tou jin de ren	1
+👳‍♀️	tou jin	1
+👳‍♂️	dai tou jin	1
+👳‍♂️	dai tou jin de ren	1
+👳‍♂️	tou jin	1
+👴	lao ren	1
+👴	lao tou	1
+👴	lao tou er	1
+👴	lao ye	1
+👴	lao ye ye	1
+👴	wai gong	1
+👴	ye ye	1
+👴	zu fu	1
+👵	lao lao	1
+👵	lao nai nai	1
+👵	lao ren	1
+👵	lao tai tai	1
+👵	nai nai	1
+👵	wai po	1
+👵	zu mu	1
+👶	baby	1
+👶	bao bao	1
+👶	guai bao	1
+👶	guai bao bao	1
+👶	xiao bao bei	1
+👶	xiao bao bei er	1
+👶	ying er	1
+👷‍♀️	gong ren	1
+👷‍♀️	jian zhu gong	1
+👷‍♀️	jian zhu gong ren	1
+👷‍♀️	nong min gong	1
+👷‍♀️	nv gong ren	1
+👷‍♀️	nv jian zhu gong	1
+👷‍♀️	nv jian zhu gong ren	1
+👷‍♀️	nv nong min gong	1
+👷‍♂️	gong ren	1
+👷‍♂️	jian zhu gong	1
+👷‍♂️	jian zhu gong ren	1
+👷‍♂️	nan gong ren	1
+👷‍♂️	nan jian zhu gong	1
+👷‍♂️	nan jian zhu gong ren	1
+👷‍♂️	nan nong min gong	1
+👷‍♂️	nong min gong	1
+👸	gong zhu	1
+👸	huang hou	1
+👸	nv huang	1
+👸	nv wang	1
+👸	wang hou	1
+👸	xiao gong zhu	1
+👹	guai wu	1
+👹	gui guai	1
+👺	yao guai	1
+👻	gui	1
+👻	gui hun	1
+👻	you ling	1
+👼	tian shi	1
+👼	tian shi bao bao	1
+👼	xiao tian shi	1
+👽	wai xing ren	1
+👾	guai shou	1
+👾	wai xing guai wu	1
+👾	yi xing guai shou	1
+👿	e mo	1
+👿	e mo sheng qi	1
+👿	mo gui	1
+👿	sheng qi de e mo	1
+👿	sheng qi e mo	1
+💀	ku lou	1
+💀	ku lou tou	1
+💀	si wang	1
+💀	tou gu	1
+💁‍♀️	fu wu sheng	1
+💁‍♀️	fu wu yuan	1
+💁‍♀️	nv fu wu sheng	1
+💁‍♀️	nv fu wu yuan	1
+💁‍♂️	fu wu sheng	1
+💁‍♂️	fu wu yuan	1
+💁‍♂️	nan fu wu sheng	1
+💁‍♂️	nan fu wu yuan	1
+💂‍♀️	nv wei bing	1
+💂‍♀️	nv wei shi	1
+💂‍♀️	wei bing	1
+💂‍♀️	wei shi	1
+💂‍♂️	nan wei bing	1
+💂‍♂️	nan wei shi	1
+💂‍♂️	wei bing	1
+💂‍♂️	wei shi	1
+💃	tiao wu	1
+💃	tiao wu de nv ren	1
+💃	wu nv	1
+💄	chun gao	1
+💄	kou hong	1
+💅	mei jia	1
+💅	tu zhi jia you	1
+💅	zhi jia you	1
+💅	zuo mei jia	1
+💅	zuo zhi jia	1
+💆‍♀️	an mo	1
+💆‍♀️	mei rong	1
+💆‍♂️	an mo	1
+💆‍♂️	mei rong	1
+💇‍♀️	jian fa	1
+💇‍♀️	jian tou	1
+💇‍♀️	jian tou fa	1
+💇‍♀️	li fa	1
+💇‍♀️	li tou	1
+💇‍♀️	li tou fa	1
+💇‍♀️	mei rong mei fa	1
+💇‍♀️	zuo zao xing	1
+💇‍♂️	jian fa	1
+💇‍♂️	jian tou	1
+💇‍♂️	jian tou fa	1
+💇‍♂️	li fa	1
+💇‍♂️	li tou	1
+💇‍♂️	li tou fa	1
+💇‍♂️	mei rong mei fa	1
+💇‍♂️	zuo zao xing	1
+💈	li fa dian	1
+💈	li fa dian zhao pai	1
+💉	da zhen	1
+💉	zhu she qi	1
+💊	jiao nang	1
+💊	yao wan	1
+💋	chun	1
+💋	chun yin	1
+💋	hong chun	1
+💋	kiss	1
+💋	me me	1
+💋	me me da	1
+💋	qin	1
+💋	qin wen	1
+💋	qin zui	1
+💋	qing	1
+💋	wen	1
+💋	wen hen	1
+💌	qing shu	1
+💍	ding hun jie	1
+💍	jie zhi	1
+💍	qiu hun jie	1
+💍	xing zuan	1
+💍	zuan jie	1
+💎	bao shi	1
+💎	zuan shi	1
+💐	hua shu	1
+💐	peng hua	1
+💐	xian hua	1
+💒	hun li	1
+💒	jiao tang	1
+💓	ai qing	1
+💓	love	1
+💓	xin dong	1
+💓	xin tiao	1
+💔	shang xin	1
+💔	shi lian	1
+💔	xin sui	1
+💕	ai qing	1
+💕	fen se de xin	1
+💕	liang ke xin	1
+💕	love	1
+💖	ai xin	1
+💖	shan liang de xin	1
+💗	bo dong de xin	1
+💗	peng zhang de ai xin	1
+💗	peng zhang de xin	1
+💘	qiu bi te	1
+💘	xin zhong jian le	1
+💘	yi jian chuan xin	1
+💙	lan se de xin	1
+💙	lan se xin	1
+💙	lan xin	1
+💚	lv se de xin	1
+💚	lv se xin	1
+💚	lv xin	1
+💛	huang se de xin	1
+💛	huang se xin	1
+💛	huang xin	1
+💜	zi se de xin	1
+💜	zi se xin	1
+💜	zi xin	1
+💝	ai de li wu	1
+💝	shi yi si dai de xin	1
+💝	song ni yi ke xin	1
+💝	xi you duan dai de xin	1
+💞	wu dong de xin	1
+💞	xin lian xin	1
+💞	xuan zhuan de xin	1
+💟	xin xing	1
+💟	xin xing zhuang shi	1
+💡	bai chi deng	1
+💡	deng	1
+💡	deng pao	1
+💡	dian deng	1
+💡	dian deng pao	1
+💢	angry	1
+💢	fen nu	1
+💢	huo da	1
+💢	nu	1
+💢	qing jin	1
+💢	sheng qi	1
+💢	sheng qi fu hao	1
+💣	boom	1
+💣	zha dan	1
+💤	ZZZ	1
+💤	shui jiao	1
+💤	shui le	1
+💤	shui mian	1
+💤	shui mian fu hao	1
+💤	shui zhao	1
+💤	shui zhao le	1
+💤	shui zhe	1
+💤	zzz	1
+💥	bao zha	1
+💦	shui di	1
+💦	shui zhu	1
+💧	han di	1
+💧	shui di	1
+💧	shui zhu	1
+💧	yi di	1
+💧	yi di shui	1
+💨	qi che wei qi	1
+💨	wei qi	1
+💨	zhen feng	1
+💩	ba ba	1
+💩	bian bian	1
+💩	da bian	1
+💩	la ba ba	1
+💩	la bian bian	1
+💩	la da bian	1
+💩	la shi	1
+💩	pian pian	1
+💩	shi	1
+💪	er tou ji	1
+💪	fen dou	1
+💪	gong er tou	1
+💪	gong er tou ji	1
+💪	ji rou	1
+💪	jia you	1
+💪	jian shen	1
+💪	nu li	1
+💪	qiang zhuang	1
+💪	xiu ji rou	1
+💫	tou yun mu xuan	1
+💬	dui hua kuang	1
+💬	dui hua qi pao	1
+💭	dui hua kuang	1
+💭	nei xin huo dong qi pao	1
+💭	si kao qi pao	1
+💮	bai hua	1
+💮	bai se de hua	1
+💯	man fen	1
+💯	yi bai	1
+💯	yi bai fen	1
+💰	gong zi	1
+💰	jiang jin	1
+💰	jin qian	1
+💰	money	1
+💰	qian	1
+💰	qian dai	1
+💱	chu guo	1
+💱	dui huan	1
+💱	huan hui	1
+💱	hui lv	1
+💱	huo bi dui huan	1
+💱	liu tong	1
+💱	wai hui	1
+💲	cu mei yuan fu hao	1
+💲	huo bi	1
+💲	jia qian	1
+💲	jin qian	1
+💲	mei yuan	1
+💳	dai ji ka	1
+💳	jie ji ka	1
+💳	xin yong ka	1
+💳	yin hang ka	1
+💴	ri yuan	1
+💴	ri yuan chao piao	1
+💵	chao piao	1
+💵	mei yuan	1
+💵	mei yuan chao piao	1
+💵	zhi bi	1
+💶	ou yuan	1
+💶	ou yuan chao piao	1
+💷	ying bang	1
+💷	ying bang chao piao	1
+💸	chi bang qian	1
+💸	hua qian	1
+💸	qian fei le	1
+💸	zhang chi bang de qian	1
+💸	zhang le chi bang de qian	1
+💺	zuo wei	1
+💻	bi dian	1
+💻	bi ji ben dian nao	1
+💻	ge ren dian nao	1
+💻	shou ti dian nao	1
+💼	gong shi bao	1
+💼	gong wen bao	1
+💼	gong zuo	1
+💼	shang ban	1
+💽	dian nao guang pan	1
+💽	guang die	1
+💽	guang pan	1
+💽	mi ni guang die	1
+💽	mi ni guang pan	1
+💾	ruan pan	1
+💿	CD	1
+💿	cd	1
+📀	DVD	1
+📀	dvd	1
+📁	wen jian jia	1
+📂	wen jian jia	1
+📃	dai juan bian de zhi	1
+📃	juan bian de zhi	1
+📄	wen jian	1
+📄	wen shu	1
+📄	zhi	1
+📅	ri li	1
+📆	shou si ri li	1
+📇	ka pai suo yin	1
+📇	ka pian suo yin	1
+📈	bao zhang	1
+📈	shang sheng	1
+📈	shang zhang	1
+📉	bao die	1
+📉	xia die	1
+📉	xia jiang	1
+📊	tiao xing tu	1
+📊	tu biao	1
+📊	zhu xing tu	1
+📊	zhu zhuang tu	1
+📋	jian tie ban	1
+📋	xie zi ban	1
+📌	tu ding	1
+📍	da tou zhen	1
+📍	yuan tu ding	1
+📎	hui xing zhen	1
+📎	qu bie zhen	1
+📏	chi zi	1
+📏	zhi chi	1
+📐	san jiao ban	1
+📐	san jiao chi	1
+📑	biao qian ye	1
+📑	shu qian biao qian	1
+📑	ye qian	1
+📒	bi ji ben	1
+📒	ji shi ben	1
+📒	ri ji ben	1
+📒	zhang bu	1
+📓	bi ji ben	1
+📓	ji shi ben	1
+📓	ri ji ben	1
+📔	bi ji ben	1
+📔	ji shi ben	1
+📔	ri ji ben	1
+📕	di yi juan	1
+📕	hong se de shu	1
+📕	hong se shu ben	1
+📕	xiao hong shu	1
+📖	da kai de shu	1
+📖	da kai de shu ben	1
+📖	shu	1
+📖	shu ben	1
+📖	shu ji	1
+📖	tu shu	1
+📗	di er juan	1
+📗	jiao ke shu	1
+📗	lv se de shu	1
+📗	lv se shu ben	1
+📘	di san juan	1
+📘	lan se de shu	1
+📘	lan se shu ben	1
+📙	cheng se de shu	1
+📙	cheng se shu ben	1
+📙	di si juan	1
+📙	ju se de shu	1
+📙	ju se shu ben	1
+📚	shu	1
+📚	shu ben	1
+📚	shu ji	1
+📚	tu shu	1
+📛	xing ming pai	1
+📜	juan zhou	1
+📝	bei wang	1
+📝	bei wang lu	1
+📝	bian jian	1
+📞	dian hua ting tong	1
+📞	dian hua tong	1
+📟	chuan hu ji	1
+📟	hu ji	1
+📟	xun hu ji	1
+📠	chuan zhen	1
+📠	chuan zhen ji	1
+📠	fa chuan zhen	1
+📡	jie shou tian xian	1
+📡	tian xian	1
+📡	wei xing tian xian	1
+📢	gong gong guang bo	1
+📢	la ba	1
+📣	da la ba	1
+📣	la ba	1
+📣	la ba tong	1
+📤	fa jian	1
+📤	fa jian xiang	1
+📤	fa xin	1
+📤	fa you jian	1
+📥	shou dao you jian	1
+📥	shou jian	1
+📥	shou jian xiang	1
+📥	shou xin	1
+📥	shou you jian	1
+📦	bao guo	1
+📦	da bao	1
+📦	he zi	1
+📦	kuai di	1
+📦	xiang zi	1
+📦	zhi xiang	1
+📦	zhi xiang zi	1
+📧	dian zi you jian	1
+📧	email	1
+📧	you jian	1
+📨	lai xin	1
+📨	shou dao lai xin	1
+📨	shou dao you jian	1
+📨	xin you jian	1
+📪	xin xiang	1
+📮	you tong	1
+📮	you xiang	1
+📯	you zheng la ba	1
+📰	bao zhi	1
+📰	xin wen	1
+📱	shou ji	1
+📱	yi dong dian hua	1
+📱	zhi neng shou ji	1
+📲	lai dian	1
+📲	shou ji lai dian	1
+📳	zhen dong	1
+📳	zhen dong mo shi	1
+📴	guan bi shou ji	1
+📴	guan ji	1
+📴	shou ji guan ji	1
+📵	jin zhi da dian hua	1
+📵	jin zhi shi yong shou ji	1
+📶	shou ji xin hao	1
+📶	xin hao	1
+📶	xin hao qiang du	1
+📶	xin hao qiang du tiao	1
+📷	ka pian xiang ji	1
+📷	xiang ji	1
+📷	zhao xiang ji	1
+📸	kai shan guang deng de xiang ji	1
+📸	pai zhao	1
+📸	shan guang deng	1
+📸	shan guang deng da kai	1
+📹	she xiang ji	1
+📺	TV	1
+📺	dian shi	1
+📺	dian shi ji	1
+📺	tv	1
+📻	dian tai	1
+📻	shou yin ji	1
+📻	wu xian dian	1
+📼	ci dai	1
+📼	lu xiang dai	1
+📼	lu ying dai	1
+📽	dian ying fang ying ji	1
+📽	fang ying ji	1
+📽	shang ying	1
+📿	nian zhu	1
+🔀	jiao cha jian tou	1
+🔀	sui ji	1
+🔀	sui ji bo fang	1
+🔁	xun huan bo fang	1
+🔂	dan qu xun huan	1
+🔃	chong xin zai ru	1
+🔃	shun shi zhen	1
+🔃	shun shi zhen chui zhi jian tou	1
+🔃	shun shi zhen fang xiang	1
+🔄	ni shi zhen	1
+🔄	ni shi zhen chui zhi jian tou	1
+🔄	ni shi zhen fang xiang	1
+🔅	di liang du	1
+🔅	liang du	1
+🔅	liang du di	1
+🔆	gao liang du	1
+🔆	liang du	1
+🔆	liang du gao	1
+🔇	jing yin	1
+🔇	yang sheng qi guan bi	1
+🔇	yi jing yin de yang sheng qi	1
+🔈	yang sheng qi	1
+🔉	yang sheng qi	1
+🔉	zhong deng yin liang	1
+🔉	zhong deng yin liang de yang sheng qi	1
+🔊	da yin liang	1
+🔊	gao yin liang	1
+🔊	gao yin liang de yang sheng qi	1
+🔊	yang sheng qi	1
+🔋	dian chi	1
+🔋	dian liang	1
+🔋	dian yuan	1
+🔋	xu dian chi	1
+🔌	cha tou	1
+🔌	dian cha tou	1
+🔌	dian yuan	1
+🔌	dian yuan cha tou	1
+🔍	fang da jing	1
+🔎	fang da jing	1
+🔏	dai mo shui bi de suo	1
+🔏	yin mi	1
+🔐	jie suo	1
+🔐	mi yao	1
+🔐	mi yue	1
+🔐	yi suo shang dan gua zhe yao shi de suo	1
+🔑	yao shi	1
+🔒	he shang de suo	1
+🔒	men suo	1
+🔒	shang suo	1
+🔒	suo	1
+🔒	suo shang	1
+🔒	suo tou	1
+🔒	suo zhu	1
+🔓	da kai de suo	1
+🔓	jie suo	1
+🔓	kai suo	1
+🔓	men suo	1
+🔓	suo	1
+🔓	suo tou	1
+🔔	ling dang	1
+🔕	jin zhi xiang ling	1
+🔕	jing yin ling dang	1
+🔕	xiang ling guan bi	1
+🔖	shu qian	1
+🔗	lian jie	1
+🔗	link	1
+🔘	an niu	1
+🔘	dan xuan	1
+🔘	dan xuan an niu	1
+🔘	dan xuan kuang	1
+🔙	back	1
+🔙	tui hui	1
+🔚	end	1
+🔚	jie shu	1
+🔚	jie su	1
+🔛	kai qi	1
+🔛	on	1
+🔜	ma shang	1
+🔜	soon	1
+🔝	top	1
+🔞	cheng ren	1
+🔞	shi ba jin	1
+🔞	wei cheng nian	1
+🔞	wei cheng nian bu yi	1
+🔟	shi	1
+🔠	ABCD	1
+🔠	abcd	1
+🔠	da xie	1
+🔠	da xie zi mu	1
+🔠	la ding wen	1
+🔠	ying wen	1
+🔠	ying wen da xie	1
+🔠	ying yu	1
+🔡	abcd	1
+🔡	la ding wen	1
+🔡	xiao xie	1
+🔡	xiao xie zi mu	1
+🔡	ying wen	1
+🔡	ying wen xiao xie	1
+🔡	ying yu	1
+🔢	shu zi	1
+🔢	yi er san si	1
+🔣	fu hao	1
+🔣	zi fu	1
+🔤	abc	1
+🔥	dian ran	1
+🔥	huo	1
+🔥	huo le	1
+🔥	huo yan	1
+🔥	ran shao	1
+🔥	zhao huo	1
+🔥	zhao huo le	1
+🔦	dian tong	1
+🔦	shou dian	1
+🔦	shou dian tong	1
+🔦	zhao ming	1
+🔧	ban shou	1
+🔧	luo si ban shou	1
+🔨	chui zi	1
+🔨	tie chui	1
+🔩	luo mu he luo shuan	1
+🔩	luo mu ji luo shuan	1
+🔩	luo mu luo shuan	1
+🔩	luo mu yu luo shuan	1
+🔪	cai dao	1
+🔪	chu dao	1
+🔪	dao	1
+🔪	shui guo dao	1
+🔪	xiao dao	1
+🔫	shui qiang	1
+🔫	wan ju qiang	1
+🔫	zi shui qiang	1
+🔬	xian wei jing	1
+🔭	wang yuan jing	1
+🔮	shui jing qiu	1
+🔮	zhan bu	1
+🔯	liu jiao xing	1
+🔯	liu mang xing	1
+🔯	mo fa zhen	1
+🔰	ri ben chu xue zhe biao zhi	1
+🔰	ri ben xin shou jia shi biao zhi	1
+🔱	san cha ji	1
+🔱	san cha ji biao zhi	1
+🔲	fang xing an niu	1
+🔲	hei bian xian fang xing an niu	1
+🔲	hei bian xian zheng fang xing an niu	1
+🔲	hei se fang xing an niu	1
+🔲	hei se zheng fang xing an niu	1
+🔲	hei xian fang xing an niu	1
+🔲	hei xian zheng fang xing an niu	1
+🔳	bai bian xian fang xing an niu	1
+🔳	bai bian xian zheng fang xing an niu	1
+🔳	bai se fang xing an niu	1
+🔳	bai se zheng fang xing an niu	1
+🔳	bai xian fang xing an niu	1
+🔳	bai xian zheng fang xing an niu	1
+🔳	fang xing an niu	1
+🔴	hong se	1
+🔵	lan se	1
+🔶	cheng se da ling xing	1
+🔶	cheng se ling xing	1
+🔶	da ling xing	1
+🔶	ju huang se da ling xing	1
+🔶	ju huang se ling xing	1
+🔶	ju se da ling xing	1
+🔶	ju se ling xing	1
+🔶	ling xing	1
+🔷	da ling xing	1
+🔷	lan se da ling xing	1
+🔷	lan se ling xing	1
+🔷	ling xing	1
+🔸	cheng se xiao ling xing	1
+🔸	ju huang se xiao ling xing	1
+🔸	ju se xiao ling xing	1
+🔸	xiao fang pian	1
+🔸	xiao ling xing	1
+🔹	lan se xiao ling xing	1
+🔹	xiao fang pian	1
+🔹	xiao ling xing	1
+🔺	hong se zheng san jiao	1
+🔺	san jiao	1
+🔺	san jiao xing	1
+🔺	zheng san jiao	1
+🔻	dao san jiao	1
+🔻	hong se dao san jiao	1
+🔻	san jiao	1
+🔻	san jiao xing	1
+🔼	shang san jiao	1
+🔼	tiao gao	1
+🔽	tiao di	1
+🔽	xia san jiao	1
+🕉	ao mu	1
+🕉	ao mu fu hao	1
+🕊	ge zi	1
+🕊	he ping de xiang zheng	1
+🕊	he ping xiang zheng	1
+🕋	ke er bai	1
+🕌	qing zhen	1
+🕌	qing zhen si	1
+🕍	you tai jiao hui tang	1
+🕍	you tai jiao tang	1
+🕎	guang ming jie	1
+🕐	yi dian	1
+🕐	yi dian zhong	1
+🕑	liang dian	1
+🕑	liang dian zhong	1
+🕒	san dian	1
+🕒	san dian zhong	1
+🕓	si dian	1
+🕓	si dian zhong	1
+🕔	wu dian	1
+🕔	wu dian zhong	1
+🕕	liu dian	1
+🕕	liu dian zhong	1
+🕖	qi dian	1
+🕖	qi dian zhong	1
+🕗	ba dian	1
+🕗	ba dian zhong	1
+🕘	jiu dian	1
+🕘	jiu dian zhong	1
+🕙	shi dian	1
+🕙	shi dian zhong	1
+🕚	shi yi dian	1
+🕚	shi yi dian zhong	1
+🕛	shi er dian	1
+🕛	shi er dian zhong	1
+🕜	yi dian ban	1
+🕝	liang dian ban	1
+🕞	san dian ban	1
+🕟	si dian ban	1
+🕠	wu dian ban	1
+🕡	liu dian ban	1
+🕢	qi dian ban	1
+🕣	ba dian ban	1
+🕤	jiu dian ban	1
+🕥	shi dian ban	1
+🕦	shi yi dian ban	1
+🕧	shi er dian ban	1
+🕯	la zhu	1
+🕯	zhu guang	1
+🕯	zhu huo	1
+🕰	bi lu zhong	1
+🕰	tai zhong	1
+🕰	zhong biao	1
+🕰	zuo zhong	1
+🕳	dong	1
+🕳	keng	1
+🕳	keng dong	1
+🕳	tong	1
+🕳	xia shui dao	1
+🕴	fu zai di mian shang de xi zhuang nan	1
+🕴	xuan fu	1
+🕵️‍♀️	nv zhen tan	1
+🕵️‍♀️	zhen tan	1
+🕵️‍♂️	nan zhen tan	1
+🕵️‍♂️	zhen tan	1
+🕶	mo jing	1
+🕶	tai yang jing	1
+🕷	zhi zhu	1
+🕸	zhi zhu wang	1
+🕸	zhu wang	1
+🕹	cao kong gan	1
+🕹	yao gan	1
+🕹	you xi cao kong gan	1
+🕹	you xi yao gan	1
+🕺	tiao wu	1
+🕺	tiao wu de nan ren	1
+🕺	wu zhe	1
+🖇	hui xing zhen	1
+🖇	qu bie zhen	1
+🖊	yuan zhu bi	1
+🖋	gang bi	1
+🖌	hua bi	1
+🖍	la bi	1
+🖐	shou zhi zhang kai	1
+🖐	shou zhi zhang kai de shou	1
+🖕	bi zhong zhi	1
+🖕	ju zhong zhi	1
+🖕	shu zhong zhi	1
+🖕	zhong zhi	1
+🖖	si bo ke	1
+🖖	wa ken	1
+🖖	wa ken ju shou li	1
+🖖	xing ji mi hang	1
+🖤	hei se de xin	1
+🖤	hei se xin	1
+🖤	hei xin	1
+🖥	dian nao	1
+🖥	ji suan ji	1
+🖥	tai shi dian nao	1
+🖥	xian shi ping	1
+🖥	xian shi qi	1
+🖨	da yin ji	1
+🖨	yin shua ji	1
+🖱	dian nao shu biao	1
+🖱	shu biao	1
+🖲	gui ji qiu	1
+🖼	dai hua kuang de tu pian	1
+🖼	dai kuang de hua	1
+🖼	hua kuang	1
+🖼	yi fu hua	1
+🗂	ka pian suo yin fen ge ka	1
+🗃	ka pian cun dang he	1
+🗃	ka pian he	1
+🗄	wen jian gui	1
+🗑	fei zhi lou	1
+🗑	la ji	1
+🗑	la ji lou	1
+🗑	la ji tong	1
+🗒	xian quan ben	1
+🗒	xian quan bi ji ben	1
+🗓	xian quan ri li	1
+🗜	jia qian	1
+🗝	fu gu yao shi	1
+🗝	gu lao de yao shi	1
+🗝	jiu yao shi	1
+🗝	lao shi yao shi	1
+🗝	lao yao shi	1
+🗝	yao shi	1
+🗞	bao zhi juan	1
+🗞	juan qi de bao zhi	1
+🗡	bi shou	1
+🗡	duan dao	1
+🗡	duan jian	1
+🗣	jian ying	1
+🗣	jiang hua	1
+🗣	jiang hua zhe	1
+🗣	jiang hua zhe de tou bu jian ying	1
+🗣	tou bu jian ying	1
+🗨	chao zuo de dui hua qi pao	1
+🗨	dui hua kuang	1
+🗨	dui hua qi pao	1
+🗯	dui hua kuang	1
+🗯	dui hua qi pao	1
+🗯	fen nu dui hua kuang	1
+🗯	fen nu dui hua qi pao	1
+🗳	tou piao	1
+🗳	tou piao xiang	1
+🗳	xuan piao	1
+🗺	shi jie di tu	1
+🗺️	di tu	1
+🗺️	map	1
+🗻	fu shi shan	1
+🗼	dong jing ta	1
+🗽	zi you nv shen	1
+🗽	zi you nv shen xiang	1
+🗾	ri ben di tu	1
+🗾	ri ben jian ying	1
+🗿	fu huo dao	1
+🗿	fu huo jie dao	1
+🗿	fu huo jie dao shi xiang	1
+🗿	mo ai shi xiang	1
+😀	xiao lian	1
+😁	hei hei	1
+😁	lie zui xiao	1
+😁	xi xi	1
+😂	da xiao	1
+😂	xiao chu yan lei	1
+😂	xiao ku	1
+😂	xiao ku le	1
+😃	lou chi xiao	1
+😃	lu chi xiao	1
+😄	gao xing	1
+😄	ha	1
+😄	ha ha	1
+😄	han han	1
+😄	kai xin	1
+😄	xiao	1
+😅	gan ga	1
+😅	han	1
+😅	ku xiao	1
+😅	leng han	1
+😅	mao han	1
+😆	hao ye	1
+😆	mi yan xiao	1
+😆	sha xiao	1
+😆	xiao si	1
+😆	xiao yun	1
+😇	guang huan	1
+😇	wei xiao tian shi	1
+😈	e mo	1
+😈	e mo wei xiao	1
+😈	mo gui	1
+😈	wei xiao de e mo	1
+😈	wei xiao e mo	1
+😉	mei yan	1
+😉	pao mei yan	1
+😉	zha yan	1
+😊	lian hong	1
+😊	wei xiao	1
+😊	xiao	1
+😋	hao chi	1
+😋	hao hao chi	1
+😋	jin jin you wei	1
+😋	mei wei	1
+😋	yummy	1
+😌	ru shi zhong fu	1
+😌	shi ran	1
+😌	song kou qi	1
+😌	song le kou qi	1
+😌	song le yi kou qi	1
+😍	hua chi	1
+😍	xi huan	1
+😎	mo jing	1
+😎	mo jing xiao lian	1
+😎	tai yang jing	1
+😎	zi xin	1
+😏	de yi	1
+😏	de yi de xiao	1
+😐	ping jing	1
+😑	mian wu biao qing	1
+😑	wu yan	1
+😑	wu yu	1
+😒	bi shi	1
+😒	yu men	1
+😓	dao mei	1
+😓	gan ga	1
+😓	han	1
+😓	leng han	1
+😓	mao han	1
+😔	di tou you shang	1
+😔	xin shi chong chong	1
+😔	you lv	1
+😔	you shang	1
+😕	bu xie	1
+😕	kun rao	1
+😖	jiao tou lan e	1
+😖	jiu jie	1
+😗	jue zui	1
+😘	bo er yi ge	1
+😘	bo yi ge	1
+😘	fei wen	1
+😘	qin ni	1
+😘	qin qin	1
+😘	qin yi ge	1
+😘	qin yi xia	1
+😙	wei xiao qin qin	1
+😚	xiu se qin qin	1
+😛	lve lve lve	1
+😛	tu she	1
+😛	tu she tou	1
+😜	dan yan tu she	1
+😜	dao dan	1
+😜	lve lve lve	1
+😜	tiao pi	1
+😜	tu she	1
+😜	tu she tou	1
+😝	chao xiao	1
+😝	kai wan xiao	1
+😝	lve lve lve	1
+😝	mi yan	1
+😝	mi yan tu she	1
+😝	tu she	1
+😝	tu she tou	1
+😞	nan guo	1
+😞	shi wang	1
+😟	dan xin	1
+😟	dan you	1
+😠	angry	1
+😠	fen nu	1
+😠	nu	1
+😠	qi ren	1
+😠	sheng qi	1
+😠	wei nu	1
+😡	angry	1
+😡	fa biao	1
+😡	fa huo	1
+😡	fan si	1
+😡	fan si la	1
+😡	fan si le	1
+😡	fan si ren	1
+😡	fen nu	1
+😡	nu	1
+😡	nu huo zhong shao	1
+😡	qi ren	1
+😡	sheng qi	1
+😢	ku	1
+😢	ku le	1
+😢	ku qi	1
+😢	liu lei	1
+😢	liu yan lei	1
+😣	bu shu fu	1
+😣	nan shou	1
+😣	ren nai	1
+😤	ao man	1
+😤	bi zi mao qi	1
+😤	heng	1
+😤	heng heng	1
+😤	zhi gao qi ang	1
+😥	nan guo dan shi ran	1
+😥	shi wang dan ru shi zhong fu	1
+😦	a	1
+😦	chi jing	1
+😦	jing ya	1
+😦	mu deng kou dai	1
+😦	zhen jing	1
+😧	a	1
+😧	chi jing	1
+😧	jing ya	1
+😧	zhen jing	1
+😨	hai pa	1
+😨	ke pa	1
+😨	kong ju	1
+😨	pa	1
+😩	jiao lv	1
+😩	jiao zao	1
+😩	pi bei	1
+😩	pi juan	1
+😩	pi lao	1
+😪	da ke shui	1
+😪	ke shui	1
+😪	kun	1
+😪	kun fa	1
+😪	kun juan	1
+😪	kun kun	1
+😪	kun le	1
+😫	zhua kuang	1
+😬	ci ya	1
+😬	ci ya lie zui	1
+😬	yao ya	1
+😬	yao ya qie chi	1
+😬	zi ya	1
+😬	zi ya lie zui	1
+😭	da ku	1
+😭	fang sheng da ku	1
+😭	ku	1
+😭	ku le	1
+😭	ku qi	1
+😭	liu lei	1
+😭	liu yan lei	1
+😭	tong ku	1
+😮	chi jing	1
+😮	e	1
+😮	jing ya	1
+😮	o	1
+😮‍💨	ai	1
+😮‍💨	hu qi	1
+😮‍💨	tan qi	1
+😮‍💨	wu nai	1
+😯	chi jing	1
+😯	hao qi	1
+😯	jing ya	1
+😰	gan ga	1
+😰	han	1
+😰	jiao lv	1
+😰	jin zhang	1
+😰	leng han	1
+😰	mao han	1
+😰	mao han jiao lv	1
+😱	hai pa	1
+😱	jian jiao	1
+😱	jing sheng jian jiao	1
+😱	ke pa	1
+😱	kong bu	1
+😱	kong ju	1
+😱	kong ju jian jiao	1
+😱	pa	1
+😱	xia ren	1
+😱	xia si	1
+😱	xia si le	1
+😲	a	1
+😲	chi jing	1
+😲	jing ya	1
+😲	zhen jing	1
+😳	hai xiu	1
+😳	leng zhu	1
+😳	lian hong	1
+😳	xiu se	1
+😴	shui jiao	1
+😴	shui le	1
+😴	shui mian	1
+😴	shui zhao	1
+😴	shui zhao le	1
+😴	shui zhe	1
+😵	tou yun	1
+😵	tou yun mu xuan	1
+😵	tou yun yan hua	1
+😵	wo yun	1
+😵	yan mao jin xing	1
+😵	yun	1
+😵	yun le	1
+😵	yun tou	1
+😵	yun tou zhuan xiang	1
+😵‍💫	tou yun	1
+😵‍💫	tou yun mu xuan	1
+😵‍💫	tou yun yan hua	1
+😵‍💫	wo yun	1
+😵‍💫	yun	1
+😵‍💫	yun le	1
+😵‍💫	yun tou	1
+😵‍💫	yun tou zhuan xiang	1
+😶	chen mo	1
+😶	mei you zui	1
+😶	mei you zui ba	1
+😶	mei zui	1
+😶‍🌫️	yun zhong	1
+😶‍🌫️	yun zhong de lian	1
+😷	dai kou zhao	1
+😷	gan mao	1
+😷	kou zhao	1
+😷	sheng bing	1
+😸	wei xiao de mao	1
+😸	wei xiao mao	1
+😸	wei xiao mao lian	1
+😹	xi ji er qi	1
+😹	xiao chu yan lei de mao	1
+😹	xiao zhong dai lei	1
+😺	kai xin de mao	1
+😺	kai xin mao	1
+😺	kai xin mao lian	1
+😻	hua chi de mao	1
+😻	hua chi mao	1
+😻	hua chi mao lian	1
+😼	de yi de mao	1
+😼	de yi mao	1
+😼	de yi mao lian	1
+😽	qin qin de mao	1
+😽	qin qin mao	1
+😽	qin qin mao lian	1
+😾	jue zui de mao	1
+😾	jue zui mao	1
+😾	jue zui mao lian	1
+😾	sheng qi de mao	1
+😾	sheng qi mao	1
+😾	sheng qi mao lian	1
+😿	ku qi de mao	1
+😿	ku qi mao	1
+😿	ku qi mao lian	1
+🙀	hai pa de mao	1
+🙀	hai pa mao	1
+🙀	hai pa mao lian	1
+🙀	kong ju de mao	1
+🙀	kong ju mao	1
+🙀	kong ju mao lian	1
+🙁	bu gao xing	1
+🙁	bu kai xin	1
+🙁	bu man	1
+🙁	bu yue	1
+🙁	wei wei bu man	1
+🙁	xin qing bu hao	1
+🙁	yi lian bu yue	1
+🙂	he he	1
+🙂‍↔️	yao tou	1
+🙂‍↕️	dian tou	1
+🙃	dao lian	1
+🙃	dian dao	1
+🙃	dian dao de lian	1
+🙃	he he	1
+🙄	bai yan	1
+🙄	bai yan er	1
+🙄	fan bai yan	1
+🙄	fan bai yan er	1
+🙅‍♀️	bu	1
+🙅‍♀️	bu ke yi	1
+🙅‍♀️	bu tong yi	1
+🙅‍♀️	bu xing	1
+🙅‍♀️	da mie	1
+🙅‍♀️	fan dui	1
+🙅‍♀️	jin zhi shou shi	1
+🙅‍♀️	ju jue	1
+🙅‍♂️	bu	1
+🙅‍♂️	bu ke yi	1
+🙅‍♂️	bu tong yi	1
+🙅‍♂️	bu xing	1
+🙅‍♂️	da mie	1
+🙅‍♂️	fan dui	1
+🙅‍♂️	jin zhi shou shi	1
+🙅‍♂️	ju jue	1
+🙆‍♀️	OK	1
+🙆‍♀️	hao	1
+🙆‍♀️	hao de	1
+🙆‍♀️	ke yi	1
+🙆‍♀️	ok	1
+🙆‍♀️	tong yi	1
+🙆‍♂️	OK	1
+🙆‍♂️	hao	1
+🙆‍♂️	hao de	1
+🙆‍♂️	ke yi	1
+🙆‍♂️	ok	1
+🙆‍♂️	tong yi	1
+🙇‍♀️	bu hao yi si	1
+🙇‍♀️	dao qian	1
+🙇‍♀️	dui bu qi	1
+🙇‍♀️	gui qiu	1
+🙇‍♀️	ju gong	1
+🙇‍♂️	bu hao yi si	1
+🙇‍♂️	dao qian	1
+🙇‍♂️	dui bu qi	1
+🙇‍♂️	gui qiu	1
+🙇‍♂️	ju gong	1
+🙈	bi shang yan jing	1
+🙈	bi yan	1
+🙈	bu kan	1
+🙈	fei li wu kan	1
+🙈	fei li wu shi	1
+🙈	meng yan	1
+🙈	meng yan jing	1
+🙈	meng zhu yan jing	1
+🙈	san bu hou	1
+🙈	wo bu kan	1
+🙈	wu yan	1
+🙈	wu yan jing	1
+🙈	wu zhu yan	1
+🙈	wu zhu yan jing	1
+🙉	bu ting	1
+🙉	du er	1
+🙉	du er duo	1
+🙉	du shang er duo	1
+🙉	du zhe er duo	1
+🙉	du zhu er duo	1
+🙉	fei li wu ting	1
+🙉	san bu hou	1
+🙉	wo bu ting	1
+🙉	wu er	1
+🙉	wu er duo	1
+🙉	wu shang er duo	1
+🙉	wu zhe er duo	1
+🙉	wu zhu er duo	1
+🙊	bu shuo	1
+🙊	fei li wu yan	1
+🙊	san bu hou	1
+🙊	wu shang zui ba	1
+🙊	wu zhe zui ba	1
+🙊	wu zhu zui ba	1
+🙊	wu zui	1
+🙊	wu zui ba	1
+🙋‍♀️	ju shou	1
+🙋‍♀️	wo zhi dao	1
+🙋‍♀️	zhe ge wo zhi dao	1
+🙋‍♂️	ju shou	1
+🙋‍♂️	wo zhi dao	1
+🙋‍♂️	zhe ge wo zhi dao	1
+🙌	ju shuang shou	1
+🙌	yang shou huan hu	1
+🙍‍♀️	zhou zhe mei tou	1
+🙍‍♀️	zhou zhe mei tou de ren	1
+🙍‍♂️	zhou zhe mei tou	1
+🙍‍♂️	zhou zhe mei tou de ren	1
+🙎‍♀️	jue zui	1
+🙎‍♀️	jue zui de ren	1
+🙎‍♂️	jue zui	1
+🙎‍♂️	jue zui de ren	1
+🙏	a mi tuo fo	1
+🙏	bai tuo	1
+🙏	chao du	1
+🙏	e mi tuo fo	1
+🙏	gan xie	1
+🙏	he shi	1
+🙏	he zhang	1
+🙏	qi dao	1
+🙏	qi qiu	1
+🙏	qiu ni le	1
+🙏	qiu qiu ni	1
+🙏	qiu qiu ni le	1
+🙏	shuang shou he shi	1
+🙏	xie xie	1
+🚀	huo jian	1
+🚀	rocket	1
+🚁	zhi sheng fei ji	1
+🚁	zhi sheng ji	1
+🚂	huo che tou	1
+🚂	zheng qi huo che	1
+🚃	gui dao che	1
+🚄	dong che	1
+🚄	gao su lie che	1
+🚄	gao tie	1
+🚄	lie che	1
+🚄	xin gan xian	1
+🚅	dong che	1
+🚅	gao su lie che	1
+🚅	gao su zi dan tou lie che	1
+🚅	gao tie	1
+🚅	lie che	1
+🚅	xin gan xian	1
+🚅	zi dan tou gao su lie che	1
+🚆	huo che	1
+🚆	lv pi huo che	1
+🚇	di tie	1
+🚇	di xia tie lu	1
+🚈	qing gui	1
+🚈	qing gui dian che	1
+🚉	che zhan	1
+🚉	huo che zhan	1
+🚉	zhan tai	1
+🚋	you gui dian che	1
+🚌	ba shi	1
+🚌	da ba	1
+🚌	gong che	1
+🚌	gong gong qi che	1
+🚌	gong jiao che	1
+🚍	ba shi	1
+🚍	da ba	1
+🚍	gong che	1
+🚍	gong gong qi che	1
+🚍	gong jiao che	1
+🚎	dian che	1
+🚎	wu gui dian che	1
+🚏	gong gong qi che zhan	1
+🚏	gong jiao che zhan	1
+🚏	gong jiao zhan	1
+🚐	mian bao che	1
+🚐	wu ling	1
+🚐	wu ling hong guang	1
+🚐	xiao ba	1
+🚑	ji jiu che	1
+🚑	jiu hu che	1
+🚒	jiu huo che	1
+🚒	xiao fang che	1
+🚓	jing che	1
+🚔	bao jing	1
+🚔	jing che	1
+🚕	chu zu che	1
+🚕	di shi	1
+🚖	chu zu che	1
+🚖	di shi	1
+🚗	che	1
+🚗	jiao che	1
+🚗	ju	1
+🚗	qi che	1
+🚗	si jia che	1
+🚗	xiao jiao che	1
+🚗	xiao qi che	1
+🚘	jiao che	1
+🚘	qi che	1
+🚘	si jia che	1
+🚘	xiao jiao che	1
+🚘	xiao qi che	1
+🚙	SUV	1
+🚙	suv	1
+🚙	xiu xian che	1
+🚙	yue ye che	1
+🚙	yun dong xing duo yong tu che	1
+🚚	huo che	1
+🚚	song huo che	1
+🚚	wu liu	1
+🚛	da ka che	1
+🚛	ka che	1
+🚛	tuo che	1
+🚜	tuo la ji	1
+🚝	dan gui	1
+🚝	dan gui tie lu	1
+🚞	shan qu tie lu	1
+🚟	gao jia tie lu	1
+🚟	kong gui	1
+🚟	kong zhong gui dao lie che	1
+🚠	gao shan suo dao	1
+🚠	lan che	1
+🚡	kong zhong lan che	1
+🚡	lan che	1
+🚢	chuan	1
+🚢	hai yun	1
+🚢	lun chuan	1
+🚢	you lun	1
+🚣‍♀️	fan zhou	1
+🚣‍♀️	hua chuan	1
+🚣‍♀️	hua ting	1
+🚣‍♂️	fan zhou	1
+🚣‍♂️	hua chuan	1
+🚣‍♂️	hua ting	1
+🚤	kuai ting	1
+🚤	sai ting	1
+🚥	hong lv deng	1
+🚥	jiao tong deng	1
+🚥	jiao tong xin hao deng	1
+🚥	xin hao deng	1
+🚦	hong lv deng	1
+🚦	jiao tong deng	1
+🚦	jiao tong xin hao deng	1
+🚦	xin hao deng	1
+🚧	lu zhang	1
+🚧	qian fang shi gong	1
+🚧	shi gong	1
+🚧	shi gong fu hao	1
+🚧	shi gong zhong	1
+🚨	bao jing deng	1
+🚨	jing che deng	1
+🚨	jing che xuan zhuan deng	1
+🚨	jing deng	1
+🚩	hong se qi zhi	1
+🚩	qi gan shang de qi zhi	1
+🚩	qi gan shang de san jiao qi	1
+🚩	qi zhi	1
+🚩	qi zi	1
+🚩	san jiao qi	1
+🚪	fang men	1
+🚪	men	1
+🚪	men zi	1
+🚫	bu xu	1
+🚫	bu zhun	1
+🚫	jin zhi	1
+🚫	yan jin	1
+🚬	chou yan	1
+🚬	dian yan	1
+🚬	juan yan	1
+🚬	kao yan	1
+🚬	lai yi gen	1
+🚬	lai yi gen er	1
+🚬	xi yan	1
+🚬	xiang yan	1
+🚬	yan	1
+🚬	yi zhi yan	1
+🚬	zhi yan	1
+🚭	jin yan	1
+🚭	jin zhi xi yan	1
+🚭	qing wu xi yan	1
+🚮	dao la ji	1
+🚮	diu la ji	1
+🚮	la ji diu qi chu	1
+🚮	la ji ru lou	1
+🚮	la ji ru lou biao zhi	1
+🚮	reng la ji	1
+🚯	jin diu la ji	1
+🚯	jin zhi diu la ji	1
+🚯	jin zhi luan diu la ji	1
+🚯	jin zhi luan reng la ji	1
+🚯	jin zhi reng la ji	1
+🚯	qing wu luan diu la ji	1
+🚯	qing wu luan reng la ji	1
+🚯	wu diu la ji	1
+🚯	wu reng la ji	1
+🚰	shui long tou	1
+🚰	yin shui chu	1
+🚰	yin yong shui	1
+🚰	zhi yin shui	1
+🚱	fei yin yong shui	1
+🚱	qing wu yin yong	1
+🚲	dan che	1
+🚲	jiao ta che	1
+🚲	zi xing che	1
+🚳	jin zhi qi che	1
+🚳	jin zhi qi xing	1
+🚳	jin zhi zi xing che	1
+🚴‍♀️	qi che	1
+🚴‍♀️	qi dan che	1
+🚴‍♀️	qi zi xing che	1
+🚴‍♂️	qi che	1
+🚴‍♂️	qi dan che	1
+🚴‍♂️	qi zi xing che	1
+🚵‍♀️	qi shan di che	1
+🚵‍♀️	shan di che	1
+🚵‍♀️	shan di zi xing che	1
+🚵‍♂️	qi shan di che	1
+🚵‍♂️	shan di che	1
+🚵‍♂️	shan di zi xing che	1
+🚶‍♀️	tu bu	1
+🚶‍♀️	wang zuo zou	1
+🚶‍♀️	xiang zuo zou	1
+🚶‍♀️	xing zou	1
+🚶‍♀️	zou lu	1
+🚶‍♀️‍➡️	wang you zou	1
+🚶‍♀️‍➡️	xiang you zou	1
+🚶‍♂️	tu bu	1
+🚶‍♂️	wang zuo zou	1
+🚶‍♂️	xiang zuo zou	1
+🚶‍♂️	xing zou	1
+🚶‍♂️	zou lu	1
+🚶‍♂️‍➡️	wang you zou	1
+🚶‍♂️‍➡️	xiang you zou	1
+🚷	jin zhi xing ren	1
+🚷	jin zhi xing ren tong xing	1
+🚸	dang xin er tong	1
+🚸	er tong guo jie	1
+🚸	xue tong guo jie	1
+🚸	zhu yi er tong	1
+🚹	nan ce	1
+🚹	nan ce suo	1
+🚹	nan shi	1
+🚹	nan shi biao zhi	1
+🚹	nan shi fu hao	1
+🚹	nan xi shou jian	1
+🚺	nv ce	1
+🚺	nv ce suo	1
+🚺	nv shi	1
+🚺	nv shi biao zhi	1
+🚺	nv shi fu hao	1
+🚺	nv xi shou jian	1
+🚻	ce suo	1
+🚻	guan xi shi	1
+🚻	wei sheng jian	1
+🚻	xi shou jian	1
+🚼	bu ru shi	1
+🚼	mu ying shi	1
+🚼	ying er	1
+🚼	ying er biao zhi	1
+🚼	ying er fu hao	1
+🚼	yu ying shi	1
+🚽	ma tong	1
+🚾	WC	1
+🚾	ce suo	1
+🚾	wc	1
+🚾	wei sheng jian	1
+🚿	lin yu	1
+🚿	pen tou	1
+🛀	pao zao	1
+🛀	pao zao de ren	1
+🛀	xi zao	1
+🛀	xi zao de ren	1
+🛁	yu gang	1
+🛂	an jian	1
+🛂	hu zhao jian cha	1
+🛂	hu zhao jian cha chu	1
+🛂	jian cha hu zhao	1
+🛃	hai guan	1
+🛃	hai guan jian cha	1
+🛄	ling qu xing li	1
+🛄	xing li ling qu	1
+🛄	xing li ling qu chu	1
+🛅	ji cun xing li	1
+🛅	xing li ji cun	1
+🛅	xing li ji cun chu	1
+🛋	sha fa	1
+🛋	sha fa he deng	1
+🛌	chuang shang xiu xi	1
+🛌	shui jiao	1
+🛌	shui jiao de ren	1
+🛌	tang zai chuang shang de ren	1
+🛍	gou wu dai	1
+🛎	fu wu ling	1
+🛏	chuang	1
+🛐	dao gao	1
+🛑	ting che biao zhi	1
+🛑	ting che rang xing	1
+🛑	ting zhi biao zhi	1
+🛒	gou wu che	1
+🛒	shou tui che	1
+🛕	fo si	1
+🛕	miao yu	1
+🛕	yin du miao	1
+🛕	yin du si miao	1
+🛖	cao wu	1
+🛖	meng gu bao	1
+🛖	peng wu	1
+🛖	xiao wu	1
+🛗	dian ti	1
+🛗	sheng jiang ji	1
+🛘	shan ti hua po	1
+🛘	ta fang	1
+🛜	Wi Fi	1
+🛜	Wi fi	1
+🛜	wang luo	1
+🛜	wi Fi	1
+🛜	wi fi	1
+🛜	wireless	1
+🛜	wu xian ju yu wang	1
+🛜	wu xian wang	1
+🛜	wu xian wang luo	1
+🛝	hua hua ti	1
+🛝	hua ti	1
+🛞	che gu lu	1
+🛞	che lun	1
+🛞	che lun zi	1
+🛞	gu lu	1
+🛞	lun tai	1
+🛞	lun zi	1
+🛟	jiu sheng	1
+🛟	jiu sheng quan	1
+🛟	yong quan	1
+🛟	you yong quan	1
+🛠	chui zi ban shou	1
+🛠	chui zi he ban shou	1
+🛠	chui zi yu ban shou	1
+🛠	gong ju	1
+🛡	dun pai	1
+🛡	fang ju	1
+🛢	you tong	1
+🛣	gao su	1
+🛣	gao su gong lu	1
+🛣	gong lu	1
+🛤	tie gui	1
+🛥	mo tuo ting	1
+🛩	xiao xing fei ji	1
+🛫	fei ji qi fei	1
+🛫	hang ban qi fei	1
+🛫	qi fei	1
+🛬	fei ji zhuo lu	1
+🛬	hang ban jiang luo	1
+🛬	jiang luo	1
+🛬	zhuo lu	1
+🛰	wei xing	1
+🛳	ke chuan	1
+🛳	ke lun	1
+🛴	hua ban che	1
+🛵	dian dong che	1
+🛵	dian ping che	1
+🛵	xiao dian lv	1
+🛵	xiao xing mo tuo che	1
+🛶	du mu zhou	1
+🛷	cheng xue qiao	1
+🛷	jia xue qiao	1
+🛷	xue qiao	1
+🛷	zuo xue qiao	1
+🛸	UFO	1
+🛸	bu ming fei xing wu	1
+🛸	fei die	1
+🛸	ufo	1
+🛹	hua ban	1
+🛺	du du che	1
+🛺	san beng zi	1
+🛺	san jiao ji	1
+🛺	san lun che	1
+🛺	san lun mo tuo che	1
+🛺	zi dong ren li che	1
+🛻	pi ka	1
+🛻	pi ka che	1
+🛼	han bing	1
+🛼	han bing xie	1
+🛼	hua han bing	1
+🛼	lun hua	1
+🛼	lun hua xie	1
+🛼	si lun hua bing xie	1
+🟠	cheng se	1
+🟠	ju huang se	1
+🟠	ju se	1
+🟡	huang se	1
+🟢	lv se	1
+🟣	zi se	1
+🟤	zong se	1
+🟥	hong se	1
+🟦	lan se	1
+🟧	cheng se	1
+🟧	ju huang se	1
+🟧	ju se	1
+🟨	huang se	1
+🟩	lv se	1
+🟪	zi se	1
+🟫	zong se	1
+🟰	cu deng hao	1
+🟰	cu ti deng hao	1
+🟰	deng yu	1
+🤌	lan hua zhi	1
+🤌	nie he	1
+🤌	nie shou zhi	1
+🤌	shou zhi	1
+🤌	shou zhi nie he	1
+🤍	bai se de xin	1
+🤍	bai se xin	1
+🤍	bai xin	1
+🤎	zong se de xin	1
+🤎	zong se xin	1
+🤎	zong xin	1
+🤏	shao liang	1
+🤏	shao xu	1
+🤏	yi dian	1
+🤏	yi dian dian	1
+🤏	yi dian er	1
+🤐	bao mi	1
+🤐	bi zui	1
+🤐	bu neng shuo	1
+🤐	bu shuo	1
+🤐	bu yao shuo	1
+🤐	feng kou	1
+🤐	jin yan	1
+🤐	la shang la lian	1
+🤐	mi mi	1
+🤐	shou mi	1
+🤑	bai jin	1
+🤑	cai mi	1
+🤑	fa cai	1
+🤑	jian qian yan kai	1
+🤑	qian yan	1
+🤑	qian yan er	1
+🤒	fa shao	1
+🤒	liang ti wen	1
+🤒	ti wen ji	1
+🤓	shu dai zi	1
+🤓	shu dai zi lian	1
+🤔	bu li jie	1
+🤔	bu ming bai	1
+🤔	e	1
+🤔	ke neng	1
+🤔	qi guai	1
+🤔	qi guai le	1
+🤔	rong wo san si	1
+🤔	shen si	1
+🤔	shen si de lian	1
+🤔	si kao	1
+🤔	wo xiang xiang	1
+🤔	wo zai xiang xiang	1
+🤔	xiang xiang	1
+🤔	xiang yi xiang	1
+🤔	yi huo	1
+🤔	yi wen	1
+🤕	beng dai	1
+🤕	chan beng dai	1
+🤕	chan man beng dai	1
+🤕	fu shang	1
+🤕	shou shang	1
+🤖	ji qi ren	1
+🤗	bao bao	1
+🤗	yong bao	1
+🤘	jin shu li	1
+🤘	yao gun	1
+🤘	yao gun shou shi	1
+🤙	da dian hua	1
+🤙	da dian hua gei wo	1
+🤙	da gei wo	1
+🤙	gei wo da dian hua	1
+🤙	hui dian hua	1
+🤙	liu liu liu	1
+🤚	shou bei	1
+🤛	chao zuo de quan tou	1
+🤛	you gou quan	1
+🤛	you quan	1
+🤛	zuo xiang quan	1
+🤜	chao you de quan tou	1
+🤜	you xiang quan	1
+🤜	zuo gou quan	1
+🤜	zuo quan	1
+🤝	gao ding	1
+🤝	he zuo	1
+🤝	he zuo yu kuai	1
+🤝	wo shou	1
+🤞	jiao cha de shou zhi	1
+🤞	shou zhi jiao cha	1
+🤟	ai ni	1
+🤟	ai ni de shou shi	1
+🤟	ai ni shou shi	1
+🤟	wo ai ni	1
+🤠	niu zai	1
+🤠	niu zai mao	1
+🤠	niu zai mao lian	1
+🤡	xiao chou	1
+🤡	xiao chou lian	1
+🤢	e xin	1
+🤢	fan wei	1
+🤢	xiang tu	1
+🤣	da gun	1
+🤣	da gun er	1
+🤣	da xiao	1
+🤣	xiao chu yan lei	1
+🤣	xiao de da gun	1
+🤣	xiao de da gun er	1
+🤣	xiao de man di da gun	1
+🤣	xiao de man di da gun er	1
+🤣	xiao ku	1
+🤣	xiao ku le	1
+🤤	chui xian san chi	1
+🤤	kou shui	1
+🤤	liu kou shui	1
+🤥	chang bi	1
+🤥	chang bi zi	1
+🤥	hu shuo	1
+🤥	luan jiang	1
+🤥	pi nuo cao	1
+🤥	pian ren	1
+🤥	pian ren bu	1
+🤥	pian zi	1
+🤥	sa huang	1
+🤥	shuo huang	1
+🤥	wu suo pu	1
+🤦‍♀️	fu e	1
+🤦‍♀️	fu le	1
+🤦‍♀️	fu le ni le	1
+🤦‍♀️	shou zhang wu lian	1
+🤦‍♀️	wo fu le	1
+🤦‍♀️	wo fu le ni	1
+🤦‍♀️	wo fu le ni le	1
+🤦‍♀️	wu lian	1
+🤦‍♂️	fu e	1
+🤦‍♂️	fu le	1
+🤦‍♂️	fu le ni le	1
+🤦‍♂️	shou zhang wu lian	1
+🤦‍♂️	wo fu le	1
+🤦‍♂️	wo fu le ni	1
+🤦‍♂️	wo fu le ni le	1
+🤦‍♂️	wu lian	1
+🤧	bi ti	1
+🤧	bi yan	1
+🤧	da pen ti	1
+🤧	gan mao	1
+🤧	pen ti	1
+🤧	xing bi ti	1
+🤧	xing bi zi	1
+🤨	mei mao shang tiao	1
+🤨	mei mao shang tiao de lian	1
+🤨	tiao mei	1
+🤩	chong bai	1
+🤩	hao chong bai	1
+🤩	hao chong bai o	1
+🤩	xing xing yan	1
+🤩	yan mao jin xing	1
+🤩	yan mao xing xing	1
+🤪	sha gua	1
+🤪	sha gua lian	1
+🤫	an jing	1
+🤫	an jing de lian	1
+🤫	bie shuo hua	1
+🤫	shi	1
+🤫	xiao dian er sheng	1
+🤫	xiao dian sheng	1
+🤫	xiao sheng	1
+🤫	xiao sheng dian	1
+🤫	xiao sheng dian er	1
+🤫	xu	1
+🤬	NMSL	1
+🤬	cao ni ma	1
+🤬	chu kou cheng zang	1
+🤬	ma ren	1
+🤬	ni ma si le	1
+🤬	nmsl	1
+🤬	sha bi	1
+🤬	shuo zang hua	1
+🤬	zang hua	1
+🤬	zhou ma	1
+🤭	hao xiao	1
+🤭	wu shang zui ba	1
+🤭	wu zhe zui ba	1
+🤭	wu zhe zui xiao	1
+🤭	wu zhu zui ba	1
+🤭	wu zui	1
+🤭	wu zui ba	1
+🤭	wu zui xiao	1
+🤮	ou tu	1
+🤮	tu	1
+🤮	tu chu lai	1
+🤮	tu la	1
+🤮	tu le	1
+🤮	wo tu	1
+🤮	wo tu la	1
+🤮	wo tu le	1
+🤯	bao tou	1
+🤯	bao zha nao	1
+🤯	bao zha tou	1
+🤯	da nao bao zha	1
+🤯	nao bao zha	1
+🤯	nao dai bao zha	1
+🤯	nao zi bao zha	1
+🤯	tou bao zha	1
+🤰	da du zi	1
+🤰	huai le	1
+🤰	huai yun	1
+🤰	yun du	1
+🤰	yun fu	1
+🤱	bu ru	1
+🤱	mu ru	1
+🤱	mu ru wei yang	1
+🤱	pu ru	1
+🤱	wei nai	1
+🤲	peng zhe	1
+🤲	shuang shou	1
+🤲	shuang shou shou zhang xiang shang	1
+🤲	zhang xin xiang shang tuo qi	1
+🤳	zi pai	1
+🤴	wang zi	1
+🤴	xiao wang zi	1
+🤵‍♀️	nv xin lang	1
+🤵‍♂️	li fu	1
+🤵‍♂️	xi fu	1
+🤵‍♂️	xi zhuang	1
+🤵‍♂️	xin lang	1
+🤵‍♂️	yan wei fu	1
+🤶	sheng dan fu ren	1
+🤶	sheng dan nai nai	1
+🤷‍♀️	bu guan xin	1
+🤷‍♀️	bu zhi dao	1
+🤷‍♀️	shei zhi dao	1
+🤷‍♀️	shei zhi dao ne	1
+🤷‍♀️	shui zhi dao	1
+🤷‍♀️	shui zhi dao ne	1
+🤷‍♀️	song jian	1
+🤷‍♀️	yu wo wu guan	1
+🤷‍♂️	bu guan xin	1
+🤷‍♂️	bu zhi dao	1
+🤷‍♂️	shei zhi dao	1
+🤷‍♂️	shei zhi dao ne	1
+🤷‍♂️	shui zhi dao	1
+🤷‍♂️	shui zhi dao ne	1
+🤷‍♂️	song jian	1
+🤷‍♂️	yu wo wu guan	1
+🤸‍♀️	ce shou fan	1
+🤸‍♀️	fan gen tou	1
+🤸‍♀️	fan jin dou	1
+🤸‍♂️	ce shou fan	1
+🤸‍♂️	fan gen tou	1
+🤸‍♂️	fan jin dou	1
+🤹‍♀️	pao jie	1
+🤹‍♀️	pao jie za shua	1
+🤹‍♀️	za shua	1
+🤹‍♂️	pao jie	1
+🤹‍♂️	pao jie za shua	1
+🤹‍♂️	za shua	1
+🤺	ji jian	1
+🤺	ji jian xuan shou	1
+🤺	ji jian zhe	1
+🤺	jian dou	1
+🤼‍♀️	ge dou	1
+🤼‍♀️	shuai jiao	1
+🤼‍♀️	shuai jiao xuan shou	1
+🤼‍♂️	ge dou	1
+🤼‍♂️	shuai jiao	1
+🤼‍♂️	shuai jiao xuan shou	1
+🤽‍♀️	nv sheng wan shui qiu	1
+🤽‍♀️	shui qiu	1
+🤽‍♀️	wan shui qiu	1
+🤽‍♂️	nan sheng wan shui qiu	1
+🤽‍♂️	shui qiu	1
+🤽‍♂️	wan shui qiu	1
+🤾‍♀️	da shou qiu	1
+🤾‍♀️	shou qiu	1
+🤾‍♀️	wan shou qiu	1
+🤾‍♂️	da shou qiu	1
+🤾‍♂️	shou qiu	1
+🤾‍♂️	wan shou qiu	1
+🤿	qian shui	1
+🤿	qian shui mian zhao	1
+🤿	shen qian	1
+🥀	diao xie	1
+🥀	ku wei	1
+🥀	ku wei de hua	1
+🥀	ku wei de mei gui	1
+🥁	da gu	1
+🥁	gu	1
+🥁	qiao gu	1
+🥂	gan bei	1
+🥂	peng bei	1
+🥃	bo li bei	1
+🥃	lie jiu	1
+🥃	ping di bei	1
+🥃	wei shi ji	1
+🥃	yi bei	1
+🥃	yi bei jiu	1
+🥄	chi zi	1
+🥄	shao zi	1
+🥄	tang chi	1
+🥄	tang shao	1
+🥅	qiu men	1
+🥅	qiu men wang	1
+🥅	qiu wang	1
+🥇	jin pai	1
+🥈	yin pai	1
+🥉	tong pai	1
+🥊	quan ji	1
+🥊	quan ji shou tao	1
+🥋	kong shou dao fu	1
+🥋	rou dao fu	1
+🥋	tai quan dao fu	1
+🥋	wu shu fu	1
+🥌	bing hu	1
+🥌	bing shang liu shi	1
+🥌	liu shi	1
+🥍	dai gun qiu	1
+🥎	lei qiu	1
+🥏	fei pan	1
+🥐	niu jiao mian bao	1
+🥐	xin yue xing mian bao	1
+🥐	yang jiao mian bao	1
+🥑	e li	1
+🥑	niu you guo	1
+🥒	huang gua	1
+🥒	qing gua	1
+🥓	pei gen	1
+🥓	xun rou	1
+🥓	xun xian rou	1
+🥓	yan rou	1
+🥔	ma ling shu	1
+🥔	tu dou	1
+🥔	yang yu	1
+🥕	hu luo bo	1
+🥖	chang gun mian bao	1
+🥖	chang mian bao	1
+🥖	fa gun	1
+🥖	fa shi chang gun mian bao	1
+🥗	lv se sha la	1
+🥗	sha la	1
+🥗	shu cai sha la	1
+🥘	huo guo	1
+🥘	shi wu	1
+🥘	yi guo shi wu	1
+🥙	pi ta san ming zhi	1
+🥚	dan	1
+🥚	dan dan	1
+🥚	ji dan	1
+🥛	bei zi	1
+🥛	niu nai	1
+🥛	niu nai bei	1
+🥛	yi bei nai	1
+🥜	hua sheng	1
+🥜	luo hua sheng	1
+🥝	mi hou tao	1
+🥝	qi yi guo	1
+🥞	bao jian bing	1
+🥞	bo jian bing	1
+🥞	dan bing	1
+🥞	jian bing	1
+🥞	lao bing	1
+🥟	jiao zi	1
+🥟	shui jiao	1
+🥠	xing yun bing gan	1
+🥡	wai mai	1
+🥡	wai mai bao zhuang	1
+🥡	wai mai he	1
+🥡	wai mai tong	1
+🥢	kuai zi	1
+🥣	fang zhe shao de wan	1
+🥣	shang	1
+🥣	tang	1
+🥣	tang wan	1
+🥣	wan	1
+🥣	wan shao	1
+🥤	dai xi guan bei	1
+🥤	wai dai bei zi	1
+🥤	xi guan bei	1
+🥤	yin liao	1
+🥥	ye zi	1
+🥥	ye zi guo	1
+🥦	hua ye cai	1
+🥦	lv cai hua	1
+🥦	lv hua ye cai	1
+🥦	qing hua cai	1
+🥦	xi lan hua	1
+🥧	dian xin	1
+🥧	pai	1
+🥧	you su dian xin	1
+🥨	jiao yan juan bing	1
+🥩	niu pai	1
+🥩	rou	1
+🥩	rou pai	1
+🥩	rou rou	1
+🥩	yang pai	1
+🥩	zhu pai	1
+🥪	san ming zhi	1
+🥫	guan tou	1
+🥫	guan tou shi pin	1
+🥬	bai cai	1
+🥬	lv ye shu cai	1
+🥬	shu cai	1
+🥬	xiao bai cai	1
+🥬	yuan bai cai	1
+🥭	mang guo	1
+🥮	feng shou bing	1
+🥮	tuan yuan bing	1
+🥮	yue bing	1
+🥮	yue tuan	1
+🥯	bai ji bing	1
+🥯	bai ji quan	1
+🥯	hong bei	1
+🥯	mian bao quan	1
+🥰	ai mu	1
+🥰	ai xin huan rao	1
+🥰	mi lian	1
+🥰	xi xiao yan kai	1
+🥰	xian ru ai he	1
+🥰	xing fu	1
+🥰	zhui ru ai he	1
+🥱	da ha qian	1
+🥱	da he qian	1
+🥱	ha qian	1
+🥱	he qian	1
+🥱	kun	1
+🥱	kun juan	1
+🥱	kun le	1
+🥲	han lei de xiao lian	1
+🥲	han lei xiao lian	1
+🥲	xin wei	1
+🥳	kai pa	1
+🥳	kai party	1
+🥳	kai yin pa	1
+🥳	pai dui	1
+🥳	pai dui lian	1
+🥳	party	1
+🥳	qing zhu	1
+🥴	he duo	1
+🥴	he duo le	1
+🥴	he zui	1
+🥴	he zui le	1
+🥴	hun hun chen chen	1
+🥴	jiu zui	1
+🥴	wei xun	1
+🥴	zui le	1
+🥵	bao la	1
+🥵	chao ji la	1
+🥵	chao la	1
+🥵	fa re	1
+🥵	hao re	1
+🥵	hen re	1
+🥵	la	1
+🥵	la si	1
+🥵	la si le	1
+🥵	lian fa shao	1
+🥵	re	1
+🥵	re si	1
+🥵	re si le	1
+🥵	yan re	1
+🥶	bing leng	1
+🥶	dong jiang	1
+🥶	dong jiang le	1
+🥶	dong si	1
+🥶	dong si le	1
+🥶	fa leng	1
+🥶	hao leng	1
+🥶	hen leng	1
+🥶	leng	1
+🥶	leng bing bing	1
+🥶	leng lian	1
+🥶	leng si	1
+🥶	leng si le	1
+🥶	man mian han shuang	1
+🥷	ren shu	1
+🥷	ren zhe	1
+🥸	wei zhuang	1
+🥸	wei zhuang de lian	1
+🥸	yin man shen fen	1
+🥹	han lei	1
+🥹	qiang ren lei shui	1
+🥹	ren zhu lei shui	1
+🥹	wei qu	1
+🥹	yao ku le	1
+🥺	hao ma	1
+🥺	ke lian	1
+🥺	ke lian xi xi	1
+🥺	ken qiu	1
+🥺	qing qiu	1
+🥺	qiu ni le	1
+🥺	qiu qiu	1
+🥺	qiu qiu ni	1
+🥺	qiu qiu ni le	1
+🥻	sha li	1
+🥼	bai da gua	1
+🥼	bai da gua er	1
+🥼	shi yan shi wai yi	1
+🥽	hu mu jing	1
+🥽	yong jing	1
+🥽	you yong jing	1
+🥾	deng shan xie	1
+🥿	ping di xie	1
+🦀	pang xie	1
+🦀	xie	1
+🦀	xie lao ban	1
+🦁	shi	1
+🦁	shi lian	1
+🦁	shi tou	1
+🦁	shi zi	1
+🦁	shi zi lian	1
+🦁	shi zi tou	1
+🦂	xie zi	1
+🦃	huo ji	1
+🦄	du jiao shou	1
+🦄	du jiao shou lian	1
+🦄	du jiao shou tou	1
+🦅	lao ying	1
+🦅	ying	1
+🦆	ga ga	1
+🦆	xiao ya zi	1
+🦆	ya	1
+🦆	ya zi	1
+🦇	bian fu	1
+🦇	zhi mo	1
+🦈	bai sha	1
+🦈	da bai sha	1
+🦈	sha yu	1
+🦉	mao tou ying	1
+🦉	xiao	1
+🦊	hu li	1
+🦊	hu li lian	1
+🦊	hu li tou	1
+🦋	feng wei die	1
+🦋	hu die	1
+🦌	lu	1
+🦌	mi lu	1
+🦌	xiao lu	1
+🦍	da xing xing	1
+🦍	xing xing	1
+🦎	bi hu	1
+🦎	xi yi	1
+🦏	xi niu	1
+🦐	da xia	1
+🦐	dui xia	1
+🦐	ha	1
+🦐	xia	1
+🦑	mo yu	1
+🦑	wu zei	1
+🦑	you yu	1
+🦒	chang jing lu	1
+🦒	qi lin lu	1
+🦓	ban ma	1
+🦔	ci wei	1
+🦕	kong long	1
+🦕	lei long	1
+🦕	liang long	1
+🦕	wan long	1
+🦖	ba wang long	1
+🦖	bao long	1
+🦖	kong long	1
+🦗	qu qu	1
+🦗	xi shuai	1
+🦗	zha meng	1
+🦘	dai shu	1
+🦙	cao ni ma	1
+🦙	yang tuo	1
+🦚	kong que	1
+🦛	he ma	1
+🦜	ying wu	1
+🦝	gan cui mian	1
+🦝	gan cui mian jun	1
+🦝	huan xiong	1
+🦝	xiao huan xiong	1
+🦞	long xia	1
+🦞	ma la xiao long xia	1
+🦞	xiao long xia	1
+🦟	wen meng	1
+🦟	wen ying	1
+🦟	wen zi	1
+🦠	bian xing chong	1
+🦠	bing du	1
+🦠	bing jun	1
+🦠	wei sheng wu	1
+🦠	xi jun	1
+🦡	gou huan	1
+🦡	huan	1
+🦡	mi huan	1
+🦢	bai tian e	1
+🦢	chou xiao ya	1
+🦢	tian e	1
+🦣	chang mao xiang	1
+🦣	meng ma	1
+🦤	du du niao	1
+🦥	man tun tun	1
+🦥	shu lan	1
+🦥	shu lan xian sheng	1
+🦦	hai ta	1
+🦦	shui ta	1
+🦧	hong mao xing xing	1
+🦧	ren yuan	1
+🦧	xing xing	1
+🦨	chou you	1
+🦨	you	1
+🦩	hong guan	1
+🦩	huo lie niao	1
+🦪	hao li	1
+🦪	mu li	1
+🦪	sheng hao	1
+🦫	hai li	1
+🦫	he li	1
+🦬	da ye niu	1
+🦬	ye niu	1
+🦭	hai bao	1
+🦭	hai shi	1
+🦮	dao mang quan	1
+🦮	jin mao	1
+🦮	jin mao quan	1
+🦮	jin mao xun hui quan	1
+🦯	bai shou zhang	1
+🦯	shou zhang	1
+🦰	chi fa	1
+🦰	hong fa	1
+🦰	hong se tou fa	1
+🦰	hong tou fa	1
+🦱	juan fa	1
+🦲	guang tou	1
+🦲	tou tu	1
+🦲	tu ding	1
+🦲	tu tou	1
+🦲	tuo fa	1
+🦳	bai fa	1
+🦴	gu ge	1
+🦴	gu tou	1
+🦵	da tui	1
+🦵	lian tui	1
+🦵	tui	1
+🦵	tui er	1
+🦶	cai	1
+🦶	jiao	1
+🦶	jiao ya	1
+🦶	jiao ya zi	1
+🦶	jue	1
+🦶	ti	1
+🦶	zu	1
+🦷	ya	1
+🦷	ya chi	1
+🦷	ya ya	1
+🦸‍♀️	chao ji ying xiong	1
+🦸‍♀️	chao ren	1
+🦸‍♀️	nv chao ji ying xiong	1
+🦸‍♀️	nv chao ren	1
+🦸‍♂️	chao ji ying xiong	1
+🦸‍♂️	chao ren	1
+🦸‍♂️	nan chao ji ying xiong	1
+🦸‍♂️	nan chao ren	1
+🦹‍♀️	chao ji da fan pai	1
+🦹‍♀️	da fan pai	1
+🦹‍♀️	fan pai	1
+🦹‍♀️	huai dan	1
+🦹‍♀️	nv chao ji da fan pai	1
+🦹‍♀️	nv da fan pai	1
+🦹‍♀️	nv fan pai	1
+🦹‍♀️	nv huai dan	1
+🦹‍♂️	chao ji da fan pai	1
+🦹‍♂️	da fan pai	1
+🦹‍♂️	fan pai	1
+🦹‍♂️	huai dan	1
+🦹‍♂️	nan chao ji da fan pai	1
+🦹‍♂️	nan da fan pai	1
+🦹‍♂️	nan fan pai	1
+🦹‍♂️	nan huai dan	1
+🦺	an quan bei xin	1
+🦺	jiu sheng yi	1
+🦻	dai zhu ting qi de er duo	1
+🦻	ting li zhang ai	1
+🦻	zhu ting qi	1
+🦼	dian dong lun yi	1
+🦽	can ji ren	1
+🦽	lun yi	1
+🦽	shou dong lun yi	1
+🦾	ji xie bi	1
+🦾	ji xie shou bi	1
+🦾	sai bo peng ke	1
+🦾	yi ti	1
+🦾	yi zhi	1
+🦿	ji xie tui	1
+🦿	sai bo peng ke	1
+🦿	yi ti	1
+🦿	yi zhi	1
+🧀	nai lao	1
+🧀	qi si	1
+🧀	zhi shi	1
+🧁	zhi bei dan gao	1
+🧂	shi yan	1
+🧂	tiao wei pin	1
+🧂	yan	1
+🧂	zuo liao	1
+🧂	zuo liao ping	1
+🧃	guo zhi	1
+🧃	guo zhi he	1
+🧄	da suan	1
+🧄	suan	1
+🧄	suan tou	1
+🧄	suan xiang	1
+🧅	cong tou	1
+🧅	pi ya zi	1
+🧅	yang cong	1
+🧅	yang suan	1
+🧆	fa la fei	1
+🧆	rou wan	1
+🧆	rou wan zi	1
+🧆	you zha ying zui dou bing	1
+🧆	zha dou wan zi	1
+🧆	zhong dong shu cai qiu	1
+🧇	ge zi bing	1
+🧇	hua fu bing	1
+🧈	huang ru you	1
+🧈	huang you	1
+🧈	niu you	1
+🧉	ma dai cha	1
+🧊	bing	1
+🧊	bing kuai	1
+🧊	jia bing	1
+🧋	bo ba nai cha	1
+🧋	nai cha	1
+🧋	yi bei nai cha	1
+🧋	zhen zhu nai cha	1
+🧌	ju guai	1
+🧌	xue ju ju guai	1
+🧍‍♀️	jie jie	1
+🧍‍♀️	mei mei	1
+🧍‍♀️	nv zai	1
+🧍‍♀️	zhan li	1
+🧍‍♀️	zhan li de nv ren	1
+🧍‍♀️	zhan li zhe	1
+🧍‍♀️	zhan zhe	1
+🧍‍♂️	di di	1
+🧍‍♂️	ge ge	1
+🧍‍♂️	nan zai	1
+🧍‍♂️	zhan li	1
+🧍‍♂️	zhan li de nan ren	1
+🧍‍♂️	zhan li zhe	1
+🧍‍♂️	zhan zhe	1
+🧎‍♀️	gui zhe	1
+🧎‍♀️	gui zuo	1
+🧎‍♂️	gui zhe	1
+🧎‍♂️	gui zuo	1
+🧏‍♀️	er long	1
+🧏‍♀️	long zi	1
+🧏‍♀️	shi cong	1
+🧏‍♀️	shi cong zhe	1
+🧏‍♂️	er long	1
+🧏‍♂️	long zi	1
+🧏‍♂️	shi cong	1
+🧏‍♂️	shi cong zhe	1
+🧐	dai dan pian yan jing de lian	1
+🧐	dan pian yan jing	1
+🧐	tan jiu	1
+🧐	yan jiu	1
+🧑‍🤝‍🧑	qian shou	1
+🧑‍🤝‍🧑	shou la shou	1
+🧑‍🩰	ba lei	1
+🧑‍🩰	ba lei wu	1
+🧑‍🩰	tiao ba lei	1
+🧑‍🩰	wu zhe	1
+🧒	er tong	1
+🧒	hai zi	1
+🧒	xiao hai	1
+🧒	xiao hai er	1
+🧒	xiao hai zi	1
+🧒	xiao pen you	1
+🧒	xiao peng you	1
+🧔	da shu	1
+🧔	hu xu	1
+🧔	hu zi	1
+🧔	luo sai hu	1
+🧔	you hu xu de ren	1
+🧔	you hu zi de ren	1
+🧔‍♀️	chang hu zi de nv ren	1
+🧔‍♀️	hu zi nv	1
+🧕	mu si lin	1
+🧕	tou jin	1
+🧖‍♀️	sang na	1
+🧖‍♀️	zheng fang	1
+🧖‍♀️	zheng fang li de nv ren	1
+🧖‍♀️	zheng fang li de ren	1
+🧖‍♀️	zheng sang na	1
+🧖‍♂️	sang na	1
+🧖‍♂️	zheng fang	1
+🧖‍♂️	zheng fang li de nan ren	1
+🧖‍♂️	zheng fang li de ren	1
+🧖‍♂️	zheng sang na	1
+🧗‍♀️	deng shan	1
+🧗‍♀️	deng shan zhe	1
+🧗‍♀️	pan pa de nv ren	1
+🧗‍♀️	pan pa de ren	1
+🧗‍♀️	pan shan	1
+🧗‍♀️	pan yan zhe	1
+🧗‍♂️	deng shan	1
+🧗‍♂️	deng shan zhe	1
+🧗‍♂️	pan pa de nan ren	1
+🧗‍♂️	pan pa de ren	1
+🧗‍♂️	pan shan	1
+🧗‍♂️	pan yan zhe	1
+🧘‍♀️	da zuo	1
+🧘‍♀️	lian hua zuo	1
+🧘‍♀️	lian hua zuo de ren	1
+🧘‍♀️	ming xiang	1
+🧘‍♀️	pan tui	1
+🧘‍♀️	pan tui de nv ren	1
+🧘‍♀️	quan lian hua zuo	1
+🧘‍♀️	yu jia	1
+🧘‍♀️	yu jia nv	1
+🧘‍♂️	da zuo	1
+🧘‍♂️	lian hua zuo	1
+🧘‍♂️	lian hua zuo de ren	1
+🧘‍♂️	ming xiang	1
+🧘‍♂️	pan tui	1
+🧘‍♂️	pan tui de nan ren	1
+🧘‍♂️	quan lian hua zuo	1
+🧘‍♂️	yu jia	1
+🧘‍♂️	yu jia nan	1
+🧙‍♀️	fa shi	1
+🧙‍♀️	mo fa shi	1
+🧙‍♀️	mo shu shi	1
+🧙‍♀️	nv fa shi	1
+🧙‍♀️	nv mo fa shi	1
+🧙‍♀️	nv mo shu shi	1
+🧙‍♀️	nv wu	1
+🧙‍♂️	fa shi	1
+🧙‍♂️	mo fa shi	1
+🧙‍♂️	mo shu shi	1
+🧙‍♂️	nan fa shi	1
+🧙‍♂️	nan mo fa shi	1
+🧙‍♂️	nan mo shu shi	1
+🧙‍♂️	nan wu	1
+🧚‍♀️	xiao jing ling	1
+🧚‍♀️	xiao xian nv	1
+🧚‍♀️	xiao xian zi	1
+🧚‍♀️	yao jing	1
+🧚‍♂️	xiao jing ling	1
+🧚‍♂️	xiao xian zi	1
+🧚‍♂️	yao jing	1
+🧛‍♀️	de gu la	1
+🧛‍♀️	nv xi xie gui	1
+🧛‍♀️	nv xi xue gui	1
+🧛‍♀️	xi xie gui	1
+🧛‍♀️	xi xue gui	1
+🧛‍♂️	de gu la	1
+🧛‍♂️	nan xi xie gui	1
+🧛‍♂️	nan xi xue gui	1
+🧛‍♂️	xi xie gui	1
+🧛‍♂️	xi xue gui	1
+🧜‍♀️	mei ren yu	1
+🧜‍♀️	ren yu	1
+🧜‍♂️	hai wang	1
+🧜‍♂️	mei nan yu	1
+🧜‍♂️	nan ren yu	1
+🧜‍♂️	ren yu	1
+🧝‍♀️	jing ling	1
+🧝‍♀️	jing ling zu	1
+🧝‍♀️	nv jing ling	1
+🧝‍♂️	jing ling	1
+🧝‍♂️	jing ling zu	1
+🧝‍♂️	nan jing ling	1
+🧞‍♀️	a la ding	1
+🧞‍♀️	a la ding shen deng	1
+🧞‍♀️	deng shen	1
+🧞‍♀️	nv deng shen	1
+🧞‍♂️	a la ding	1
+🧞‍♂️	a la ding shen deng	1
+🧞‍♂️	deng shen	1
+🧞‍♂️	nan deng shen	1
+🧟‍♀️	jiang shi	1
+🧟‍♀️	nv jiang shi	1
+🧟‍♀️	nv sang shi	1
+🧟‍♀️	nv xing shi zou rou	1
+🧟‍♀️	sang shi	1
+🧟‍♀️	xing shi zou rou	1
+🧟‍♂️	jiang shi	1
+🧟‍♂️	nan jiang shi	1
+🧟‍♂️	nan sang shi	1
+🧟‍♂️	nan xing shi zou rou	1
+🧟‍♂️	sang shi	1
+🧟‍♂️	xing shi zou rou	1
+🧠	da nao	1
+🧠	nao	1
+🧠	nao hua	1
+🧠	nao zi	1
+🧠	tou nao	1
+🧡	cheng se de xin	1
+🧡	cheng se xin	1
+🧡	cheng xin	1
+🧡	ju se de xin	1
+🧡	ju se xin	1
+🧡	ju xin	1
+🧢	bang qiu mao	1
+🧢	ya she mao	1
+🧣	wei jin	1
+🧤	shou tao	1
+🧥	jia ke	1
+🧥	jia ke shan	1
+🧥	wai tao	1
+🧦	duan wa	1
+🧦	wa zi	1
+🧧	fa hong bao	1
+🧧	hong bao	1
+🧨	bao zhu	1
+🧨	bian pao	1
+🧨	zha yao	1
+🧩	pin kuai	1
+🧩	pin kuai er	1
+🧩	pin tu	1
+🧩	pin tu kuai	1
+🧪	shi guan	1
+🧫	pei yang min	1
+🧬	DNA	1
+🧬	dna	1
+🧬	ji yin	1
+🧬	tuo yang he tang he suan	1
+🧭	fang xiang	1
+🧭	luo pan	1
+🧭	zhi bei zhen	1
+🧭	zhi nan zhen	1
+🧮	da suan pan	1
+🧮	suan pan	1
+🧯	mie huo qi	1
+🧰	gong ju xiang	1
+🧱	ban er zhuan	1
+🧱	ban zhuan	1
+🧱	zhuan kuai	1
+🧱	zhuan tou	1
+🧲	ci li	1
+🧲	ci shi	1
+🧲	ci tie	1
+🧲	xi tie shi	1
+🧳	xing li	1
+🧳	xing li xiang	1
+🧴	hu fu shuang	1
+🧴	mu yu lu	1
+🧴	ru ye	1
+🧴	ru ye ping	1
+🧴	xi fa lu	1
+🧴	xi fa shui	1
+🧵	xian zhou	1
+🧶	mao xian	1
+🧶	mao xian qiu	1
+🧶	sha xian	1
+🧶	xian tuan	1
+🧷	an quan bie zhen	1
+🧷	bie zhen	1
+🧷	kou zhen	1
+🧸	tai di	1
+🧸	tai di xiong	1
+🧹	sao ba	1
+🧹	sao zhou	1
+🧹	tiao zhou	1
+🧺	cai lan	1
+🧺	cai lan zi	1
+🧺	lan zi	1
+🧺	zhu lan	1
+🧻	juan zhi	1
+🧻	wei sheng zhi	1
+🧻	zhi jin	1
+🧼	fei zao	1
+🧼	xiang zao	1
+🧽	hai mian	1
+🧽	qing xi	1
+🧾	fa piao	1
+🧾	ping ju	1
+🧾	shou ju	1
+🧾	zhang dan	1
+🧿	e mo de yan	1
+🧿	e mo yan	1
+🧿	e mo zhi yan	1
+🩰	ba lei wu xie	1
+🩰	zu jian xie	1
+🩱	lian ti yong yi	1
+🩱	yong yi	1
+🩱	yong zhuang	1
+🩲	di ku	1
+🩲	nei ku	1
+🩲	san jiao ku	1
+🩳	duan ku	1
+🩳	si jiao ku	1
+🩴	jia zhi liang xie	1
+🩴	liang xie	1
+🩴	ren zi tuo	1
+🩴	sha tan liang xie	1
+🩴	tuo xie	1
+🩵	dan lan se de xin	1
+🩵	dan lan se xin	1
+🩵	dan lan xin	1
+🩵	lan se de xin	1
+🩵	lan se xin	1
+🩵	lan xin	1
+🩶	hui se de xin	1
+🩶	hui se xin	1
+🩶	hui xin	1
+🩷	fen hong xin	1
+🩷	fen se de xin	1
+🩷	fen se xin	1
+🩷	fen xin	1
+🩸	di xie	1
+🩸	di xue	1
+🩸	xie	1
+🩸	xie di	1
+🩸	xie ye	1
+🩸	xue	1
+🩸	xue di	1
+🩸	xue ye	1
+🩹	chuang ke tie	1
+🩹	chuang kou tie	1
+🩺	ting zhen qi	1
+🩻	X guang	1
+🩻	X guang pian	1
+🩻	X she xian	1
+🩻	pai pian	1
+🩻	x guang	1
+🩻	x guang pian	1
+🩻	x she xian	1
+🩻	xiong pian	1
+🩻	xiong tou	1
+🩼	guai zhang	1
+🪀	liu liu qiu	1
+🪀	you you qiu	1
+🪁	fang feng zheng	1
+🪁	feng yuan	1
+🪁	feng zheng	1
+🪁	zhi yuan	1
+🪂	jiang luo san	1
+🪂	tiao san	1
+🪃	fei qu lai qi	1
+🪃	fei xuan biao	1
+🪃	hui fei bang	1
+🪃	hui li bang	1
+🪃	hui li biao	1
+🪃	hui xuan biao	1
+🪄	mo bang	1
+🪄	mo fa bang	1
+🪄	mo zhang	1
+🪅	pi na ta	1
+🪆	e luo si tao wa	1
+🪆	tao wa	1
+🪇	sha chui	1
+🪈	chang di	1
+🪈	di zi	1
+🪈	shu di	1
+🪉	shu qin	1
+🪊	chang hao	1
+🪊	tong guan yue qi	1
+🪎	bao xiang	1
+🪎	bao zang	1
+🪎	cang bao xiang	1
+🪏	chan zi	1
+🪏	tie qiao	1
+🪐	tu xing	1
+🪐	xing qiu	1
+🪐	xing xing	1
+🪐	you huan xing xing	1
+🪑	deng zi	1
+🪑	yi zi	1
+🪒	gua hu dao	1
+🪒	shou dong gua hu dao	1
+🪒	ti dao	1
+🪒	ti xu dao	1
+🪓	fu tou	1
+🪓	fu zi	1
+🪔	you deng	1
+🪕	ban zhuo qin	1
+🪖	jun kui	1
+🪖	jun ren	1
+🪖	jun yong tou kui	1
+🪖	tou kui	1
+🪗	shou feng qin	1
+🪘	chang gu	1
+🪘	kang jia gu	1
+🪙	gang beng	1
+🪙	gang beng er	1
+🪙	qian bi	1
+🪙	ying bi	1
+🪚	ju zi	1
+🪚	shou ju	1
+🪛	luo si dao	1
+🪜	da ti zi	1
+🪜	fan qiang	1
+🪜	ke xue shang wang	1
+🪜	mo fa shang wang	1
+🪜	pa ti	1
+🪜	pa ti zi	1
+🪜	ti zi	1
+🪝	gou zi	1
+🪝	gua gou	1
+🪝	tie gou	1
+🪝	wan gou	1
+🪞	jing zi	1
+🪞	mo jing	1
+🪟	chuang hu	1
+🪠	chuai zi	1
+🪠	ma tong chou zi	1
+🪠	ma tong chuai	1
+🪠	ma tong chuai zi	1
+🪠	ma tong sai	1
+🪠	ma tong shu tong qi	1
+🪠	ma tong xi	1
+🪠	ma tong xi ba	1
+🪠	ma tong xi pan	1
+🪠	pi lao hu	1
+🪠	shui ba zi	1
+🪠	tong tong le	1
+🪠	xi ba	1
+🪡	feng ren zhen	1
+🪡	feng yi zhen	1
+🪡	xiu hua zhen	1
+🪡	zhen	1
+🪡	zhen xian	1
+🪢	da jie	1
+🪢	sheng jie	1
+🪢	sheng zi	1
+🪣	shui tong	1
+🪣	yuan tong	1
+🪤	bu shu qi	1
+🪥	shua ya	1
+🪥	ya shua	1
+🪦	fen mu	1
+🪦	mu bei	1
+🪧	biao yu	1
+🪧	biao yu pai	1
+🪧	bu gao	1
+🪧	bu gao pai	1
+🪨	shi tou	1
+🪨	yan shi	1
+🪩	di si ke	1
+🪩	jing mian qiu	1
+🪪	ID	1
+🪪	id	1
+🪪	jia zhao	1
+🪪	shen fen zheng	1
+🪪	zheng jian	1
+🪪	zheng zhao	1
+🪪	zhi zhao	1
+🪫	di dian liang	1
+🪫	dian chi bu zu	1
+🪫	dian liang	1
+🪫	dian liang bu zu	1
+🪫	dian liang di	1
+🪬	fa di ma	1
+🪬	fa di ma zhi shou	1
+🪭	shan zi	1
+🪭	zhe shan	1
+🪮	cha shu	1
+🪮	shu zi	1
+🪯	kan da	1
+🪯	kan da fu hao	1
+🪯	xi ke	1
+🪯	xi ke jiao	1
+🪰	cang ying	1
+🪰	jia ying	1
+🪰	wen ying	1
+🪱	ji sheng chong	1
+🪱	qiu yin	1
+🪱	ru chong	1
+🪲	jia chong	1
+🪲	kun chong	1
+🪲	sheng jia chong	1
+🪳	xiao qiang	1
+🪳	zhang lang	1
+🪴	hua pen	1
+🪴	pen zai	1
+🪴	pen zai zhi wu	1
+🪵	mu cai	1
+🪵	mu tou	1
+🪵	yuan mu	1
+🪶	yu mao	1
+🪷	he hua	1
+🪷	lian hua	1
+🪸	shan hu	1
+🪸	shan hu jiao	1
+🪹	kong chao	1
+🪹	kong niao chao	1
+🪺	dan chao	1
+🪺	niao chao	1
+🪺	you dan de chao	1
+🪺	you dan de niao chao	1
+🪻	feng xin zi	1
+🪼	hai zhe	1
+🪼	shui mu	1
+🪽	chi bang	1
+🪽	tian shi de chi bang	1
+🪽	yu yi	1
+🪾	ku mu	1
+🪾	ku shu	1
+🪿	da e	1
+🪿	e	1
+🪿	e e e	1
+🫀	xin zang	1
+🫀	xin zang qi guan	1
+🫁	fei	1
+🫁	hu qi	1
+🫁	hu xi zuo yong	1
+🫁	xi qi	1
+🫂	bao bao	1
+🫂	bao zai yi qi	1
+🫂	jian ying	1
+🫂	yong bao	1
+🫂	yong bao de ren	1
+🫃	da du zi	1
+🫃	huai yun de nan ren	1
+🫃	jiang jun du	1
+🫃	nan ren huai yun	1
+🫃	pi jiu du	1
+🫅	dai wang guan de ren	1
+🫅	guo wang	1
+🫅	jun zhu	1
+🫅	king	1
+🫆	zhi wen	1
+🫆	zhi wen jie suo	1
+🫆	zhi wen shi bie	1
+🫆	zhi yin	1
+🫈	da jiao guai	1
+🫈	lei ren	1
+🫈	zhi li yuan	1
+🫍	hu jing	1
+🫍	ni ji jing	1
+🫍	sha ren jing	1
+🫎	lu jiao	1
+🫎	ma lu	1
+🫎	tuo lu	1
+🫎	tuo lu lian	1
+🫎	tuo lu tou	1
+🫏	lv	1
+🫏	lv er	1
+🫏	xiao lv	1
+🫐	lan mei	1
+🫑	cai jiao	1
+🫑	deng long jiao	1
+🫑	tian jiao	1
+🫒	gan lan	1
+🫒	huang lan	1
+🫒	qing gan lan	1
+🫒	you gan lan	1
+🫓	bing	1
+🫓	da bing	1
+🫓	mian bing	1
+🫔	mo xi ge zong	1
+🫔	mo xi ge zong zi	1
+🫕	nai lao huo guo	1
+🫕	qi si huo guo	1
+🫕	zhi shi huo guo	1
+🫖	cha hu	1
+🫖	yi hu	1
+🫖	yi hu cha	1
+🫗	dao shui	1
+🫗	qing dao	1
+🫗	qing dao ye ti	1
+🫘	dou	1
+🫘	dou lei	1
+🫘	dou zi	1
+🫙	bo li ping	1
+🫙	guan zi	1
+🫙	ping zi	1
+🫚	jiang	1
+🫚	sheng jiang	1
+🫛	dou jia	1
+🫛	wan dou	1
+🫛	wan dou jia	1
+🫜	hong luo bo	1
+🫜	luo bo	1
+🫜	man jing	1
+🫜	tian cai	1
+🫜	wu jing	1
+🫟	jian luo	1
+🫟	wu zi	1
+🫠	rong hua	1
+🫠	rong jie	1
+🫠	xiao shi	1
+🫡	jing li	1
+🫡	respect	1
+🫡	rui si bai	1
+🫡	zhi jing	1
+🫡	zun jing	1
+🫡	zun zhong	1
+🫢	bu gan xiang xin	1
+🫢	unbelievable	1
+🫣	bu gan kan	1
+🫣	dan yan tou kan	1
+🫣	hua mian tai mei wo bu gan kan	1
+🫣	na hua mian tai mei wo bu gan kan	1
+🫣	tou kan	1
+🫣	tou qiao	1
+🫣	tou tou kan	1
+🫣	tou tou qiao	1
+🫣	wo bu gan kan	1
+🫤	bu que ding	1
+🫤	pie zui	1
+🫥	xiao shi	1
+🫥	xu xian lian	1
+🫥	xu xian lun kuo	1
+🫥	yin cang	1
+🫥	yin xing	1
+🫦	qing diao	1
+🫦	tiao qing	1
+🫦	yao zhu zui chun	1
+🫦	yao zui chun	1
+🫦	you huo	1
+🫧	fei zao pao	1
+🫧	pao pao	1
+🫧	qi pao	1
+🫨	chan dou de lian	1
+🫨	huang nao	1
+🫨	meng yao tou	1
+🫨	shuai tou	1
+🫨	yao tou huang nao	1
+🫩	ao ye	1
+🫩	hei yan quan	1
+🫩	kun juan	1
+🫩	kun le	1
+🫩	lei le	1
+🫩	pi bei	1
+🫩	pi juan	1
+🫩	yan dai	1
+🫪	bian xing	1
+🫪	niu qu	1
+🫪	yu yan	1
+🫯	chen tu fei yang	1
+🫯	da dou	1
+🫯	hun zhan	1
+🫯	niu da	1
+🫰	bi xin	1
+🫰	bi xin shou shi	1
+🫰	da xiang zhi	1
+🫰	shi zhi he mu zhi jiao cha de shou	1
+🫰	xiang zhi	1
+🫱	chao you	1
+🫱	xiang you de shou	1
+🫱	xiang you shen de shou	1
+🫱	you shou	1
+🫲	chao zuo	1
+🫲	xiang zuo de shou	1
+🫲	xiang zuo shen de shou	1
+🫲	zuo shou	1
+🫳	chao xia	1
+🫳	fang shou	1
+🫳	shou zhang chao xia	1
+🫳	zhang xin chao xia	1
+🫴	chao shang	1
+🫴	shen shou	1
+🫴	shou zhang chao shang	1
+🫴	tai qi	1
+🫴	zhang xin chao shang	1
+🫵	jiu shi ni	1
+🫵	ni zi ji	1
+🫵	shi zhi zhi xiang guan cha zhe	1
+🫵	zhi ni	1
+🫵	zhi ren	1
+🫵	zhi wo	1
+🫵	zhi xiang guan cha zhe de shi zhi	1
+🫵	zhi zhe	1
+🫵	zhi zhe ni	1
+🫶	bi xin	1
+🫶	bi xin shou shi	1
+🫶	zuo cheng xin xing de shuang shou	1
+🫷	tui shou	1
+🫷	xiang zuo tui	1
+🫷	xiang zuo tui de shou	1
+🫷	xiang zuo tui shou	1
+🫷	zuo shou	1
+🫷	zuo tui	1
+🫸	tui shou	1
+🫸	xiang you tui	1
+🫸	xiang you tui de shou	1
+🫸	xiang you tui shou	1
+🫸	you shou	1
+🫸	you tui	1

@@ -82,6 +82,7 @@ class RimeWithWeaselHandler : public weasel::RequestHandler {
 
   void OnUpdateUI(std::function<void()> const& cb);
   std::vector<std::wstring> GetUpdateGameNames() const;
+  bool BlocksUpdateMaintenance() override;
 
  private:
   void _Setup();
