@@ -223,6 +223,13 @@ inline File WriteNew(const fs::path& path, std::string_view bytes) {
 struct StagedInstaller {
   fs::path dir;
   fs::path file;
+  // After ShellExecute succeeds, the installer owns the staged executable.
+  // Keep it in the system temp directory: deleting it while setup is opening
+  // or holding it can race the installer, and waiting here locks this EXE.
+  void ReleaseToInstaller() {
+    file.clear();
+    dir.clear();
+  }
   ~StagedInstaller() {
     if (!file.empty())
       DeleteFileW(file.c_str());
@@ -398,15 +405,11 @@ inline int Run(int argc, wchar_t* argv[]) {
     exec.nShow = SW_SHOWNORMAL;
     if (!ShellExecuteExW(&exec))
       return GetLastError() == ERROR_CANCELLED ? 0 : fail();
-    if (exec.hProcess) {
-      File process(exec.hProcess, CloseHandle);
-      WaitForSingleObject(process.get(), INFINITE);
-    } else {
-      // No process handle means the shell accepted the action without a
-      // completion signal. Do not race the installer by deleting its source.
-      staged.file.clear();
-      staged.dir.clear();
-    }
+    // Do not wait for setup: this is the installed WeaselDeployer.exe,
+    // which setup itself must replace. The installer checks for any remaining
+    // file lock before removing existing files.
+    File process(exec.hProcess, CloseHandle);
+    staged.ReleaseToInstaller();
     return 0;
   } catch (const Cancelled&) {
     progress->StopProgressDialog();

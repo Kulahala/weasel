@@ -382,6 +382,14 @@ jobs:
         shell: powershell
         run: .\test\TestWeaselLanguageProfile.ps1
 
+      - name: Test updater handoff and locked-file replacement
+        if: matrix.variant == 'msbuild'
+        shell: pwsh
+        timeout-minutes: 3
+        run: |
+          $nsis = Join-Path ${env:ProgramFiles(x86)} 'NSIS\Bin\makensis.exe'
+          .\test\TestWeaselUpgradeHandoff.ps1 -MakeNsis $nsis
+
       - name: Test upgrade language settings
         if: matrix.variant == 'msbuild'
         shell: powershell

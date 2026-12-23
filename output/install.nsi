@@ -74,6 +74,7 @@ LangString LNKFORSETUP ${LANG_TRADCHINESE} "【小狼毫】安裝選項"
 LangString LNKFORUNINSTALL ${LANG_TRADCHINESE} "卸載小狼毫"
 LangString CONFIRMATION ${LANG_TRADCHINESE} "安裝前，請先卸載舊版本的小狼毫。$\n$\n按下「確定」移除舊版本，按下「取消」放棄本次安裝。"
 LangString SYSTEMVERSIONNOTOK ${LANG_TRADCHINESE} "您的系统不被支持，最低系統要求:Windows 8.1!"
+LangString UPGRADELOCKED ${LANG_TRADCHINESE} "小狼毫部署程式仍被占用。請關閉設定或部署視窗後重新執行安裝程式。現有安裝未被移除。"
 
 !insertmacro MUI_LANGUAGE "SimpChinese"
 LangString DISPLAYNAME ${LANG_SIMPCHINESE} "小狼毫输入法"
@@ -90,6 +91,7 @@ LangString LNKFORSETUP ${LANG_SIMPCHINESE} "【小狼毫】安装选项"
 LangString LNKFORUNINSTALL ${LANG_SIMPCHINESE} "卸载小狼毫"
 LangString CONFIRMATION ${LANG_SIMPCHINESE} '安装前，请先卸载旧版本的小狼毫。$\n$\n点击 "确定" 移除旧版本，或点击 "取消" 放弃本次安装。'
 LangString SYSTEMVERSIONNOTOK ${LANG_SIMPCHINESE} "您的系統不被支持，最低系统要求:Windows 8.1!"
+LangString UPGRADELOCKED ${LANG_SIMPCHINESE} "小狼毫部署程序仍被占用。请关闭设置或部署窗口后重新运行安装器。现有安装未被移除。"
 
 !insertmacro MUI_LANGUAGE "English"
 LangString DISPLAYNAME ${LANG_ENGLISH} "Weasel"
@@ -106,6 +108,7 @@ LangString LNKFORSETUP ${LANG_ENGLISH} "Weasel Installation Preference"
 LangString LNKFORUNINSTALL ${LANG_ENGLISH} "Uninstall Weasel"
 LangString CONFIRMATION ${LANG_ENGLISH} "Before installation, please uninstall the old version of Weasel.$\n$\nPress 'OK' to remove the old version, or 'Cancel' to abort installation."
 LangString SYSTEMVERSIONNOTOK ${LANG_ENGLISH} "Your system not supported, minimium system required: Windows 8.1!"
+LangString UPGRADELOCKED ${LANG_ENGLISH} "Weasel Deployer is still in use. Close its settings or deployment windows and run setup again. The existing installation has not been removed."
 
 ;--------------------------------
 
@@ -153,6 +156,19 @@ uninst:
   ; Backup data directory from previous installation, user files may exist
   ReadRegStr $R1 HKLM SOFTWARE\Rime\Weasel "WeaselRoot"
   StrCmp $R1 "" call_uninstaller
+  ; Preflight before removing existing files or registry entries.
+  InitPluginsDir
+  SetOutPath $PLUGINSDIR
+  File "..\presets\installer\Verify-UpgradeHandoff.ps1"
+  ClearErrors
+  ExecWait '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$PLUGINSDIR\Verify-UpgradeHandoff.ps1" -InstallRoot "$R1"' $R5
+  IfErrors upgrade_handoff_failed
+  StrCmp $R5 0 upgrade_handoff_ready
+upgrade_handoff_failed:
+  MessageBox MB_ICONEXCLAMATION|MB_OK "$(UPGRADELOCKED)" /SD IDOK
+  SetErrorLevel 1
+  Abort
+upgrade_handoff_ready:
   IfFileExists $R1\data\*.* 0 call_uninstaller
   CreateDirectory $TEMP\weasel-backup
   CopyFiles /SILENT $R1\data\*.* $TEMP\weasel-backup
