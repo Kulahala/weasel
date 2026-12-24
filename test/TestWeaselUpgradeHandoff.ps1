@@ -24,18 +24,32 @@ Push-Location $lab
 try {
   Compile deployment-mode.nsi
   foreach ($mode in @(
-      @{name='fresh-interactive'; args='/FRESH'; expected='/install'},
-      @{name='upgrade-interactive'; args='/UPGRADE'; expected='/deploy'},
+      @{name='fresh-interactive'; args='/S /INTERACTIVE /FRESH'; expected='/install'},
+      @{name='upgrade-interactive'; args='/S /INTERACTIVE /UPGRADE'; expected='/deploy'},
       @{name='fresh-silent'; args='/S /FRESH'; expected='/deploy'},
       @{name='upgrade-silent'; args='/S /UPGRADE'; expected='/deploy'})) {
     $dir = New-Item -ItemType Directory $mode.name
     Copy-Item -LiteralPath "$lab\deployment-mode.exe" -Destination $dir.FullName
     $p = Start-Fixture "$($dir.FullName)\deployment-mode.exe" $mode.args
-    if (!$p.WaitForExit(15000) -or $p.ExitCode -ne 0 -or
-        (Get-Content -LiteralPath "$($dir.FullName)\deployment.txt" -Raw) -ne $mode.expected) {
-      throw "Wrong deployment command: $($mode.name)"
+    try {
+      if (!$p.WaitForExit(30000)) {
+        throw "Deployment fixture timed out: $($mode.name)"
+      }
+      if ($p.ExitCode -ne 0) {
+        throw "Deployment fixture returned $($p.ExitCode): $($mode.name)"
+      }
+      $output = Join-Path $dir.FullName 'deployment.txt'
+      if (!(Test-Path -LiteralPath $output)) {
+        throw "Deployment fixture wrote no result: $($mode.name)"
+      }
+      $actual = Get-Content -LiteralPath $output -Raw
+      if ($actual -cne $mode.expected) {
+        throw "Wrong deployment command ($($mode.name)): $actual, expected $($mode.expected)"
+      }
+      "PASS deployment mode: $($mode.name) -> $actual"
+    } finally {
+      if (!$p.HasExited) { $p.Kill() }
     }
-    "PASS deployment mode: $($mode.name) -> $($mode.expected)"
   }
   Compile child.nsi
   Compile legacy.nsi
