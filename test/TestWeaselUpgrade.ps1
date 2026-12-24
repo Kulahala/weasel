@@ -286,6 +286,29 @@ try {
     Invoke-Setup $PreviousInstaller '/S'
     Assert-NoUpdateToastSender
 
+    $oldInstall = (Get-ItemProperty $registryPath).WeaselRoot
+    $profile = (Get-ItemProperty -LiteralPath 'HKCU:\Software\Rime\Weasel' -ErrorAction SilentlyContinue).RimeUserDir
+    if (!$profile) { $profile = Join-Path $env:APPDATA 'Rime' }
+    New-Item -ItemType Directory -Path $profile -Force | Out-Null
+    $sentinel = Join-Path $profile 'weasel-upgrade-private-sentinel.txt'
+    if (Test-Path -LiteralPath $sentinel) { throw 'Unexpected pre-existing test profile sentinel.' }
+    Set-Content -LiteralPath $sentinel -Encoding UTF8 -Value 'Synthetic private phrase, must survive update'
+    $sentinelHash = (Get-FileHash -LiteralPath $sentinel).Hash
+    $beforeUpgrade = Get-LanguageState
+    try {
+      Invoke-Setup $Installer '/S'
+      $samePath = (Get-ItemProperty $registryPath).WeaselRoot
+      if (!(Split-Path -Parent $samePath).Equals((Split-Path -Parent $oldInstall), [StringComparison]::OrdinalIgnoreCase)) {
+        throw 'Previous-stable upgrade unexpectedly changed install root.'
+      }
+      if ((Get-LanguageState) -ne $beforeUpgrade -or (Get-FileHash -LiteralPath $sentinel).Hash -ne $sentinelHash) {
+        throw 'Previous-stable upgrade did not preserve language state or synthetic private data.'
+      }
+      Assert-NoUpdateToastSender
+    } finally {
+      Remove-Item -LiteralPath $sentinel -Force
+    }
+
     $destination = Join-Path $env:RUNNER_TEMP 'weasel-toast-moved'
     Invoke-Setup $Installer ('/S /D=' + $destination)
     $movedDirectory = (Get-ItemProperty $registryPath).WeaselRoot

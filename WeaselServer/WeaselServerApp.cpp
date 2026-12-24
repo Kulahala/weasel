@@ -353,19 +353,17 @@ void WeaselServerApp::SetupMenuHandlers() {
                           std::bind(open, L"https://rime.im/discuss/"));
   m_server.AddMenuHandler(ID_WEASELTRAY_CHECKUPDATE,
                           [this] { return CheckForUpdate(); });
-  m_server.AddMenuHandler(
-      weasel::update_status::kMigrateDictionaryMenuId, [dir] {
-        if (DeferAutomaticUpdate())
-          return false;
-        return execute(dir / L"WeaselDeployer.exe", L"/migrate-rime-ice");
-      });
-  m_server.AddMenuHandler(weasel::update_status::kCheckDictionaryMenuId, [dir] {
-    if (execute(dir / L"WeaselDeployer.exe", L"/check-rime-ice"))
-      return true;
-    weasel::update_status::Publish(weasel::update_status::State::kError,
-                                   weasel::update_status::kDictionaryValue);
-    return false;
-  });
+  const auto manual_dictionary_update = [dir] {
+    if (DeferAutomaticUpdate())
+      return false;
+    ::AllowSetForegroundWindow(ASFW_ANY);
+    return execute(dir / L"WeaselDeployer.exe", L"/migrate-rime-ice");
+  };
+  m_server.AddMenuHandler(weasel::update_status::kCheckDictionaryMenuId,
+                          manual_dictionary_update);
+  // Compatibility for older TSF clients still loaded during an upgrade.
+  m_server.AddMenuHandler(weasel::update_status::kMigrateDictionaryMenuId,
+                          manual_dictionary_update);
   m_server.AddMenuHandler(WeaselTrayIcon::kViewUpdateMenuId, [] {
     return open(weasel::update_toast::sender::kReleasePage);
   });

@@ -36,11 +36,6 @@ static void DecorateLangBarUpdateMenu(HMENU menu, LANGID language) {
     dictionary_text += std::wstring(L" (") + result + L")";
   InsertMenuW(menu, ID_WEASELTRAY_CHECKUPDATE, MF_BYCOMMAND | MF_STRING,
               kCheckDictionaryMenuId, dictionary_text.c_str());
-  InsertMenuW(menu, ID_WEASELTRAY_CHECKUPDATE, MF_BYCOMMAND | MF_STRING,
-              kMigrateDictionaryMenuId,
-              chinese ? L"\u66f4\u65b0\u5df2\u8bc6\u522b\u7684\u65e7\u516c"
-                        L"\u5171\u8bcd\u5e93"
-                      : L"Update Rime Ice public dictionaries");
   if (state == State::kAvailable) {
     InsertMenuW(menu, ID_WEASELTRAY_CHECKUPDATE, MF_BYCOMMAND | MF_STRING,
                 weasel::manual_update::kDownloadUpdateMenuId,
@@ -416,14 +411,21 @@ void WeaselTSF::_HandleLangBarMenuSelect(UINT wID) {
     case weasel::update_status::kViewUpdateMenuId:
       open(weasel::update_status::kReleasePage);
       break;
-    case weasel::update_status::kMigrateDictionaryMenuId:
-      m_client.TrayCommand(wID);
+    case weasel::update_status::kCheckDictionaryMenuId: {
+      ::AllowSetForegroundWindow(ASFW_ANY);
+      if (!m_client.TrayCommand(wID)) {
+        const bool zh = PRIMARYLANGID(get_language_id()) == LANG_CHINESE;
+        MessageBoxW(
+            _GetFocusedContextWindow(),
+            zh ? L"\u65e0\u6cd5\u542f\u52a8\u8bcd\u5e93\u66f4\u65b0\u3002"
+                 L"\u5982\u679c\u6b63\u5728\u8fd0\u884c\u6e38\u620f\uff0c"
+                 L"\u8bf7\u9000\u51fa\u6e38\u620f\u540e\u91cd\u8bd5\u3002"
+               : L"Could not start dictionary update. Close a running "
+                 L"game, if any, and try again.",
+            L"Rime Ice", MB_OK | MB_ICONWARNING);
+      }
       break;
-    case weasel::update_status::kCheckDictionaryMenuId:
-      if (!m_client.TrayCommand(wID))
-        weasel::update_status::Publish(weasel::update_status::State::kError,
-                                       weasel::update_status::kDictionaryValue);
-      break;
+    }
     case weasel::manual_update::kDownloadUpdateMenuId:
     case ID_WEASELTRAY_CHECKUPDATE: {
       ::AllowSetForegroundWindow(ASFW_ANY);

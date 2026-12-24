@@ -1,5 +1,6 @@
 #include "WeaselPublicDictionaryCore.h"
 #include "WeaselPublicDictionaryGeneration.h"
+#include "WeaselPublicDictionaryManualFlow.h"
 #include "WeaselPublicShadowMigration.h"
 #include <iostream>
 #include <vector>
@@ -20,6 +21,47 @@ int main(int argc, char** argv) {
   try {
     Require(argc == 2 || argc == 3,
             "usage: dict-core-test state [remote-fixture]");
+    const auto flow = [](ManualPlan plan, bool consent, bool migrated,
+                         bool activated, ManualResult expected,
+                         const std::string& expected_calls) {
+      std::string calls;
+      const auto result = ExecuteManualUpdate(
+          plan,
+          [&](ManualPlan actual) {
+            calls += 'C';
+            Require(actual.migrate == plan.migrate &&
+                        actual.download == plan.download,
+                    "wrong confirmation");
+            return consent;
+          },
+          [&] {
+            calls += 'M';
+            return migrated;
+          },
+          [&] {
+            calls += 'A';
+            return activated;
+          });
+      Require(result == expected && calls == expected_calls,
+              "manual dictionary flow order/result mismatch");
+    };
+    flow(PlanManualUpdate(false, false, false), true, true, true,
+         ManualResult::kLatest, "");
+    flow(PlanManualUpdate(false, true, false), true, true, true,
+         ManualResult::kLatest, "");
+    flow(PlanManualUpdate(true, false, false), true, true, true,
+         ManualResult::kUpdated, "CA");
+    flow(PlanManualUpdate(false, true, true), true, true, true,
+         ManualResult::kUpdated, "CMA");
+    flow(PlanManualUpdate(true, true, false), true, true, true,
+         ManualResult::kUpdated, "CMA");
+    flow(PlanManualUpdate(true, true, true), false, true, true,
+         ManualResult::kCancelled, "C");
+    flow(PlanManualUpdate(true, true, true), true, false, true,
+         ManualResult::kFailed, "CM");
+    flow(PlanManualUpdate(true, true, true), true, true, false,
+         ManualResult::kFailed, "CMA");
+    std::cout << "PASS unified manual flow: 8 cases" << std::endl;
     const fs::path state = argv[1];
     Require(fs::create_directory(state), "fresh state required");
     WriteExclusive(state / "active", std::string(40, '1'));
@@ -175,6 +217,77 @@ int main(int argc, char** argv) {
     Require(ResolveGeneration(base, profile, staged_state, "fixture") ==
                 staged_state / remote.commit,
             "candidate not visible after publish");
+    // Exercise the unified entry with the real shadow and generation
+    // transactions, not just callback counters. Use a newer public snapshot and
+    // synthetic data.
+    const auto combined = state / "combined-profile";
+    fs::create_directories(combined / "cn_dicts");
+    WriteExclusive(ShadowTarget(combined, 0), earlier);
+    WriteExclusive(combined / "cn_dicts" / "shouxin.dict.yaml",
+                   "private-sentinel");
+    const auto combined_state = state / "combined-state";
+    fs::create_directory(combined_state);
+    Snapshot newer = remote;
+    newer.commit = std::string(40, 'b');
+    auto newer_body = body;
+    newer_body[2] += "fresh\tfresh\t10\n";
+    newer.blobs[2] = GitBlobId(newer_body[2]);
+    newer.sizes[2] = newer_body[2].size();
+    const auto combined_changes =
+        PlanShadowMigration(base, combined, remote.blobs, trusted);
+    int confirmations = 0;
+    int downloads = 0;
+    const auto migrate_combined = [&] {
+      return ApplyShadowMigration(combined, state / "combined-journal",
+                                  combined_changes, [] { return true; });
+    };
+    const auto activate_combined = [&] {
+      return ActivateDownloadedGeneration(
+          base, combined, combined_state, "fixture", remote.blobs, newer,
+          [&](std::string_view commit, std::string_view name, size_t size) {
+            ++downloads;
+            Require(commit == newer.commit, "unpinned combined download");
+            const auto i =
+                std::find(kNames.begin(), kNames.end(), name) - kNames.begin();
+            Require(i < kNames.size() && size == newer_body[i].size(),
+                    "unexpected table");
+            return newer_body[i];
+          },
+          [](const auto&) { return true; },
+          [](const auto&, const auto&) { return true; });
+    };
+    const auto combined_plan = PlanManualUpdate(true, true, true);
+    Require(
+        ExecuteManualUpdate(
+            combined_plan,
+            [&](ManualPlan) {
+              ++confirmations;
+              return false;
+            },
+            migrate_combined, activate_combined) == ManualResult::kCancelled,
+        "combined cancellation failed");
+    Require(confirmations == 1 && downloads == 0 &&
+                fs::exists(ShadowTarget(combined, 0)) &&
+                !fs::exists(combined_state / "active"),
+            "cancel mutated profile or downloaded");
+    confirmations = 0;
+    Require(ExecuteManualUpdate(
+                combined_plan,
+                [&](ManualPlan) {
+                  ++confirmations;
+                  return true;
+                },
+                migrate_combined, activate_combined) == ManualResult::kUpdated,
+            "combined migration and update failed");
+    Require(confirmations == 1 && downloads == kNames.size() &&
+                !fs::exists(ShadowTarget(combined, 0)) &&
+                ReadBounded(combined / "cn_dicts" / "shouxin.dict.yaml", 100) ==
+                    "private-sentinel" &&
+                ResolveGeneration(base, combined, combined_state, "fixture") ==
+                    combined_state / newer.commit,
+            "combined action failed to preserve and activate data");
+    std::cout << "PASS single-confirmation real transaction and cancellation"
+              << std::endl;
     const auto interrupted = state / "interrupted";
     fs::create_directory(interrupted);
     WriteExclusive(interrupted / "profile-id", ShadowProfileIdentity(shadow));
