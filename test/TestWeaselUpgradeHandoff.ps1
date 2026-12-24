@@ -4,6 +4,7 @@ $lab=Join-Path ([Environment]::GetFolderPath('UserProfile')) ('weasel handoff te
 New-Item -ItemType Directory -Path $lab | Out-Null
 Copy-Item "$PSScriptRoot\upgrade-handoff\*.nsi" -Destination $lab
 Copy-Item -LiteralPath "$PSScriptRoot\..\presets\installer\Verify-UpgradeHandoff.ps1" -Destination $lab
+Copy-Item -LiteralPath "$PSScriptRoot\..\presets\installer\SelectDeploymentCommand.nsh" -Destination $lab
 function Compile([string]$Name) {
   & $MakeNsis /V2 $Name
   if ($LASTEXITCODE) { throw "NSIS compile failed: $Name" }
@@ -21,6 +22,21 @@ function Assert-Replaced([string]$Folder) {
 }
 Push-Location $lab
 try {
+  Compile deployment-mode.nsi
+  foreach ($mode in @(
+      @{name='fresh-interactive'; args='/FRESH'; expected='/install'},
+      @{name='upgrade-interactive'; args='/UPGRADE'; expected='/deploy'},
+      @{name='fresh-silent'; args='/S /FRESH'; expected='/deploy'},
+      @{name='upgrade-silent'; args='/S /UPGRADE'; expected='/deploy'})) {
+    $dir = New-Item -ItemType Directory $mode.name
+    Copy-Item -LiteralPath "$lab\deployment-mode.exe" -Destination $dir.FullName
+    $p = Start-Fixture "$($dir.FullName)\deployment-mode.exe" $mode.args
+    if (!$p.WaitForExit(15000) -or $p.ExitCode -ne 0 -or
+        (Get-Content -LiteralPath "$($dir.FullName)\deployment.txt" -Raw) -ne $mode.expected) {
+      throw "Wrong deployment command: $($mode.name)"
+    }
+    "PASS deployment mode: $($mode.name) -> $($mode.expected)"
+  }
   Compile child.nsi
   Compile legacy.nsi
   foreach($case in 'unlocked','old','unrelated','async'){

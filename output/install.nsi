@@ -4,6 +4,9 @@
 !include MUI2.nsh
 !include x64.nsh
 !include winVer.nsh
+!include "..\presets\installer\SelectDeploymentCommand.nsh"
+
+Var IsUpgrade
 
 Unicode true
 
@@ -113,6 +116,7 @@ LangString UPGRADELOCKED ${LANG_ENGLISH} "Weasel Deployer is still in use. Close
 ;--------------------------------
 
 Function .onInit
+  StrCpy $IsUpgrade "0"
   ; if not version >= 8.1, quit and MessageBox(if not silent)
   ${IfNot} ${AtLeastWin8.1}
     IfSilent toquit
@@ -147,7 +151,7 @@ skip:
   "UninstallString"
   StrCmp $R0 "" done
 
-  StrCpy $0 "Upgrade"
+  StrCpy $IsUpgrade "1"
   IfSilent uninst 0
   MessageBox MB_OKCANCEL|MB_ICONINFORMATION "$(CONFIRMATION)" IDOK uninst
   Abort
@@ -228,7 +232,7 @@ Section "Weasel"
   StrCpy $INSTDIR "${WEASEL_ROOT}"
 
   ; Do not launch the old server again after removing its dependencies.
-  ${If} $0 != "Upgrade"
+  ${If} $IsUpgrade != "1"
     IfFileExists "$INSTDIR\WeaselServer.exe" 0 +2
     ExecWait '"$INSTDIR\WeaselServer.exe" /quit'
   ${EndIf}
@@ -397,14 +401,10 @@ program_files:
   WriteRegDWORD HKLM "${REG_UNINST_KEY}" "NoRepair" 1
   WriteUninstaller "$INSTDIR\uninstall.exe"
 
-  ; run as user...
-  IfSilent deploy_silently
-  ExecWait "$INSTDIR\WeaselDeployer.exe /install"
-  GoTo deploy_done
-
-  deploy_silently:
-  ExecWait "$INSTDIR\WeaselDeployer.exe /deploy"
-  deploy_done:
+  ; Interactive first installation may ask for schemes and appearance.
+  ; An upgrade always redeploys the existing profile without opening settings.
+  !insertmacro SelectDeploymentCommand $IsUpgrade $R2
+  ExecWait '"$INSTDIR\WeaselDeployer.exe" $R2'
 
   ; don't redirect on 64 bit system for auto run setting
   ${If} ${IsNativeARM64}
@@ -445,7 +445,7 @@ Section "-Finalize installation"
   ${AndIf} $R4 != "1"
     StrCpy $R4 "0"
     IfSilent write_update_preference
-    StrCmp $0 "Upgrade" write_update_preference
+    StrCmp $IsUpgrade "1" write_update_preference
     StrCpy $R4 "1"
   write_update_preference:
     WriteRegStr HKCU "Software\Rime\Weasel\Updates" "CheckForUpdates" "$R4"
