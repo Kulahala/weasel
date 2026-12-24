@@ -396,7 +396,7 @@ jobs:
         timeout-minutes: 22
         run: |
           $installer = Get-Item .\output\archives\weasel*-installer.exe
-          if ($env:GITHUB_REF -in @('refs/tags/v0.17.10', 'refs/heads/test/upgrade-headless-validation')) {
+          if ($env:GITHUB_REF -in @('refs/tags/v0.17.10', 'refs/heads/test-upgrade-headless-validation')) {
             $previous = Join-Path $env:RUNNER_TEMP 'weasel-0.17.9.0-installer.exe'
             Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/Kulahala/weasel/releases/download/v0.17.9/weasel-0.17.9.0-installer.exe' -OutFile $previous
             if ((Get-FileHash -LiteralPath $previous -Algorithm SHA256).Hash -ne '5ab88b8868258634c06f24dd938b81929240a0dae26fef19bd1c66c1ab5bab55') { throw 'Previous stable installer hash mismatch.' }
