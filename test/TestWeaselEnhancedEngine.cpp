@@ -46,6 +46,27 @@ int main(int argc, char** argv) {
       a->candidate_list_end(&it);
     }
     std::cout << "\n";
+    // A matching candidate is not necessarily a full-input correction:
+    // inspect the remaining composition after selecting each first-page item.
+    std::cout << "FULL\t" << text;
+    RIME_STRUCT(RimeContext, context);
+    if (a->get_context(s, &context)) {
+      for (int i = 0; i < context.menu.num_candidates; ++i) {
+        RIME_STRUCT(RimeCandidatePreview, preview);
+        a->highlight_candidate_on_current_page(s, i);
+        if (a->get_candidate_preview(s, &preview)) {
+          if (!preview.text_after_selection || !*preview.text_after_selection)
+            std::cout << "\t" << context.menu.candidates[i].text;
+          else
+            std::cout << "\t";
+          a->free_candidate_preview(&preview);
+        } else {
+          std::cout << "\t";
+        }
+      }
+      a->free_context(&context);
+    }
+    std::cout << "\n";
     a->process_key(s, 0xff0d, 0);
     RIME_STRUCT(RimeCommit, c);
     const bool ok = a->get_commit(s, &c);

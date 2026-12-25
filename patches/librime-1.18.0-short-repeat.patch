@@ -1,0 +1,99 @@
+--- a/src/rime/algo/long_pinyin_matcher.h
++++ b/src/rime/algo/long_pinyin_matcher.h
+@@ -46,9 +46,11 @@
+     nodes_[n].id=id;
+   }
+   std::vector<Edge> Search(std::string_view raw) const {
+-    if(raw.size()<10 || raw.size()>64 ||
++    if(raw.size()<4 || raw.size()>64 ||
+        std::any_of(raw.begin(),raw.end(),[](char c){return c<'a'||c>'z';})) return {};
+     const int len=int(raw.size());
++    const bool short_repeat = len < 10;
++    if (short_repeat && std::adjacent_find(raw.begin(), raw.end()) == raw.end()) return {};
+     constexpr int unreachable = 99;
+     std::array<int,65> head{},tail{};
+     head.fill(unreachable);
+@@ -79,6 +81,19 @@
+         }
+       };
+       for(int pos=start,n=0,depth=0; depth<=6; ++depth) {
++        if (short_repeat) {
++          if (pos == len) break;
++          // The deleted byte must repeat an immediately adjacent byte.
++          // See both sides because the duplicate may straddle a syllable cut.
++          if ((pos > 0 && raw[pos] == raw[pos-1]) ||
++              (pos + 1 < len && raw[pos] == raw[pos+1])) {
++            follow(n,pos+1,depth,3,true);
++          }
++          if (depth == 6) break;
++          n=Step(n,raw[pos++]);
++          if(!n) break;
++          continue;
++        }
+         if (depth == 6) {
+           if (pos < len) follow(n,pos+1,depth,3,true);
+           break;
+@@ -115,7 +130,7 @@
+         return edge.start > pivot || edge.end <= pivot;
+       }),out.end());
+     }
+-    const size_t max_edges=legal?3:24;
++    const size_t max_edges=(legal||short_repeat)?3:24;
+     if(out.size()>max_edges) out.resize(max_edges);
+     return out;
+   }
+--- a/src/rime/algo/syllabifier.h
++++ b/src/rime/algo/syllabifier.h
+@@ -41,6 +41,7 @@
+ struct SyllableGraph {
+   size_t input_length = 0;
+   size_t interpreted_length = 0;
++  bool has_short_repeat = false;
+   VertexMap vertices;
+   EdgeMap edges;
+   SpellingIndices indices;
+--- a/src/rime/algo/syllabifier.cc
++++ b/src/rime/algo/syllabifier.cc
+@@ -171,6 +171,7 @@
+               props.is_correction = true;
+               props.credibility = kCorrectionCredibility - (lc->second - 1) * 0.25;
+               props.experimental_legal_recovery = lc->second >= 6;
++              if (input.length() < 10) graph->has_short_repeat = true;
+             } else if (corrector_ && exact_match_syllables.find(m.value) ==
+                                   exact_match_syllables.end()) {
+               props.is_correction = true;
+--- a/src/rime/gear/script_translator.cc
++++ b/src/rime/gear/script_translator.cc
+@@ -101,6 +101,19 @@
+   bool IsCorrection(const Code& code, size_t code_length) const;
+ 
+   const SyllableGraph& syllable_graph() const { return syllable_graph_; }
++  bool IsNormalizedShortRepeat(Dictionary* dict, const Code& code) const {
++    if (!syllable_graph_.has_short_repeat) return false;
++    vector<string> syllables;
++    if (!dict->Decode(code, &syllables)) return false;
++    const string spelling = boost::algorithm::join(syllables, "");
++    if (spelling.size() + 1 != input_.size()) return false;
++    size_t i = 0;
++    while (i < spelling.size() && input_[i] == spelling[i]) ++i;
++    const bool is_repeat =
++        (i > 0 && input_[i] == input_[i - 1]) ||
++        (i + 1 < input_.size() && input_[i] == input_[i + 1]);
++    return is_repeat && input_.substr(i + 1) == spelling.substr(i);
++  }
+ 
+  protected:
+   ScriptTranslator* translator_;
+@@ -538,7 +551,11 @@
+   auto is_correction_match = [&](auto& iter_pair, size_t len) {
+     if (iter_pair.first != len || iter_pair.second.exhausted())
+       return false;
+-    return syllabifier_->IsCorrection(iter_pair.second.Peek()->code, len);
++    const auto& code = iter_pair.second.Peek()->code;
++    // A whole exact dictionary entry spelling the unique one-byte contraction
++    // should not be demoted below a poem assembled from fuzzy fragments.
++    return syllabifier_->IsCorrection(code, len) &&
++           !syllabifier_->IsNormalizedShortRepeat(dict, code);
+   };
+ 
+   bool has_reliable_phrase =
