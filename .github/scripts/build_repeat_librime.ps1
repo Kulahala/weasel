@@ -43,7 +43,7 @@ if (-not $ReuseArtifacts) {
   git -C $source apply --check $patch
   git -C $source apply $patch
   if ($Enhanced) {
-    foreach ($name in @('librime-1.18.0-long-pinyin.patch', 'long-pinyin-v2-with-retention.patch')) {
+    foreach ($name in @('librime-1.18.0-long-pinyin.patch', 'long-pinyin-v2-with-retention.patch', 'librime-1.18.0-short-repeat.patch')) {
       $enginePatch = Join-Path $repo "patches\$name"
       git -C $source apply --check $enginePatch
       git -C $source apply $enginePatch
