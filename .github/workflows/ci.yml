@@ -407,10 +407,10 @@ jobs:
         timeout-minutes: 22
         run: |
           $installer = Get-Item .\output\archives\weasel*-installer.exe
-          if ($env:GITHUB_REF -in @('refs/tags/v0.17.13', 'refs/heads/test-short-repeat-v01713')) {
-            $previous = Join-Path $env:RUNNER_TEMP 'weasel-0.17.11.0-installer.exe'
-            Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/Kulahala/weasel/releases/download/v0.17.11/weasel-0.17.11.0-installer.exe' -OutFile $previous
-            if ((Get-FileHash -LiteralPath $previous -Algorithm SHA256).Hash -ne '3d8b8a2891dc91e2ec90e4fc24c684057a715fdacd6d0174606a71288f0a8ef5') { throw 'Previous stable installer hash mismatch.' }
+          if ($env:GITHUB_REF -in @('refs/tags/v0.17.14', 'refs/heads/test-short-repeat-v01714')) {
+            $previous = Join-Path $env:RUNNER_TEMP 'weasel-0.17.13.0-installer.exe'
+            Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/Kulahala/weasel/releases/download/v0.17.13/weasel-0.17.13.0-installer.exe' -OutFile $previous
+            if ((Get-FileHash -LiteralPath $previous -Algorithm SHA256).Hash -ne 'e0560f3bf446dfb169eefce8cf9fbdfb2ea2ab6ca295b4b326bca4ad96aa170b') { throw 'Previous stable installer hash mismatch.' }
             .\test\TestWeaselUpgrade.ps1 -Installer $installer.FullName -PreviousInstaller $previous
           } else {
             .\test\TestWeaselUpgrade.ps1 -Installer $installer.FullName
