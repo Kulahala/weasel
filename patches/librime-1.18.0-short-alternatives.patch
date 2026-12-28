@@ -1,0 +1,319 @@
+--- a/src/rime/algo/long_pinyin_matcher.h
++++ b/src/rime/algo/long_pinyin_matcher.h
+@@ -9,6 +9,7 @@
+ namespace pinyin_trial {
+ struct Edge {
+   int start, end, id, cost;
++  bool alternative = false;
+   // end is a raw offset, never the length of the recovered spelling.
+   bool operator<(const Edge& b) const {
+     return std::tie(cost,start,end,id)<std::tie(b.cost,b.start,b.end,b.id);
+@@ -161,9 +162,23 @@
+         return edge.start > pivot || edge.end <= pivot;
+       }),out.end());
+     }
+-    const size_t max_edges =
+-        short_fallback ? 8 : ((legal || short_repeat) ? 3 : 24);
+-    if(out.size()>max_edges) out.resize(max_edges);
++    const size_t max_edges = (legal || short_repeat) ? 3 : 24;
++    if (out.size() > max_edges) out.resize(max_edges);
++    // The first eight edits retain their own ranking. Other insertions can
++    // lose on syllable id alone (ie -> xie). Keep them in a separate lookup
++    // and only on existing spans, so they cannot add a new segmentation.
++    constexpr size_t kPrimaryEdges = 8;
++    if (short_fallback && out.size() > kPrimaryEdges) {
++      auto first = out.begin() + kPrimaryEdges;
++      auto discard = [&](const Edge& e) {
++        return e.cost != 3 || std::none_of(out.begin(), first, [&](const Edge& p) {
++          return p.start == e.start && p.end == e.end;
++        });
++      };
++      out.erase(std::remove_if(first, out.end(), discard), out.end());
++      for (size_t i = kPrimaryEdges; i < out.size(); ++i)
++        out[i].alternative = true;
++    }
+     return out;
+   }
+ };
+--- a/src/rime/algo/syllabifier.cc
++++ b/src/rime/algo/syllabifier.cc
+@@ -41,11 +41,12 @@
+       result.Add(pinyin_trial::kSyllables[i], static_cast<int>(i));
+     return result;
+   }();
++  const bool short_fallback = short_alternatives_ != nullptr;
+   const auto long_corrections =
+-      (enable_long_correction_ || short_fallback_) && !canonicalizer_
+-          ? matcher.Search(input, short_fallback_)
++      (enable_long_correction_ || short_fallback) && !canonicalizer_
++          ? matcher.Search(input, short_fallback)
+           : std::vector<pinyin_trial::Edge>{};
+-  if (short_fallback_ && long_corrections.empty())
++  if (short_fallback && long_corrections.empty())
+     return 0;
+ 
+   size_t farthest = 0;
+@@ -120,7 +121,7 @@
+     }
+ 
+     // Keep added edges separate from native ID-only bookkeeping.
+-    map<pair<int, size_t>, int> long_cost;
++    map<pair<int, size_t>, const pinyin_trial::Edge*> long_edits;
+     for (const auto& edge : long_corrections) {
+       if (static_cast<size_t>(edge.start) != begin_pos)
+         continue;
+@@ -133,7 +134,7 @@
+           }))
+         continue;
+       matches.push_back({id, len});
+-      long_cost.emplace(std::make_pair(id, len), edge.cost);
++      long_edits.emplace(std::make_pair(id, len), &edge);
+     }
+ 
+     size_t leading_gap = begin_pos - current_pos;
+@@ -158,8 +159,8 @@
+         while (!accessor.exhausted()) {
+           SyllableId syllable_id = accessor.syllable_id();
+           EdgeProperties props(accessor.properties());
+-          const auto lc = long_cost.find(std::make_pair(m.value, m.length));
+-          if ((short_fallback_ || lc != long_cost.end()) &&
++          const auto edit = long_edits.find(std::make_pair(m.value, m.length));
++          if ((short_fallback || edit != long_edits.end()) &&
+               (props.type != kNormalSpelling || props.is_correction)) {
+             accessor.Next();
+             continue;
+@@ -171,11 +172,13 @@
+             props.end_pos = end_pos;
+             // add a syllable with properties to the edge's
+             // spelling-to-syllable map
+-            if (lc != long_cost.end()) {
++            if (edit != long_edits.end()) {
++              const auto& edge = *edit->second;
+               props.is_correction = true;
+-              props.credibility = kCorrectionCredibility - (lc->second - 1) * 0.25;
+-              props.experimental_legal_recovery = lc->second >= 6;
+-              if (!short_fallback_ && input.length() < 10)
++              props.credibility = kCorrectionCredibility - (edge.cost - 1) * 0.25;
++              props.experimental_legal_recovery = edge.cost >= 6;
++              props.short_alternative = edge.alternative;
++              if (!short_fallback && input.length() < 10)
+                 graph->has_short_repeat = true;
+             } else if (corrector_ && exact_match_syllables.find(m.value) ==
+                                   exact_match_syllables.end()) {
+@@ -188,7 +191,7 @@
+             } else {
+               if (!long_corrections.empty() && it->second.is_correction && !props.is_correction) {
+                 it->second = props;
+-              } else if (lc == long_cost.end()) {
++              } else if (edit == long_edits.end()) {
+                 it->second.type = (std::min)(it->second.type, props.type);
+               }
+             }
+@@ -316,7 +319,9 @@
+   DLOG(INFO) << "input length: " << graph->input_length;
+   DLOG(INFO) << "syllabified length: " << graph->interpreted_length;
+ 
+-  Transpose(graph);
++  const bool has_alternatives =
++      !long_corrections.empty() && long_corrections.back().alternative;
++  Transpose(graph, has_alternatives ? short_alternatives_ : nullptr);
+ 
+   return farthest;
+ }
+@@ -355,13 +360,18 @@
+   }
+ }
+ 
+-void Syllabifier::Transpose(SyllableGraph* graph) {
++void Syllabifier::Transpose(SyllableGraph* graph, SpellingIndices* alternatives) {
+   for (const auto& start : graph->edges) {
+     auto& index(graph->indices[start.first]);
+     for (const auto& end : boost::adaptors::reverse(start.second)) {
+       for (const auto& spelling : end.second) {
+         SyllableId syll_id = spelling.first;
+-        index[syll_id].push_back(&spelling.second);
++        // Share normal edges. A correction must belong to exactly one index.
++        const auto& props = spelling.second;
++        if (!props.short_alternative)
++          index[syll_id].push_back(&props);
++        if (alternatives && (!props.is_correction || props.short_alternative))
++          (*alternatives)[start.first][syll_id].push_back(&props);
+       }
+     }
+   }
+--- a/src/rime/algo/syllabifier.h
++++ b/src/rime/algo/syllabifier.h
+@@ -27,6 +27,7 @@
+   // 切分歧義編碼段的起始位置
+   set<size_t> ambiguous_source_positions;
+   bool experimental_legal_recovery = false;
++  bool short_alternative = false;
+ };
+ 
+ using SpellingMap = map<SyllableId, EdgeProperties>;
+@@ -64,11 +65,13 @@
+                                   SyllableGraph* graph);
+   RIME_DLL void EnableCorrection(Corrector* corrector);
+   void EnableLongCorrection(bool enabled) { enable_long_correction_ = enabled; }
+-  void EnableShortFallback() { short_fallback_ = true; }
++  void EnableShortFallback(SpellingIndices& alternatives) {
++    short_alternatives_ = &alternatives;
++  }
+ 
+  protected:
+   void CheckOverlappedSpellings(SyllableGraph* graph, size_t start, size_t end);
+-  void Transpose(SyllableGraph* graph);
++  void Transpose(SyllableGraph* graph, SpellingIndices* alternatives);
+ 
+   string delimiters_;
+   bool enable_completion_ = false;
+@@ -76,7 +79,8 @@
+   Projection* canonicalizer_ = nullptr;
+   Corrector* corrector_ = nullptr;
+   bool enable_long_correction_ = false;
+-  bool short_fallback_ = false;
++  // Both lookup indices borrow their edges from the same owning graph.
++  SpellingIndices* short_alternatives_ = nullptr;
+ };
+ 
+ }  // namespace rime
+--- a/src/rime/gear/script_translator.cc
++++ b/src/rime/gear/script_translator.cc
+@@ -98,7 +98,8 @@
+ 
+   virtual Spans Syllabify(const Phrase* phrase);
+   size_t BuildSyllableGraph(Prism& prism);
+-  an<DictEntryCollector> LookupShortFallback(Dictionary* dict);
++  an<DictEntryCollector> LookupShortFallback(Dictionary* dict,
++                                             an<DictEntry>* alternative);
+   string GetPreeditString(const Phrase& cand) const;
+   string GetOriginalSpelling(const Phrase& cand) const;
+   bool IsCorrection(const Code& code, size_t code_length) const;
+@@ -148,6 +149,7 @@
+     set_exhausted(true);
+   }
+   bool Evaluate(Dictionary* dict, UserDictionary* user_dict);
++  an<Translation> TakeShortPrefix();
+   virtual bool Next();
+   virtual an<Candidate> Peek();
+ 
+@@ -176,6 +178,7 @@
+   an<UserDictEntryCollector> user_phrase_;
+   deque<an<Sentence>> sentences_;
+ 
++  an<DictEntry> short_alternative_;
+   an<Phrase> candidate_ = nullptr;
+   size_t candidate_index_ = 0;
+   enum CandidateSource {
+@@ -277,7 +280,10 @@
+                      dict_.get(), enable_user_dict ? user_dict_.get() : NULL)) {
+     return nullptr;
+   }
+-  auto deduped = New<DistinctTranslation>(result);
++  an<Translation> ranked = result;
++  if (auto prefix = result->TakeShortPrefix())
++    ranked = prefix + result;
++  auto deduped = New<DistinctTranslation>(ranked);
+   if (contextual_suggestions_) {
+     return poet_->ContextualWeighted(deduped, input, segment.start, this);
+   }
+@@ -551,26 +557,41 @@
+ 
+ // Only an exact, full dictionary word may replace an incomplete match or
+ // a generated sentence. Failed edits never leak into the original graph.
+-an<DictEntryCollector> ScriptSyllabifier::LookupShortFallback(Dictionary* dict) {
++an<DictEntryCollector> ScriptSyllabifier::LookupShortFallback(
++    Dictionary* dict, an<DictEntry>* alternative) {
+   if (start_ || syllable_graph_.has_short_repeat ||
+       !translator_->AllowShortFallback(input_))
+     return nullptr;
+ 
++  SyllableGraph graph, extra;
+   Syllabifier fallback;
+-  fallback.EnableShortFallback();
+-  SyllableGraph graph;
++  fallback.EnableShortFallback(extra.indices);
+   const size_t consumed =
+       fallback.BuildSyllableGraph(input_, *dict->prism(), &graph);
+   if (consumed != input_.size())
+     return nullptr;
+-  auto words = dict->Lookup(graph, 0, &translator_->blacklist());
+-  if (!words || !has_exact_match_phrase(words, words->rbegin(), input_.size()))
++  auto lookup = [&](const SyllableGraph& index,
++                    bool insertion_only) -> an<DictEntryCollector> {
++    auto words = dict->Lookup(index, 0, &translator_->blacklist());
++    if (!words || !has_exact_match_phrase(words, words->rbegin(), consumed))
++      return nullptr;
++    vector<string> syllables;
++    if (!dict->Decode(words->rbegin()->second.Peek()->code, &syllables))
++      return nullptr;
++    const string spelling = boost::algorithm::join(syllables, "");
++    if ((insertion_only && spelling.size() != input_.size() + 1) ||
++        !pinyin_trial::Matcher::IsShortEdit(input_, spelling))
++      return nullptr;
++    return words;
++  };
++  auto words = lookup(graph, false);
++  if (!words)
+     return nullptr;
+-  vector<string> syllables;
+-  if (!dict->Decode(words->rbegin()->second.Peek()->code, &syllables) ||
+-      !pinyin_trial::Matcher::IsShortEdit(
+-          input_, boost::algorithm::join(syllables, "")))
+-    return nullptr;
++  if (!extra.indices.empty()) {
++    extra.input_length = extra.interpreted_length = consumed;
++    if (auto other = lookup(extra, true))
++      *alternative = other->rbegin()->second.Peek();
++  }
+   syllable_graph_ = std::move(graph);
+   return words;
+ }
+@@ -618,7 +639,8 @@
+ 
+   if (start_ + consumed != end_of_input_ ||
+       (!has_reliable_phrase && !has_reliable_user_phrase)) {
+-    if (auto words = syllabifier_->LookupShortFallback(dict)) {
++    if (auto words =
++            syllabifier_->LookupShortFallback(dict, &short_alternative_)) {
+       phrase_ = std::move(words);
+       phrase_iter_ = phrase_->rbegin();
+       if (user_dict) {
+@@ -652,6 +674,37 @@
+   }
+ 
+   return !CheckEmpty();
++}
++
++// Keep the first choice and user phrases. Compare one extra full word
++// against the remaining system entries. The original correction stream
++// retains its own limit so a displaced fifth item is still on page two.
++an<Translation> ScriptTranslation::TakeShortPrefix() {
++  if (!short_alternative_)
++    return nullptr;
++  auto prefix = New<FifoTranslation>();
++  while (!exhausted()) {
++    auto current = Peek();
++    if (!current || current->text() == short_alternative_->text)
++      return prefix;
++    if (prefix->size() && candidate_source_ == kSysPhrase &&
++        (current->end() < end_of_input_ ||
++         candidate_->weight() < short_alternative_->weight))
++      break;
++    prefix->Append(current);
++    Next();
++    if (prefix->size() > max_corrections_)
++      return prefix;
++  }
++  auto word = New<Phrase>(translator_->language(), "phrase", start_,
++                          end_of_input_, short_alternative_);
++  word->set_quality(std::exp(word->weight()) + translator_->initial_quality() +
++                    short_alternative_->quality_len / (end_of_input_ - start_));
++  word->set_preedit(syllabifier_->GetPreeditString(*word));
++  word->set_comment(syllabifier_->GetOriginalSpelling(*word));
++  word->set_syllabifier(syllabifier_);
++  prefix->Append(word);
++  return prefix;
+ }
+ 
+ bool ScriptTranslation::Next() {

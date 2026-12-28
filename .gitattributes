@@ -4,4 +4,7 @@ third_party/ime-ort-model/NOTICE -text
 # Keep nested unified patches byte-stable; context blanks start with a space.
 patches/librime-1.18.0-long-pinyin.patch -text whitespace=-blank-at-eol
 patches/long-pinyin-v2-with-retention.patch -text whitespace=-blank-at-eol
+patches/librime-1.18.0-short-fallback.patch -text whitespace=-blank-at-eol
+patches/librime-1.18.0-short-alternatives.patch -text whitespace=-blank-at-eol
+patches/librime-1.18.0-paired-correction.patch -text whitespace=-blank-at-eol
 presets/emoji-update/assets/opencc/others.txt -text whitespace=-blank-at-eol

@@ -51,6 +51,23 @@ bool HasCandidate(RimeApi* api,
   return false;
 }
 
+void CheckSingleLetterCandidates(RimeApi* api, RimeSessionId session) {
+  RimeConfig config = {};
+  Require(api->schema_open("rime_ice", &config), "Cannot read packaged schema");
+  const char* first = api->config_get_cstring(&config, "engine/filters/@0");
+  const bool early =
+      first && std::string(first) == "lua_filter@*single_char_han_first";
+  api->config_close(&config);
+  Require(early, "Discard excess completions before running other filters");
+
+  // The mixed-script table can arrive after hundreds of English completions.
+  const auto words = Compose(api, session, "a", 6);
+  auto mixed = std::find(words.begin(), words.end(), u8"阿Q");
+  auto english = std::find(words.begin(), words.end(), "am");
+  Require(mixed < english && english != words.end(),
+          "Late mixed-script entries must still precede English completions");
+}
+
 void CheckBundledSymbols(RimeApi* api, RimeSessionId session) {
   const auto left = Compose(api, session, "zuo", 2);
   Require(!left.empty() && left.front() == u8"做",
@@ -102,6 +119,7 @@ int main(int argc, char** argv) {
   const auto greeting = Compose(api, session, "nihao");
   Require(!greeting.empty() && greeting.front() == u8"你好",
           "Clean dictionary must return the basic greeting");
+  CheckSingleLetterCandidates(api, session);
   if (mode == "override") {
     Require(HasCandidate(api, session, "zuo", u8"◇"),
             "Local dictionary must override the shared symbol dictionary");
@@ -119,6 +137,17 @@ int main(int argc, char** argv) {
   auto english = Compose(api, session, "javascript");
   Require(!english.empty() && english.front() == "JavaScript",
           "English candidate order changed");
+
+  const auto short_typo = Compose(api, session, "nhiao");
+  Require(short_typo.size() > 1 && short_typo.front() == u8"女孩哦" &&
+              short_typo[1] == u8"你好",
+          "Expected a short word after the original first choice");
+  RIME_STRUCT(RimeCommit, short_commit);
+  Require(api->process_key(session, '2', 0) &&
+              api->get_commit(session, &short_commit) &&
+              std::string(short_commit.text) == u8"你好",
+          "Selecting the second short candidate must commit the whole word");
+  api->free_commit(&short_commit);
 
   auto typo = Compose(api, session, "nhiaoshijie");
   auto match = std::find(typo.begin(), typo.end(), u8"你好世界");

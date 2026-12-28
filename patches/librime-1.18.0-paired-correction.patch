@@ -1,0 +1,484 @@
+--- a/src/rime/algo/long_pinyin_matcher.h
++++ b/src/rime/algo/long_pinyin_matcher.h
+@@ -2,8 +2,10 @@
+ #include <algorithm>
+ #include <array>
+ #include <cstdint>
++#include <string>
+ #include <string_view>
+ #include <tuple>
++#include <utility>
+ #include <vector>
+ 
+ namespace pinyin_trial {
+@@ -19,6 +21,8 @@
+   }
+ };
+ class Matcher {
++  static constexpr int unreachable = 99;
++  static constexpr int kMaxPairLength = 32;
+   struct Node { std::array<int,26> next{}; int id=-1; };
+   std::vector<Node> nodes_{1};
+   int Step(int n,char c) const { return nodes_[n].next[c-'a']; }
+@@ -60,24 +64,30 @@
+             raw.substr(i + 2) == word.substr(i + 2));
+   }
+ 
+-  std::vector<Edge> Search(std::string_view raw, bool short_fallback) const {
++  static bool PairLength(size_t length) {
++    return length >= 12 && length <= kMaxPairLength;
++  }
++
++  // A non-null flag opts into the two-error fallback and reports its use.
++  std::vector<Edge> Search(std::string_view raw, bool short_fallback,
++                           bool* paired = nullptr) const {
++    if (paired) *paired = false;
+     if(raw.size()<4 || raw.size()>64 ||
+        std::any_of(raw.begin(),raw.end(),[](char c){return c<'a'||c>'z';})) return {};
+     const int len=int(raw.size());
+     const bool short_repeat = len < 10 && !short_fallback;
+     if (short_repeat && std::adjacent_find(raw.begin(), raw.end()) == raw.end()) return {};
+-    constexpr int unreachable = 99;
+     std::array<int,65> head{},tail{};
+     head.fill(unreachable);
+     tail.fill(unreachable);
+     head[0]=tail[len]=0;
+-    auto ends=[&](int start,auto fn){
++    auto ends = [&](std::string_view code, int start, auto fn) {
+       for(int p=start,n=0;p<len&&p<start+6;++p) {
+         // Treat Rime Ice's alternate u/v spelling as a legal syllable boundary.
+         // Unlike arbitrary "derive" rules, jv, qv, xv and yv are not typos.
+-        char c = raw[p];
++        char c = code[p];
+         if (short_fallback && p == start + 1 && c == 'v' &&
+-            std::string_view("jqxy").find(raw[start]) != std::string_view::npos)
++            std::string_view("jqxy").find(code[start]) != std::string_view::npos)
+           c = 'u';
+         n = Step(n, c);
+         if (!n) break;
+@@ -85,21 +95,21 @@
+       }
+     };
+     for(int p=0;p<len;++p) if(head[p]<unreachable)
+-      ends(p,[&](int end){head[end]=(std::min)(head[end],head[p]+1);});
++      ends(raw, p,[&](int end){head[end]=(std::min)(head[end],head[p]+1);});
+     const bool legal = head[len] < unreachable;
+     if(legal && len<16) return {};
+     for(int p=len-1;p>=0;--p)
+-      ends(p,[&](int end){tail[p]=(std::min)(tail[p],tail[end]+1);});
++      ends(raw, p,[&](int end){tail[p]=(std::min)(tail[p],tail[end]+1);});
+     std::vector<Edge> out;
+-    for(int start=0;start<len;++start) if(head[start]<unreachable) {
++    auto visit = [&](int start, auto emit) {
+       auto follow=[&](int n,int pos,int depth,int cost,bool drop=false) {
+         if(n<0) return;
+         for(;;) {
+           // Require at least one other complete syllable of two or more letters.
+-          if(nodes_[n].id>=0 && pos-start>=2 && tail[pos]<unreachable &&
++          if(nodes_[n].id>=0 && pos-start>=2 &&
+               (!short_fallback || len - (pos - start) > head[start] + tail[pos]) &&
+               (!legal || (drop && depth>=4 && head[start]+1+tail[pos]<head[len])))
+-            out.push_back({start,pos,nodes_[n].id,legal?6:cost});
++            emit(Edge{start, pos, nodes_[n].id, legal ? 6 : cost}, depth);
+           if(pos==len||depth==6) break;
+           n=Step(n,raw[pos++]); ++depth; if(!n) break;
+         }
+@@ -138,6 +148,18 @@
+         }
+         n=Step(n,raw[pos++]); if(!n) break;
+       }
++    };
++    for (int start = 0; start < len; ++start) {
++      if (head[start] == unreachable) continue;
++      visit(start, [&](const Edge& e, int) {
++        if (tail[e.end] != unreachable) out.push_back(e);
++      });
++    }
++    if (paired && !short_fallback && out.empty() && !legal &&
++        PairLength(raw.size())) {
++      out = PairedEdits(raw, head, tail, ends, visit);
++      *paired = !out.empty();
++      return out;
+     }
+     std::sort(out.begin(),out.end(),[](const Edge& a,const Edge& b) {
+       return std::tie(a.start,a.end,a.id,a.cost)<std::tie(b.start,b.end,b.id,b.cost);
+@@ -179,6 +201,114 @@
+       for (size_t i = kPrimaryEdges; i < out.size(); ++i)
+         out[i].alternative = true;
+     }
++    return out;
++  }
++
++ private:
++  // Both edits have to repair an independently broken part of this composition.
++  // Keep one pair of raw spans so no path can consume a third correction.
++  template <class Ends, class Visit>
++  static std::vector<Edge> PairedEdits(std::string_view raw,
++                                       const std::array<int, 65>& head,
++                                       const std::array<int, 65>& tail,
++                                       Ends ends,
++                                       Visit visit) {
++    const int len = static_cast<int>(raw.size());
++    int left = len - 1, right = 1;
++    while (head[left] == unreachable) --left;
++    while (tail[right] == unreachable) ++right;
++    // One syllable consumes at most six letters plus an accidental key.
++    if (right - left <= 7) return {};
++    for (int i = 1; i < len; ++i)
++      if (raw[i] == 'v' && std::string_view("jqxy").find(raw[i - 1]) != raw.npos)
++        return {};
++
++    auto complete = [&](std::string_view code, bool abbreviate) {
++      std::array<bool, kMaxPairLength + 1> ok{};
++      ok[0] = true;
++      for (int i = 0; i < len; ++i) {
++        if (!ok[i]) continue;
++        if (abbreviate && std::string_view("bpmfdtnlgkhjqxzcsryw").find(
++                                code[i]) != code.npos)
++          ok[i + 1] = true;
++        ends(code, i, [&](int j) { ok[j] = true; });
++      }
++      return ok[len];
++    };
++    if (complete(raw, true)) return {};
++    // Leave a single transposition across two syllables to the Lua filter.
++    if (right - left <= 12) {
++      std::string swapped(raw);
++      for (int cut = right - 6; cut <= left + 6; ++cut) {
++        std::swap(swapped[cut - 1], swapped[cut]);
++        if (complete(swapped, false)) return {};
++        std::swap(swapped[cut - 1], swapped[cut]);
++      }
++    }
++
++    std::vector<Edge> first, second;
++    for (int i = (std::max)(0, left - 6); i <= left; ++i) {
++      if (head[i] == unreachable) continue;
++      visit(i, [&](const Edge& e, int depth) {
++        if (depth >= 2 && e.end > left && e.end + 2 < right)
++          first.push_back(e);
++      });
++    }
++    if (first.empty()) return {};
++    for (int i = right - 7; i < right; ++i) {
++      visit(i, [&](const Edge& e, int depth) {
++        if (depth >= 2 && e.end >= right && tail[e.end] != unreachable)
++          second.push_back(e);
++      });
++    }
++    if (second.empty()) return {};
++
++    // Require eight unchanged letters and at least one intact multi-letter
++    // syllable between edits. Prefer fewer syllables, then cheaper edits.
++    std::pair<int, int> best{unreachable, 0};
++    Edge a{}, b{};
++    for (int i = left + 1; i <= left + 7 && i + 2 < right; ++i) {
++      std::array<int, kMaxPairLength + 1> bridge;
++      bridge.fill(unreachable);
++      bridge[i] = 0;
++      for (int j = i; j < right; ++j) {
++        if (bridge[j] == unreachable) continue;
++        ends(raw, j, [&](int k) {
++          if (k - j >= 2)
++            bridge[k] = (std::min)(bridge[k], bridge[j] + 1);
++        });
++      }
++      for (const auto& l : first) {
++        if (l.end != i) continue;
++        for (const auto& r : second) {
++          const int gap = bridge[r.start];
++          if (gap == unreachable || gap == 0 ||
++              l.start + r.start - l.end + len - r.end < 8)
++            continue;
++          auto score = std::make_pair(head[l.start] + gap + tail[r.end],
++                                      l.cost + r.cost);
++          if (score < best) {
++            best = score;
++            a = l;
++            b = r;
++          }
++        }
++      }
++    }
++    if (best.first == unreachable) return {};
++    std::vector<Edge> out;
++    auto append = [&](std::vector<Edge>& choices, const Edge& span) {
++      const size_t limit = out.size() + 12;  // Share the 24-edge budget.
++      std::sort(choices.begin(), choices.end());
++      for (const auto& e : choices) {
++        if (e.start == span.start && e.end == span.end &&
++            (out.empty() || !(out.back() == e)))
++          out.push_back(e);
++        if (out.size() >= limit) break;
++      }
++    };
++    append(first, a);
++    append(second, b);
+     return out;
+   }
+ };
+--- a/src/rime/algo/syllabifier.cc
++++ b/src/rime/algo/syllabifier.cc
+@@ -44,7 +44,8 @@
+   const bool short_fallback = short_alternatives_ != nullptr;
+   const auto long_corrections =
+       (enable_long_correction_ || short_fallback) && !canonicalizer_
+-          ? matcher.Search(input, short_fallback)
++          ? matcher.Search(input, short_fallback,
++                           allow_pair_ ? &graph->has_paired_correction : nullptr)
+           : std::vector<pinyin_trial::Edge>{};
+   if (short_fallback && long_corrections.empty())
+     return 0;
+--- a/src/rime/algo/syllabifier.h
++++ b/src/rime/algo/syllabifier.h
+@@ -43,6 +43,7 @@
+   size_t input_length = 0;
+   size_t interpreted_length = 0;
+   bool has_short_repeat = false;
++  bool has_paired_correction = false;
+   VertexMap vertices;
+   EdgeMap edges;
+   SpellingIndices indices;
+@@ -64,7 +65,10 @@
+                                   Prism& prism,
+                                   SyllableGraph* graph);
+   RIME_DLL void EnableCorrection(Corrector* corrector);
+-  void EnableLongCorrection(bool enabled) { enable_long_correction_ = enabled; }
++  void EnableLongCorrection(bool enabled, bool paired = false) {
++    enable_long_correction_ = enabled;
++    allow_pair_ = enabled && paired;
++  }
+   void EnableShortFallback(SpellingIndices& alternatives) {
+     short_alternatives_ = &alternatives;
+   }
+@@ -79,6 +83,7 @@
+   Projection* canonicalizer_ = nullptr;
+   Corrector* corrector_ = nullptr;
+   bool enable_long_correction_ = false;
++  bool allow_pair_ = false;
+   // Both lookup indices borrow their edges from the same owning graph.
+   SpellingIndices* short_alternatives_ = nullptr;
+ };
+--- a/src/rime/gear/script_translator.cc
++++ b/src/rime/gear/script_translator.cc
+@@ -93,7 +93,9 @@
+     if (corrector) {
+       syllabifier_.EnableCorrection(corrector);
+     }
+-    syllabifier_.EnableLongCorrection(translator->enable_long_correction());
++    syllabifier_.EnableLongCorrection(
++        translator->enable_long_correction(),
++        !start && translator->AllowSpellingFallback(input, true));
+   }
+ 
+   virtual Spans Syllabify(const Phrase* phrase);
+@@ -102,7 +104,8 @@
+                                              an<DictEntry>* alternative);
+   string GetPreeditString(const Phrase& cand) const;
+   string GetOriginalSpelling(const Phrase& cand) const;
+-  bool IsCorrection(const Code& code, size_t code_length) const;
++  bool IsCorrection(const Code& code, size_t code_length,
++                    bool accept_pair = false) const;
+ 
+   const SyllableGraph& syllable_graph() const { return syllable_graph_; }
+   bool IsNormalizedShortRepeat(Dictionary* dict, const Code& code) const {
+@@ -157,6 +160,7 @@
+   bool CheckEmpty();
+   bool IsNormalSpelling() const;
+   bool PrepareCandidate();
++  bool SkipCorrection();
+   template <class QueryResult>
+   void EnrollEntries(map<int, DictEntryList>& entries_by_end_pos,
+                      const an<QueryResult>& query_result);
+@@ -194,6 +198,7 @@
+ 
+   const size_t max_corrections_ = 4;
+   size_t correction_count_ = 0;
++  size_t short_user_slots_ = 0;
+   int max_sentences_ = 1;
+   double sentence_cutoff_threshold_ = 0.1;
+ 
+@@ -215,7 +220,7 @@
+     config->GetBool(name_space_ + "/enable_correction", &enable_correction_);
+     config->GetBool(name_space_ + "/enable_long_correction", &enable_long_correction_);
+     // Share the same memory-mapped spelling index as the English translator.
+-    // If unavailable, leave short input to the original translators.
++    // Without the English index neither spelling fallback is safe.
+     if (enable_long_correction_ && !enable_correction_ &&
+         config->GetValue("melt_eng/dictionary")) {
+       if (auto component = Dictionary::Require("dictionary")) {
+@@ -226,6 +231,14 @@
+           english_prism_ = std::move(prism);
+       }
+     }
++    // Borrow the cn_en translator's shared, read-only table. Do not open a
++    // database here: a disabled translator should not activate a new source.
++    string db_class;
++    if (english_prism_ && config->GetString("cn_en/db_class", &db_class) &&
++        db_class == "stabledb" && config->GetValue("cn_en/user_dict")) {
++      if (auto component = UserDictionary::Require("user_dictionary"))
++        mixed_table_.reset(component->Create(Ticket(ticket.schema, "cn_en")));
++    }
+     if (!config->GetBool(name_space_ + "/enable_word_completion",
+                          &enable_word_completion_)) {
+       enable_word_completion_ = enable_completion_;
+@@ -246,15 +259,56 @@
+   }
+ }
+ 
+-bool ScriptTranslator::AllowShortFallback(const string& input) const {
+-  if (!english_prism_ || input.size() < 4 || input.size() >= 10 ||
++bool ScriptTranslator::AllowSpellingFallback(const string& input,
++                                              bool paired) const {
++  if (!english_prism_ || input.size() < 4 ||
++      (paired ? !pinyin_trial::Matcher::PairLength(input.size())
++              : input.size() >= 10) ||
+       canonicalizer_ || input != engine_->context()->input() ||
+       engine_->context()->caret_pos() != input.size())
+     return false;
+-  // Darts returns -2 only if neither a word nor a prefix matches.
+-  size_t node = 0, pos = 0;
+-  return english_prism_->trie().traverse(input.data(), node, pos,
+-                                         input.size()) == -2;
++  const std::string_view raw(input);
++  const auto& trie = english_prism_->trie();
++  // Exact English words and prefixes already have a translator. After an
++  // identifier prefix, do not count a single syllable such as "gong" as
++  // sufficient evidence of English.
++  auto english = [&](size_t start, size_t first_end) {
++    size_t node = 0, pos = start;
++    for (size_t end = first_end; end <= raw.size(); ++end) {
++      const int result = trie.traverse(raw.data(), node, pos, end);
++      if (result == -2) return false;  // neither a word nor a prefix
++      if (result < 0) continue;
++      const auto word = raw.substr(start, end - start);
++      if (!start || !dict_->prism()->HasKey(word)) return true;
++    }
++    return true;  // prefix of a longer word
++  };
++  if (english(0, paired ? 4 : raw.size())) return false;
++  if (paired) {
++    // A one-letter type prefix can precede a word (bOpen...). A short
++    // word can also precede another word or an abbreviation plus a word.
++    if (english(1, 5)) return false;
++    bool short_head = false;
++    for (size_t cut = 2; cut <= 3; ++cut) {
++      if (!english_prism_->HasKey(raw.substr(0, cut))) continue;
++      short_head = true;
++      if (english(cut, 7)) return false;
++    }
++    if (short_head) {
++      for (size_t i = 4; i + 4 <= raw.size(); ++i) {
++        const auto tail = raw.substr(i);
++        if (english_prism_->HasKey(tail) && !dict_->prism()->HasKey(tail))
++          return false;
++      }
++    }
++  }
++  // Leave exact mixed codes to the original translators, without promoting
++  // completions or changing the relative order of regular candidates.
++  if (mixed_table_ && mixed_table_->loaded() && mixed_table_->readonly()) {
++    UserDictEntryIterator matches;
++    if (mixed_table_->LookupWords(&matches, input, false)) return false;
++  }
++  return true;
+ }
+ 
+ an<Translation> ScriptTranslator::Query(const string& input,
+@@ -478,7 +532,8 @@
+ }
+ 
+ bool ScriptSyllabifier::IsCorrection(const Code& code,
+-                                     size_t code_length) const {
++                                     size_t code_length,
++                                     bool accept_pair) const {
+   vector<bool> path_attributes;
+   path_attributes.reserve(8);
+ 
+@@ -507,6 +562,11 @@
+       [&](SyllabifyTask*, size_t) { path_attributes.pop_back(); }};
+ 
+   if (syllabify_dfs(&task, 0, 0)) {
++    // A full dictionary entry using both recovered spans is better evidence
++    // than a sentence assembled from independently abbreviated fragments.
++    if (accept_pair && code_length == input_.size() &&
++        std::count(path_attributes.begin(), path_attributes.end(), true) == 2)
++      return false;
+     for (bool is_correction : path_attributes) {
+       if (is_correction)
+         return true;
+@@ -560,7 +620,7 @@
+ an<DictEntryCollector> ScriptSyllabifier::LookupShortFallback(
+     Dictionary* dict, an<DictEntry>* alternative) {
+   if (start_ || syllable_graph_.has_short_repeat ||
+-      !translator_->AllowShortFallback(input_))
++      !translator_->AllowSpellingFallback(input_, false))
+     return nullptr;
+ 
+   SyllableGraph graph, extra;
+@@ -625,7 +685,8 @@
+     const auto& code = iter_pair.second.Peek()->code;
+     // A whole exact dictionary entry spelling the unique one-byte contraction
+     // should not be demoted below a poem assembled from fuzzy fragments.
+-    return syllabifier_->IsCorrection(code, len) &&
++    return syllabifier_->IsCorrection(
++               code, len, syllable_graph.has_paired_correction) &&
+            !syllabifier_->IsNormalizedShortRepeat(dict, code);
+   };
+ 
+@@ -707,7 +768,26 @@
+   return prefix;
+ }
+ 
++bool ScriptTranslation::SkipCorrection() {
++  if (++correction_count_ <= max_corrections_)
++    return false;
++  // A learned short word can displace a dictionary entry even if the
++  // two are later deduplicated. Restore only complete dictionary words.
++  if (short_user_slots_ && candidate_source_ == kSysPhrase &&
++      candidate_->end() == end_of_input_) {
++    --short_user_slots_;
++    return false;
++  }
++  return true;
++}
++
+ bool ScriptTranslation::Next() {
++  // Count the word being consumed (including the first), never skipped
++  // entries inside the loop. Only the short alternative uses this reserve.
++  if (short_alternative_ && candidate_source_ == kUserPhrase &&
++      candidate_->end() == end_of_input_ &&
++      short_user_slots_ < max_corrections_)
++    ++short_user_slots_;
+   do {
+     if (exhausted())
+       return false;
+@@ -746,8 +826,7 @@
+   } while (enable_correction_ &&
+            syllabifier_->IsCorrection(candidate_->code(),
+                                       candidate_->end() - start_) &&
+-           // limit the number of correction candidates
+-           ++correction_count_ > max_corrections_);
++           SkipCorrection());
+   if (!CheckEmpty()) {
+     ++candidate_index_;
+     return true;
+--- a/src/rime/gear/script_translator.h
++++ b/src/rime/gear/script_translator.h
+@@ -31,7 +31,7 @@
+                          public TranslatorOptions {
+  public:
+   bool enable_long_correction() const { return enable_long_correction_; }
+-  bool AllowShortFallback(const string& input) const;
++  bool AllowSpellingFallback(const string& input, bool paired) const;
+   ScriptTranslator(const Ticket& ticket);
+ 
+   virtual an<Translation> Query(const string& input,
+@@ -74,6 +74,7 @@
+   bool enable_long_correction_ = false;
+   bool enable_word_completion_ = false;
+   an<Prism> english_prism_;
++  the<UserDictionary> mixed_table_;
+   the<Projection> canonicalizer_;
+   the<Corrector> corrector_;
+   the<Poet> poet_;

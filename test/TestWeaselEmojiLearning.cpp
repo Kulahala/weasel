@@ -34,15 +34,33 @@ int main(int argc, char** argv) {
         split == std::string::npos ? "" : line.substr(split + 1);
     a->clear_composition(s);
     auto start = std::chrono::steady_clock::now();
-    for (unsigned char c : raw)
-      a->process_key(s, c, 0);
+    std::string typed;
+    for (unsigned char c : raw) {
+      constexpr int kBackSpace = 0xff08;
+      if (c == '\b') {
+        if (typed.empty())
+          return 4;
+        typed.pop_back();
+      } else {
+        typed.push_back(c);
+      }
+      if (!a->process_key(s, c == '\b' ? kBackSpace : c, 0))
+        return 5;
+      // Materialize the menu before the next edit, as in interactive input.
+      RIME_STRUCT(RimeContext, context);
+      if (a->get_context(s, &context))
+        a->free_context(&context);
+      const char* input = a->get_input(s);
+      if (typed != (input ? input : ""))
+        return 6;
+    }
     RimeCandidateListIterator it = {};
     int idx = 0, found = -1;
-    std::cout << raw;
+    std::cout << typed;
     if (a->candidate_list_begin(s, &it)) {
       while (idx < 40 && a->candidate_list_next(&it)) {
         std::string c = it.candidate.text;
-        if (c == target)
+        if (found < 0 && c == target)
           found = idx;
         std::cout << "\t" << c;
         idx++;
@@ -55,11 +73,22 @@ int main(int argc, char** argv) {
                      .count()
               << "\n";
     if (!target.empty()) {
-      if (found < 0 || !a->select_candidate(s, found)) {
+      // Use the packaged five-item pages and actual selection keys. Forcing
+      // a commit here could hide a candidate that leaves an unconsumed suffix.
+      constexpr int kPageSize = 5;
+      constexpr int kPageDown = 0xff56;
+      bool selected = found >= 0;
+      for (int page = 0; selected && page < found / kPageSize; ++page)
+        selected = a->process_key(s, kPageDown, 0);
+      if (selected) {
+        int key = found == 0 ? ' ' : '1' + found % kPageSize;
+        selected = a->process_key(s, key, 0);
+      }
+      const char* remaining = a->get_input(s);
+      if (!selected || (remaining && *remaining)) {
         std::cout << "NOT_FOUND\n";
         continue;
       }
-      a->commit_composition(s);
       RIME_STRUCT(RimeCommit, c);
       if (a->get_commit(s, &c)) {
         std::cout << "COMMIT\t" << c.text << "\n";

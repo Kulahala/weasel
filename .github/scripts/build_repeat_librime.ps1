@@ -32,6 +32,9 @@ if (-not $ReuseArtifacts) {
   $core = '1c0a468e7fff2b2763400abe1e892ed66d08b00e'
   function Checkout-Commit($Remote, $Sha, $Directory) {
     git init -q $Directory
+    # Match the Windows CI checkout for the core and plugins. The pinned
+    # long-pinyin patches contain CRLF context. Only set the build repo.
+    git -C $Directory config --local core.autocrlf true
     git -C $Directory fetch -q --depth 1 $Remote $Sha
     git -C $Directory checkout -q --detach FETCH_HEAD
     if ((git -C $Directory rev-parse HEAD) -ne $Sha) { throw "Unexpected commit: $Remote" }
@@ -43,7 +46,14 @@ if (-not $ReuseArtifacts) {
   git -C $source apply --check $patch
   git -C $source apply $patch
   if ($Enhanced) {
-    foreach ($name in @('librime-1.18.0-long-pinyin.patch', 'long-pinyin-v2-with-retention.patch', 'librime-1.18.0-short-repeat.patch')) {
+    foreach ($name in @(
+      'librime-1.18.0-long-pinyin.patch',
+      'long-pinyin-v2-with-retention.patch',
+      'librime-1.18.0-short-repeat.patch',
+      'librime-1.18.0-short-fallback.patch',
+      'librime-1.18.0-short-alternatives.patch',
+      'librime-1.18.0-paired-correction.patch'
+    )) {
       $enginePatch = Join-Path $repo "patches\$name"
       git -C $source apply --check $enginePatch
       git -C $source apply $enginePatch

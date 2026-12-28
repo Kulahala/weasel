@@ -30,7 +30,11 @@ def patch_rime_ice_schema(path):
     with open(path, "r", encoding="utf-8") as f:
         text = f.read()
 
-    filter_anchor = "    - lua_filter@*pin_cand_filter"
+    # Defer single-letter completions before other Lua filters process them.
+    # Keep scanning for Chinese entries that arrive late in the merged stream.
+    filter_anchor = "    - lua_filter@*corrector"
+    if filter_anchor not in text:
+        filter_anchor = "    - lua_filter@*pin_cand_filter"
     filter_line = "    - lua_filter@*single_char_han_first"
     if filter_line not in text and filter_anchor in text:
         text = text.replace(filter_anchor, f"{filter_line}\n{filter_anchor}", 1)
